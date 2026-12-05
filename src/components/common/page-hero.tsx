@@ -68,7 +68,7 @@ export function PageHero({
           className={cn(
             "absolute inset-0",
             light
-              ? "bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(247,245,238,0.34)_100%)]"
+              ? "bg-linear-to-b from-background/90 to-brand-accent-light/55"
               : "bg-linear-to-b from-brand-deep/65 via-brand-deep/75 to-brand-deep/85"
           )}
         />

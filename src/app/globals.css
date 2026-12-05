@@ -11,7 +11,7 @@
   --font-serif: var(--site-heading-font);
   --font-heading: var(--site-heading-font);
 
-  /* Bảng màu nhận diện Diễn đàn Kinh tế Di sản (HEF Official Jade & Gold Palette) */
+  /* Bảng màu tím chàm và trắng của Diễn đàn */
   --color-hef-jade: var(--hef-jade);
   --color-hef-jade-dark: var(--hef-jade-dark);
   --color-hef-jade-light: var(--hef-jade-light);
@@ -37,7 +37,7 @@
   --color-brand-support-text: var(--brand-support-text);
   --color-brand-detail-text: var(--brand-detail-text);
   --color-brand-caption: var(--brand-caption);
-  --color-brand-paper: #f7f5ee;
+  --color-brand-paper: #f9f8ff;
 
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -59,92 +59,91 @@
 }
 
 :root {
-  /* Bảng màu chuẩn Nhận Diện Di Sản Mới theo Backdrop Tuần Lễ Triết Học & Diễn Đàn Kinh Tế Di Sản */
-  --hef-jade: #0d4838; /* Xanh ngọc di sản chủ đạo */
-  --hef-jade-dark: #073327; /* Xanh ngọc đậm */
-  --hef-jade-light: #16654f; /* Xanh ngọc sáng */
-  --hef-crimson: #76232d; /* Đỏ son di sản */
-  --hef-gold: #c29b57; /* Vàng đồng hạc bay & điểm nhấn */
-  --hef-ivory: #f5efe5; /* Trắng ngà bề mặt */
-  --hef-charcoal: #292929; /* Đen than tương phản */
+  --hef-jade: #3921a4;
+  --hef-jade-dark: #261371;
+  --hef-jade-light: #5840bd;
+  --hef-crimson: #76232d;
+  --hef-gold: #6854c0;
+  --hef-ivory: #f2efff;
+  --hef-charcoal: #292929;
 
   --site-body-font: var(--font-hef-sans), "Be Vietnam Pro", Arial, sans-serif;
   --site-heading-font: var(--font-hef-serif), "Playfair Display", Georgia, serif;
-  --brand-primary-text: #0d4838;
+  --brand-primary-text: var(--hef-jade);
   --brand-on-jade-dark: #ffffff;
-  --brand-deep: #041d16;
-  --brand-hero-start: #0d4838;
-  --brand-hero-middle: #073327;
-  --brand-accent-light: #e4c788;
-  --brand-on-accent-light: #132a24;
-  --brand-accent-soft: #f5e3bc;
-  --brand-accent-dark: #a98342;
-  --brand-accent-ink: #8c6d32;
-  --brand-soft: #fdfbf7;
-  --brand-footer: #efeae0;
-  --brand-divider: #dfd7c8;
-  --brand-header-divider: #e2ddcf;
-  --brand-subtle-text: #5c554b;
-  --brand-support-text: #5c6e67;
-  --brand-detail-text: #5a6b63;
-  --brand-caption: #7d7063;
+  --brand-deep: #170e45;
+  --brand-hero-start: var(--hef-jade);
+  --brand-hero-middle: var(--hef-jade-dark);
+  --brand-accent-light: #c8bfff;
+  --brand-on-accent-light: #211943;
+  --brand-accent-soft: #e4dfff;
+  --brand-accent-dark: #5541a9;
+  --brand-accent-ink: #49359b;
+  --brand-soft: #fdfcff;
+  --brand-footer: #eeebfa;
+  --brand-divider: #d9d4ee;
+  --brand-header-divider: #e3def5;
+  --brand-subtle-text: #5d5579;
+  --brand-support-text: #594f77;
+  --brand-detail-text: #574d73;
+  --brand-caption: #675c85;
 
   /* Semantic Design Tokens ánh xạ vào Shadcn & Tailwind */
-  --background: #f7f5ee; /* Nền Giấy Điệp / Lụa Ngà truyền thống */
-  --foreground: #132a24; /* Chữ chính than ánh ngọc */
+  --background: #f9f8ff;
+  --foreground: #211943;
 
   --card: #ffffff;
-  --card-foreground: #132a24;
+  --card-foreground: #211943;
 
   --popover: #ffffff;
-  --popover-foreground: #132a24;
+  --popover-foreground: #211943;
 
-  --primary: #0d4838; /* Xanh Ngọc Lục Bảo Di Sản #0D4838 */
+  --primary: var(--hef-jade);
   --primary-foreground: #ffffff;
 
-  --secondary: #c29b57; /* Vàng Đồng Hoàng Kim #C29B57 */
-  --secondary-foreground: #132a24;
+  --secondary: var(--hef-gold);
+  --secondary-foreground: #ffffff;
 
-  --muted: #eae5d9;
-  --muted-foreground: #4a5e57;
+  --muted: #eeebf8;
+  --muted-foreground: #51496d;
 
-  --accent: #c29b57;
+  --accent: var(--hef-gold);
   --accent-foreground: #ffffff;
 
   --destructive: #b91c1c;
-  --border: #dfd8c8;
-  --input: #dfd8c8;
-  --ring: #0d4838;
+  --border: var(--brand-divider);
+  --input: var(--brand-divider);
+  --ring: var(--hef-jade);
   --radius: 0.625rem;
 
 }
 
 .dark {
-  --background: #061e17;
-  --foreground: #f7f5ee;
+  --background: #130c30;
+  --foreground: #f9f8ff;
 
-  --card: #0a2920;
-  --card-foreground: #f7f5ee;
+  --card: #1e1645;
+  --card-foreground: #f9f8ff;
 
-  --popover: #0a2920;
-  --popover-foreground: #f7f5ee;
+  --popover: #1e1645;
+  --popover-foreground: #f9f8ff;
 
-  --primary: #c29b57; /* Trong dark mode, vàng đồng làm điểm sáng nổi bật */
-  --primary-foreground: #061e17;
+  --primary: #c8bfff;
+  --primary-foreground: #130c30;
 
-  --secondary: #0d4838;
+  --secondary: #3921a4;
   --secondary-foreground: #ffffff;
 
-  --muted: #0f362b;
-  --muted-foreground: #8aa39b;
+  --muted: #292052;
+  --muted-foreground: #b6add7;
 
-  --accent: #c29b57;
-  --accent-foreground: #061e17;
+  --accent: #c8bfff;
+  --accent-foreground: #130c30;
 
   --destructive: #ef4444;
-  --border: #184538;
-  --input: #184538;
-  --ring: #c29b57;
+  --border: #3b3068;
+  --input: #3b3068;
+  --ring: #c8bfff;
 }
 
 /* Hiệu ứng hoa văn chìm nền giấy lụa truyền thống */

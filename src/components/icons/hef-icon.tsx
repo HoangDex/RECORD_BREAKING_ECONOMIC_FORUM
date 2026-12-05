@@ -1,6 +1,6 @@
 /**
  * BỘ ICON COMPONENT SYSTEM CHO DỰ ÁN HERITAGE ECONOMY FORUM (HEF)
- * Đóng gói thư viện Icon, hỗ trợ phân loại màu nhận diện (Đỏ son, Vàng đồng, Đen than)
+ * Đóng gói thư viện icon và ánh xạ màu nhận diện của giao diện.
  */
 
 import React from "react";
@@ -26,10 +26,10 @@ const sizeMap = {
 };
 
 const variantColorMap = {
-  jade: "text-[#0D4838]",
-  crimson: "text-[#0D4838]",
-  gold: "text-[#C29B57]",
-  charcoal: "text-[#292929] dark:text-[#F5EFE5]",
+  jade: "text-brand-primary-text",
+  crimson: "text-brand-primary-text",
+  gold: "text-hef-gold",
+  charcoal: "text-hef-charcoal dark:text-brand-paper",
   muted: "text-muted-foreground",
   current: "currentColor",
 };

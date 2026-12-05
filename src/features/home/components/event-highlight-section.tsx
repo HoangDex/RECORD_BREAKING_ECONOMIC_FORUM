@@ -115,7 +115,7 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-black/30" />
 
               <div className="absolute bottom-5 left-5 right-5 text-white">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-hef-jade/90 text-hef-gold text-[11px] font-bold uppercase tracking-widest mb-2 border border-hef-gold/40 shadow-xs">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-hef-jade/90 text-brand-accent-light text-[11px] font-bold uppercase tracking-widest mb-2 border border-brand-accent-light/40 shadow-xs">
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>
                     <TranslatedText>{event.edition || "Kỳ Diễn Đàn 2026"}</TranslatedText>

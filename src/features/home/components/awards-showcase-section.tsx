@@ -79,7 +79,7 @@ export function AwardsShowcaseSection({ award, categories }: AwardsShowcaseSecti
             href={award.nominationUrl}
             className={cn(
               buttonVariants({ size: "lg" }),
-              "flex-1 gap-2 bg-hef-gold font-bold text-secondary-foreground hover:bg-brand-accent-light"
+              "flex-1 gap-2 bg-hef-gold font-bold text-secondary-foreground hover:bg-brand-accent-dark"
             )}
           >
             <HefIcon name={award.nominationIcon} fallback="Send" size="xs" aria-hidden="true" />

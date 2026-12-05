@@ -223,22 +223,22 @@ checkRule(6, "Graceful In-Memory Fallback khi CSDL Offline", () => {
   };
 });
 
-// 7. Kiểm tra Design Tokens nhận diện Di sản (Đỏ son, Vàng đồng, Ngà voi, Đen than)
+// 7. Kiểm tra Design Tokens của bảng màu tím chàm và trắng
 checkRule(7, "Design Tokens Màu Nhận Diện & Typography Di Sản", () => {
   const cssPath = path.join(process.cwd(), "src/app/globals.css");
   if (!fs.existsSync(cssPath))
     return { passed: false, details: "Không tìm thấy src/app/globals.css" };
 
   const css = fs.readFileSync(cssPath, "utf-8").toLowerCase();
-  const hasCrimson = css.includes("#76232d");
-  const hasGold = css.includes("#c29b57");
-  const hasIvory = css.includes("#f5efe5");
-  const hasCharcoal = css.includes("#292929");
+  const hasPrimary = css.includes("#3921a4");
+  const hasAccent = css.includes("#6854c0");
+  const hasBackground = css.includes("#f9f8ff");
+  const hasText = css.includes("#211943");
 
-  if (!hasCrimson || !hasGold || !hasIvory || !hasCharcoal) {
+  if (!hasPrimary || !hasAccent || !hasBackground || !hasText) {
     return {
       passed: false,
-      details: "globals.css thiếu mã màu nhận diện chuẩn (#76232D, #C29B57, #F5EFE5, #292929).",
+      details: "globals.css thiếu mã màu nhận diện chuẩn (#3921A4, #6854C0, #F9F8FF, #211943).",
     };
   }
   return {

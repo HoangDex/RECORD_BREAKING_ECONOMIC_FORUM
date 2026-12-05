@@ -157,7 +157,7 @@ export function Header({ settings }: { settings: SiteSettings }) {
                     {item.icon && <HefIcon name={item.icon} size="xs" className="mr-1 inline-block align-text-bottom" aria-hidden />}
                   <TranslatedText>{item.title}</TranslatedText>
                   </span>
-                  {isActive && <ArrowRight className="w-4 h-4 text-hef-gold" />}
+                  {isActive && <ArrowRight className="w-4 h-4 text-primary-foreground" />}
                 </Link>
               );
             })}

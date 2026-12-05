@@ -80,11 +80,11 @@ export function ConversionCtaSection({ cta }: ConversionCtaSectionProps) {
   return (
     <section className="py-16 sm:py-24 bg-radial-[at_top] from-brand-hero-start via-brand-hero-middle to-brand-deep text-white relative overflow-hidden">
       {/* Pattern nền trống đồng */}
-      <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#C29B57_1.5px,transparent_1.5px)] [background-size:28px_28px] pointer-events-none" />
+      <div className="absolute inset-0 opacity-10 bg-[radial-gradient(var(--brand-accent-light)_1.5px,transparent_1.5px)] [background-size:28px_28px] pointer-events-none" />
 
       <div className="w-full max-w-[1840px] 2xl:max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 relative z-10">
         <FadeIn direction="up" className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-hef-gold/20 border border-hef-gold/50 text-hef-gold text-xs font-bold uppercase tracking-widest mb-4">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-accent-light/20 border border-brand-accent-light/50 text-brand-accent-light text-xs font-bold uppercase tracking-widest mb-4">
             <Sparkles className="w-3.5 h-3.5" />
             <span>
               <UiText>Tham Gia Cùng Diễn Đàn</UiText>
@@ -110,7 +110,7 @@ export function ConversionCtaSection({ cta }: ConversionCtaSectionProps) {
                     <div className="w-12 h-12 rounded-xl bg-hef-gold text-secondary-foreground flex items-center justify-center font-bold shadow-md">
                       <HefIcon name={card.icon} size="lg" aria-hidden />
                     </div>
-                    <span className="text-xs font-bold text-hef-gold uppercase tracking-wider block">
+                    <span className="text-xs font-bold text-brand-accent-light uppercase tracking-wider block">
                       <TranslatedText>{card.tag}</TranslatedText>
                     </span>
                     <h3 className="text-xl font-serif font-bold text-brand-paper">
@@ -141,7 +141,7 @@ export function ConversionCtaSection({ cta }: ConversionCtaSectionProps) {
         <FadeIn direction="up" delay={0.2} className="mt-12 sm:mt-16 max-w-4xl mx-auto">
           <div className="rounded-2xl bg-card/10 backdrop-blur-md border border-hef-gold/40 p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-1 text-center md:text-left">
-              <span className="text-xs font-bold uppercase tracking-widest text-hef-gold flex items-center justify-center md:justify-start gap-1.5">
+              <span className="text-xs font-bold uppercase tracking-widest text-brand-accent-light flex items-center justify-center md:justify-start gap-1.5">
                 <Mail className="w-3.5 h-3.5" />
                 <UiText> Bản Tin Diễn Đàn &amp; Kỷ Yếu Khoa Học</UiText>
               </span>

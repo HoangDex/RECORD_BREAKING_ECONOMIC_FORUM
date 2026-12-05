@@ -72,7 +72,7 @@ export function VisionMissionSection({ data }: VisionMissionSectionProps) {
           <Card className="relative overflow-hidden border-2 border-hef-jade/30 bg-gradient-to-br from-card via-card to-hef-jade/5 shadow-md hover:shadow-lg transition-shadow">
             <div className="absolute top-0 right-0 w-32 h-32 bg-hef-jade/10 rounded-bl-full pointer-events-none" />
             <CardHeader className="pb-3 flex flex-row items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-hef-gold text-brand-primary-text flex items-center justify-center shrink-0 shadow-xs">
+              <div className="w-12 h-12 rounded-xl bg-hef-gold text-secondary-foreground flex items-center justify-center shrink-0 shadow-xs">
                 <Target className="w-6 h-6" />
               </div>
               <div>

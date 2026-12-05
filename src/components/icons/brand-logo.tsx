@@ -1,6 +1,5 @@
 /**
  * COMPONENT LOGO NHẬN DIỆN THƯƠNG HIỆU DIỄN ĐÀN KINH TẾ DI SẢN (HEF)
- * Chuẩn màu Đỏ son #0D4838 & Vàng đồng #C29B57
  */
 
 import React from "react";
@@ -54,8 +53,8 @@ export function BrandLogo({
           brand?.logoUrl
             ? "border border-border bg-card"
             : variant === "sidebar"
-            ? "bg-brand-deep border border-hef-gold/50 text-hef-gold"
-            : "bg-hef-jade text-hef-gold border border-hef-gold/30"
+            ? "bg-brand-deep border border-brand-accent-light/50 text-brand-accent-light"
+            : "bg-hef-jade text-brand-accent-light border border-brand-accent-light/30"
         )}
       >
         {brand?.logoUrl ? (
@@ -107,10 +106,10 @@ export function BrandLogo({
               className={cn(
                 "text-[10px] tracking-wider uppercase font-semibold",
                 variant === "sidebar"
-                  ? "text-hef-gold font-bold tracking-widest text-[9px]"
+                  ? "text-brand-accent-light font-bold tracking-widest text-[9px]"
                   : isDarkBg
-                    ? "text-[#E6D7C3]"
-                    : "text-brand-subtle-text dark:text-[#a69c8f]"
+                    ? "text-brand-accent-soft"
+                    : "text-brand-subtle-text dark:text-brand-accent-soft"
               )}
             >
               {variant === "sidebar" ? (

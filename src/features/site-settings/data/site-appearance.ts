@@ -16,11 +16,11 @@ export const siteFontKeys = ["be-vietnam-pro", "playfair", "system", "arial", "g
 export const hexColorPattern = /^#[0-9a-f]{6}$/i;
 
 export const defaultSiteAppearance = {
-  primaryColor: "#0d4838",
-  accentColor: "#c29b57",
-  backgroundColor: "#f7f5ee",
+  primaryColor: "#3921a4",
+  accentColor: "#6854c0",
+  backgroundColor: "#f9f8ff",
   surfaceColor: "#ffffff",
-  textColor: "#132a24",
+  textColor: "#211943",
   bodyFont: "be-vietnam-pro",
   headingFont: "playfair",
 } as const;

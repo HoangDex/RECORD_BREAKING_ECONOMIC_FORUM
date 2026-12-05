@@ -38,7 +38,7 @@ export function HomeHero({ hero }: HomeHeroProps) {
       className="-mt-16 min-h-svh bg-background py-20 text-foreground sm:-mt-20 sm:min-h-svh sm:py-24"
       contentClassName="max-w-5xl"
     >
-      <div className="space-y-5 rounded-3xl border border-white/60 bg-card/35 p-6 shadow-[0_20px_50px_rgba(0,0,0,0.14)] backdrop-blur-xl sm:space-y-6 sm:p-8 lg:p-10">
+      <div className="space-y-5 rounded-3xl border border-hef-jade/20 bg-card/80 p-6 shadow-[0_20px_50px_color-mix(in_srgb,var(--hef-jade)_14%,transparent)] backdrop-blur-xl sm:space-y-6 sm:p-8 lg:p-10">
         <div className="flex flex-wrap items-center justify-center gap-3">
           <div className="inline-flex items-center gap-2 rounded-full border border-hef-jade/20 bg-card/70 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-brand-primary-text shadow-2xs">
             <HefIcon name={hero.badgeIcon} fallback="Sparkles" size="xs" className="shrink-0 text-hef-gold" aria-hidden />
@@ -59,7 +59,7 @@ export function HomeHero({ hero }: HomeHeroProps) {
           {title}
         </h1>
 
-        <div className="mx-auto max-w-3xl rounded-2xl border border-white/50 bg-card/45 px-4 py-3.5 sm:px-5">
+        <div className="mx-auto max-w-3xl rounded-2xl border border-brand-divider bg-brand-soft/75 px-4 py-3.5 sm:px-5">
           <p className="font-serif text-base leading-snug font-bold text-brand-primary-text sm:text-lg lg:text-xl">
             &ldquo;<TranslatedText>{hero.slogan}</TranslatedText>&rdquo;
           </p>
@@ -74,17 +74,17 @@ export function HomeHero({ hero }: HomeHeroProps) {
             href={hero.primaryCta?.href || "/dien-dan"}
             className={cn(
               buttonVariants({ size: "lg" }),
-              "h-12 w-full gap-2 border-hef-gold/40 bg-hef-jade px-7 text-sm font-bold text-primary-foreground shadow-md hover:bg-hef-jade-dark hover:shadow-lg sm:w-auto sm:px-8 sm:text-base"
+              "h-12 w-full gap-2 border-hef-jade bg-hef-jade px-7 text-sm font-bold text-primary-foreground shadow-md hover:bg-hef-jade-dark hover:shadow-lg sm:w-auto sm:px-8 sm:text-base"
             )}
           >
-            <HefIcon name={hero.primaryCta?.icon} fallback="Compass" size="sm" className="text-hef-gold" />
+            <HefIcon name={hero.primaryCta?.icon} fallback="Compass" size="sm" className="text-primary-foreground" />
             <TranslatedText>{hero.primaryCta?.label || "Khám phá diễn đàn"}</TranslatedText>
           </Link>}
           {hero.secondaryCta && <Link
             href={hero.secondaryCta?.href || "/lien-he?loai=tham-du#contact-form"}
             className={cn(
               buttonVariants({ variant: "outline", size: "lg" }),
-              "h-12 w-full gap-2 border-2 border-hef-jade/25 bg-card/90 px-7 text-sm font-bold text-brand-primary-text shadow-xs hover:bg-card hover:text-hef-jade-dark sm:w-auto sm:px-8 sm:text-base"
+              "h-12 w-full gap-2 border-2 border-hef-jade/70 bg-card/90 px-7 text-sm font-bold text-brand-primary-text shadow-xs hover:bg-hef-ivory hover:text-hef-jade-dark sm:w-auto sm:px-8 sm:text-base"
             )}
           >
             <HefIcon name={hero.secondaryCta?.icon} fallback="Calendar" size="sm" className="text-hef-gold" aria-hidden />
