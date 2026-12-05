@@ -1,0 +1,49 @@
+enum NewsStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+ 
+model Category {
+  id   Int    @id @default(autoincrement())
+  name String @db.VarChar(100)
+  news News[]
+
+  @@map("categories")
+}
+
+model News {
+  id                 String       @id @default(cuid())
+  title              String       @db.VarChar(255)
+  slug               String       @unique @db.VarChar(255)
+  excerpt            String       @db.Text
+  coverImageUrl      String?      @db.VarChar(255)
+  authorName         String?      @db.VarChar(150)
+  authorTitle        String?      @db.VarChar(150)
+  categoryId         Int
+  category           Category     @relation(fields: [categoryId], references: [id])
+  status             NewsStatus   @default(DRAFT)
+  readingTimeMinutes Int          @default(5)
+  contentDetail      NewsContent? // Quan hệ 1:1 sang bảng nội dung nặng (CKEditor)
+  publishedAt        DateTime?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  @@index([slug])
+  @@index([categoryId])
+  @@index([status, publishedAt])
+  @@map("news")
+}
+
+model NewsContent {
+  id              String   @id @default(cuid())
+  newsId          String   @unique
+  news            News     @relation(fields: [newsId], references: [id], onDelete: Cascade)
+  contentJson     Json // Cây khối JSON xuất từ CKEditor (Headings, Paragraphs, Quotes, Figures)
+  contentHtml     String   @db.Text // HTML biên dịch sẵn cho SEO
+  tableOfContents Json? // Mục lục tự động [{ anchor, title, level }]
+  footnotes       Json? // Chú thích cuối bài
+  updatedAt       DateTime @updatedAt
+
+  @@map("news_contents")
+}

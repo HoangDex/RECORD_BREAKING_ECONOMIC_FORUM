@@ -1,0 +1,284 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--site-body-font);
+  --font-serif: var(--site-heading-font);
+  --font-heading: var(--site-heading-font);
+
+  /* Bảng màu nhận diện Diễn đàn Kinh tế Di sản (HEF Official Jade & Gold Palette) */
+  --color-hef-jade: var(--hef-jade);
+  --color-hef-jade-dark: var(--hef-jade-dark);
+  --color-hef-jade-light: var(--hef-jade-light);
+  --color-hef-crimson: var(--hef-crimson);
+  --color-hef-gold: var(--hef-gold);
+  --color-hef-ivory: var(--hef-ivory);
+  --color-hef-charcoal: var(--hef-charcoal);
+  --color-brand-primary-text: var(--brand-primary-text);
+  --color-brand-on-jade-dark: var(--brand-on-jade-dark);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-hero-start: var(--brand-hero-start);
+  --color-brand-hero-middle: var(--brand-hero-middle);
+  --color-brand-accent-light: var(--brand-accent-light);
+  --color-brand-on-accent-light: var(--brand-on-accent-light);
+  --color-brand-accent-soft: var(--brand-accent-soft);
+  --color-brand-accent-dark: var(--brand-accent-dark);
+  --color-brand-accent-ink: var(--brand-accent-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-footer: var(--brand-footer);
+  --color-brand-divider: var(--brand-divider);
+  --color-brand-header-divider: var(--brand-header-divider);
+  --color-brand-subtle-text: var(--brand-subtle-text);
+  --color-brand-support-text: var(--brand-support-text);
+  --color-brand-detail-text: var(--brand-detail-text);
+  --color-brand-caption: var(--brand-caption);
+  --color-brand-paper: #f7f5ee;
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-lg: var(--radius);
+}
+
+:root {
+  /* Bảng màu chuẩn Nhận Diện Di Sản Mới theo Backdrop Tuần Lễ Triết Học & Diễn Đàn Kinh Tế Di Sản */
+  --hef-jade: #0d4838; /* Xanh ngọc di sản chủ đạo */
+  --hef-jade-dark: #073327; /* Xanh ngọc đậm */
+  --hef-jade-light: #16654f; /* Xanh ngọc sáng */
+  --hef-crimson: #76232d; /* Đỏ son di sản */
+  --hef-gold: #c29b57; /* Vàng đồng hạc bay & điểm nhấn */
+  --hef-ivory: #f5efe5; /* Trắng ngà bề mặt */
+  --hef-charcoal: #292929; /* Đen than tương phản */
+
+  --site-body-font: var(--font-hef-sans), "Be Vietnam Pro", Arial, sans-serif;
+  --site-heading-font: var(--font-hef-serif), "Playfair Display", Georgia, serif;
+  --brand-primary-text: #0d4838;
+  --brand-on-jade-dark: #ffffff;
+  --brand-deep: #041d16;
+  --brand-hero-start: #0d4838;
+  --brand-hero-middle: #073327;
+  --brand-accent-light: #e4c788;
+  --brand-on-accent-light: #132a24;
+  --brand-accent-soft: #f5e3bc;
+  --brand-accent-dark: #a98342;
+  --brand-accent-ink: #8c6d32;
+  --brand-soft: #fdfbf7;
+  --brand-footer: #efeae0;
+  --brand-divider: #dfd7c8;
+  --brand-header-divider: #e2ddcf;
+  --brand-subtle-text: #5c554b;
+  --brand-support-text: #5c6e67;
+  --brand-detail-text: #5a6b63;
+  --brand-caption: #7d7063;
+
+  /* Semantic Design Tokens ánh xạ vào Shadcn & Tailwind */
+  --background: #f7f5ee; /* Nền Giấy Điệp / Lụa Ngà truyền thống */
+  --foreground: #132a24; /* Chữ chính than ánh ngọc */
+
+  --card: #ffffff;
+  --card-foreground: #132a24;
+
+  --popover: #ffffff;
+  --popover-foreground: #132a24;
+
+  --primary: #0d4838; /* Xanh Ngọc Lục Bảo Di Sản #0D4838 */
+  --primary-foreground: #ffffff;
+
+  --secondary: #c29b57; /* Vàng Đồng Hoàng Kim #C29B57 */
+  --secondary-foreground: #132a24;
+
+  --muted: #eae5d9;
+  --muted-foreground: #4a5e57;
+
+  --accent: #c29b57;
+  --accent-foreground: #ffffff;
+
+  --destructive: #b91c1c;
+  --border: #dfd8c8;
+  --input: #dfd8c8;
+  --ring: #0d4838;
+  --radius: 0.625rem;
+
+}
+
+.dark {
+  --background: #061e17;
+  --foreground: #f7f5ee;
+
+  --card: #0a2920;
+  --card-foreground: #f7f5ee;
+
+  --popover: #0a2920;
+  --popover-foreground: #f7f5ee;
+
+  --primary: #c29b57; /* Trong dark mode, vàng đồng làm điểm sáng nổi bật */
+  --primary-foreground: #061e17;
+
+  --secondary: #0d4838;
+  --secondary-foreground: #ffffff;
+
+  --muted: #0f362b;
+  --muted-foreground: #8aa39b;
+
+  --accent: #c29b57;
+  --accent-foreground: #061e17;
+
+  --destructive: #ef4444;
+  --border: #184538;
+  --input: #184538;
+  --ring: #c29b57;
+}
+
+/* Hiệu ứng hoa văn chìm nền giấy lụa truyền thống */
+.bg-heritage-paper {
+  background-color: var(--background);
+  background-image: radial-gradient(var(--hef-jade) 0.5px, transparent 0.5px);
+  background-size: 24px 24px;
+}
+
+/* ====================================================================
+   HEF ADMIN CMS TYPOGRAPHY SCALE (TĂNG FONT CHỮ TỔNG THỂ TOÀN TRANG ADMIN)
+   ==================================================================== */
+.hef-admin-scope {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Tăng font cho các class text nhỏ trong Admin để giao diện thông thoáng, dễ nhìn */
+.hef-admin-scope .text-xs {
+  font-size: 0.84rem !important; /* ~13.5px thay vì 12px */
+  line-height: 1.3rem !important;
+}
+
+.hef-admin-scope .text-sm {
+  font-size: 0.975rem !important; /* ~15.5px thay vì 14px */
+  line-height: 1.45rem !important;
+}
+
+.hef-admin-scope .text-base {
+  font-size: 1.075rem !important; /* ~17.2px thay vì 16px */
+  line-height: 1.55rem !important;
+}
+
+.hef-admin-scope .text-lg {
+  font-size: 1.22rem !important;
+  line-height: 1.7rem !important;
+}
+
+.hef-admin-scope .text-xl {
+  font-size: 1.4rem !important;
+  line-height: 1.85rem !important;
+}
+
+.hef-admin-scope .text-2xl {
+  font-size: 1.7rem !important;
+  line-height: 2.1rem !important;
+}
+
+.hef-admin-scope .text-3xl {
+  font-size: 2.05rem !important;
+  line-height: 2.45rem !important;
+}
+
+.hef-admin-scope .text-\[9px\] {
+  font-size: 11.5px !important;
+  line-height: 1rem !important;
+}
+
+.hef-admin-scope .text-\[10px\] {
+  font-size: 12.5px !important;
+  line-height: 1.15rem !important;
+}
+
+.hef-admin-scope .text-\[11px\] {
+  font-size: 13.5px !important;
+  line-height: 1.25rem !important;
+}
+
+/* Nâng cấp form input, select, textarea trong Admin */
+.hef-admin-scope input,
+.hef-admin-scope textarea,
+.hef-admin-scope select {
+  font-size: 0.9rem !important;
+}
+
+.hef-admin-scope label {
+  font-size: 0.875rem !important;
+}
+
+/* ====================================================================
+   ISOLATED PREVIEW VIEWPORT (BẢO VỆ PREVIEW KHỎI BỊ LỆCH FONT BỞI ADMIN)
+   Đảm bảo các component hiển thị 100% chuẩn typography website công khai
+   ==================================================================== */
+.preview-viewport-isolated {
+  font-size: 16px !important;
+  line-height: 1.5 !important;
+}
+
+.preview-viewport-isolated .text-xs {
+  font-size: 0.75rem !important; /* 12px */
+  line-height: 1rem !important;
+}
+
+.preview-viewport-isolated .text-sm {
+  font-size: 0.875rem !important; /* 14px */
+  line-height: 1.25rem !important;
+}
+
+.preview-viewport-isolated .text-base {
+  font-size: 1rem !important; /* 16px */
+  line-height: 1.5rem !important;
+}
+
+.preview-viewport-isolated .text-lg {
+  font-size: 1.125rem !important; /* 18px */
+  line-height: 1.75rem !important;
+}
+
+.preview-viewport-isolated .text-xl {
+  font-size: 1.25rem !important; /* 20px */
+  line-height: 1.75rem !important;
+}
+
+.preview-viewport-isolated .text-2xl {
+  font-size: 1.5rem !important; /* 24px */
+  line-height: 2rem !important;
+}
+
+.preview-viewport-isolated .text-3xl {
+  font-size: 1.875rem !important; /* 30px */
+  line-height: 2.25rem !important;
+}
+
+.preview-viewport-isolated .text-\[9px\] {
+  font-size: 9px !important;
+  line-height: 12px !important;
+}
+
+.preview-viewport-isolated .text-\[10px\] {
+  font-size: 10px !important;
+  line-height: 14px !important;
+}
+
+.preview-viewport-isolated .text-\[11px\] {
+  font-size: 11px !important;
+  line-height: 16px !important;
+}

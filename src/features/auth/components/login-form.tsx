@@ -1,0 +1,66 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { BrandLogo } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { loginAction } from "../actions/auth-actions";
+
+export function LoginForm() {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState<string>();
+
+  function submit(data: FormData) {
+    setError(undefined);
+    startTransition(async () => {
+      const result = await loginAction({
+        email: String(data.get("email") ?? ""),
+        password: String(data.get("password") ?? ""),
+      });
+      if (!result.success) {
+        setError(result.error || "Không thể đăng nhập");
+        return;
+      }
+      router.replace("/admin/dashboard");
+    });
+  }
+
+  return (
+    <Card className="border-[#C29B57]/40 bg-white shadow-xl">
+      <CardHeader className="justify-items-center gap-3 text-center">
+        <BrandLogo size="lg" />
+        <CardTitle className="font-serif text-2xl font-bold text-[#0D4838]">
+          Đăng nhập CMS
+        </CardTitle>
+        <CardDescription>Dành cho quản trị viên và biên tập viên HEF.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form action={submit} className="space-y-4">
+          <label className="block space-y-1.5 text-sm font-medium">
+            <span>Email</span>
+            <Input name="email" type="email" autoComplete="username" required />
+          </label>
+          <label className="block space-y-1.5 text-sm font-medium">
+            <span>Mật khẩu</span>
+            <Input name="password" type="password" autoComplete="current-password" required />
+          </label>
+          {error && (
+            <p className="text-sm text-destructive" role="alert">
+              {error}
+            </p>
+          )}
+          <Button type="submit" disabled={isPending} className="w-full">
+            {isPending ? "Đang đăng nhập…" : "Đăng nhập"}
+          </Button>
+        </form>
+        <Link href="/" className="mt-4 block text-center text-sm text-[#0D4838] hover:underline">
+          Về trang chủ
+        </Link>
+      </CardContent>
+    </Card>
+  );
+}

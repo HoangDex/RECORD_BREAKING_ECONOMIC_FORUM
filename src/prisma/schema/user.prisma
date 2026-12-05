@@ -1,0 +1,33 @@
+enum Role {
+  ADMIN
+  MANAGER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique @db.VarChar(191)
+  name         String   @db.VarChar(150)
+  passwordHash String?  @db.VarChar(255)
+  role         Role     @default(MANAGER)
+  disabledAt   DateTime?
+  organization String?  @db.VarChar(255)
+  avatarUrl    String?  @db.VarChar(255)
+  bio          String?  @db.Text
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  sessions     CmsSession[]
+
+  @@map("users")
+}
+
+model CmsSession {
+  tokenHash String   @id @db.Char(64)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("cms_sessions")
+}

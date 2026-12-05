@@ -1,0 +1,22 @@
+enum PartnerCategory {
+  STEERING // Cơ quan Chỉ đạo
+  HOSTING // Cơ quan Chủ trì & Đăng cai
+  ORGANIZING // Đơn vị Thường trực Tổ chức
+  COMPANION // Đối tác Học thuật & Đồng hành Quốc tế
+  STRATEGIC // Nhà Tài trợ Chiến lược
+  MEDIA // Bảo trợ Truyền thông & Báo chí
+}
+
+model Organization {
+  id         String          @id @default(cuid())
+  name       String          @db.VarChar(255)
+  shortName  String?         @db.VarChar(100)
+  category   PartnerCategory
+  logoUrl    String          @db.VarChar(255)
+  websiteUrl String?         @db.VarChar(255)
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  @@index([category])
+  @@map("organizations")
+}

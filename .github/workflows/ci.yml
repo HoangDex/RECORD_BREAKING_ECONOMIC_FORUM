@@ -1,0 +1,62 @@
+name: CMS checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgresql://hef:hef_ci_local@127.0.0.1:5432/hef_ci
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_CKEDITOR_LICENSE_KEY: GPL
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: hef
+          POSTGRES_PASSWORD: hef_ci_local
+          POSTGRES_DB: hef_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U hef -d hef_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --prod --audit-level high
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm check:compliance
+      - run: pnpm test
+      - run: pnpm prisma:validate
+      - run: pnpm exec prisma migrate deploy
+      - run: pnpm db:seed
+      - run: pnpm build:release
+      - run: pnpm test:smoke
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Kiểm tra đồng bộ nội dung CMS
+        shell: bash
+        run: |
+          export CMS_E2E_DATABASE_URL="$DATABASE_URL"
+          export CMS_E2E_EMAIL="cms-ci@example.test"
+          export CMS_E2E_PASSWORD="$(node -p 'require("node:crypto").randomUUID()')"
+          CMS_ADMIN_EMAIL="$CMS_E2E_EMAIL" CMS_ADMIN_PASSWORD="$CMS_E2E_PASSWORD" pnpm cms:provision-admin
+          pnpm test:e2e

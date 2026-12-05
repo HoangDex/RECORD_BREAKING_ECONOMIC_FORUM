@@ -1,0 +1,185 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { HefIcon } from "../src/components/icons/hef-icon";
+import {
+  createCmsAccountSchema,
+  updateCmsAccountSchema,
+} from "../src/features/auth/schemas/cms-account.schema";
+import { hashCmsPassword, verifyCmsPassword } from "../src/features/auth/services/password";
+import {
+  contactRequestHref,
+  findContactRequestOption,
+} from "../src/features/contact/data/contact-request-types";
+import { createForumSessionSchema } from "../src/features/forum/schemas/forum-session.schema";
+import { mapAwardsPropsToPageData } from "../src/features/awards/data/awards-mapper";
+import { ConversionCtaSection } from "../src/features/home/components/conversion-cta-section";
+import { newsEditorHtml, sanitizeNewsContent } from "../src/features/news/services/news-content";
+import { selectVisibleItems } from "../src/features/pages/data/visible-items";
+import { createNewsSchema } from "../src/features/pages/schemas/master-data.schema";
+import { validateSectionPropsContract } from "../src/features/pages/schemas/contracts";
+import { getVisibleLogoGroups, partnerLogoGroupsSchema } from "../src/features/partner-logos/partner-logo-groups";
+import { defaultSiteSettings } from "../src/features/site-settings/data/default-site-settings";
+import { getSiteAppearanceStyle } from "../src/features/site-settings/data/site-appearance-style";
+import { siteSettingsSchema } from "../src/features/site-settings/schemas/site-settings.schema";
+
+test("nhóm logo được tái sử dụng theo trang, bỏ qua logo đã xóa và luôn xuất hiện ở Trang chủ", () => {
+  const reusable = { id: "partner-a", name: "Đối tác A", logoUrl: "/images/partners/vtv.png" };
+  const groups = partnerLogoGroupsSchema.parse([
+    { id: "organizers", title: "Ban tổ chức", pages: ["about", "home"], logoIds: ["partner-a"] },
+    { id: "workshop", title: "Nhóm hội thảo", pages: ["forum", "contact"], logoIds: ["deleted", "partner-a", "partner-a"] },
+    { id: "empty", title: "Chưa có logo", pages: ["forum"], logoIds: ["deleted"] },
+  ]);
+  assert.deepEqual(getVisibleLogoGroups(groups, [reusable], "home").map(({ id }) => id), ["organizers", "workshop"]);
+  assert.deepEqual(getVisibleLogoGroups(groups, [reusable], "about").map(({ id }) => id), ["organizers"]);
+  assert.deepEqual(getVisibleLogoGroups(groups, [reusable], "forum"), [
+    { id: "workshop", title: "Nhóm hội thảo", logos: [reusable] },
+  ]);
+  assert.deepEqual(getVisibleLogoGroups(groups, [reusable], "contact"), getVisibleLogoGroups(groups, [reusable], "forum"));
+  assert.deepEqual(getVisibleLogoGroups(groups, [reusable], "news"), []);
+  assert.deepEqual(getVisibleLogoGroups([], [reusable], "home"), []);
+  assert.equal(partnerLogoGroupsSchema.safeParse([groups[0], groups[0]]).success, false);
+});
+
+test("cấu hình website cũ nhận bộ nhận diện mặc định và giữ nguyên menu, logo, chân trang", () => {
+  const { appearance, ...legacy } = defaultSiteSettings;
+  const saved = siteSettingsSchema.parse(legacy);
+  assert.deepEqual(saved, { ...legacy, appearance });
+  const style = Object.entries(
+    getSiteAppearanceStyle({ ...appearance, primaryColor: "#203c78", headingFont: "georgia" })
+  );
+  assert.ok(style.some(([key, value]) => key === "--primary" && value === "#203c78"));
+  assert.ok(
+    style.some(
+      ([key, value]) => key === "--site-heading-font" && String(value).startsWith("Georgia")
+    )
+  );
+  assert.equal(
+    siteSettingsSchema.safeParse({ ...saved, appearance: { ...appearance, primaryColor: "red" } })
+      .success,
+    false
+  );
+});
+
+test("biểu tượng được lưu trong nội dung có thể đổi và dùng biểu tượng dự phòng", () => {
+  const result = validateSectionPropsContract("home", "hero", { icon: "Star" }, true);
+  assert.ok(result.success);
+  assert.deepEqual(result.data, { icon: "Star" });
+  assert.match(renderToStaticMarkup(createElement(HefIcon, { name: "Star" })), /lucide-star/);
+  assert.match(
+    renderToStaticMarkup(createElement(HefIcon, { name: "RemovedIcon", fallback: "Globe" })),
+    /lucide-globe/
+  );
+});
+
+test("danh sách tự động, bỏ chọn hết và lựa chọn theo thứ tự cho kết quả riêng", () => {
+  const items = [{ id: "a" }, { id: "b" }, { id: "c" }];
+  const getKeys = ({ id }: { id: string }) => [id];
+  assert.deepEqual(selectVisibleItems(items, null, getKeys), items);
+  assert.deepEqual(selectVisibleItems(items, [], getKeys), []);
+  assert.deepEqual(selectVisibleItems(items, ["c", "missing", "a", "c"], getKeys), [
+    items[2],
+    items[0],
+  ]);
+  assert.deepEqual(validateSectionPropsContract("news", "filter", { visibleIds: [] }, true).data, {
+    visibleIds: [],
+  });
+});
+
+test("bài viết cho phép lưu nháp, giữ Markdown và đọc HTML đã làm sạch", () => {
+  const oldContent = "## Tiêu đề cũ\n\nNội dung **in đậm**";
+  assert.equal(sanitizeNewsContent(oldContent), oldContent);
+  assert.match(newsEditorHtml(oldContent), /<strong>in đậm<\/strong>/);
+  const content = sanitizeNewsContent(
+    '<h2>Tiêu đề</h2><img src="/images/sample.png" alt="Ảnh"><script>test</script>'
+  );
+  assert.match(content, /loading="lazy"/);
+  assert.doesNotMatch(content, /script/);
+  const article = createNewsSchema.parse({
+    title: "Tin kiểm thử",
+    excerpt: "Tóm tắt bài viết",
+    status: "DRAFT",
+    content,
+  });
+  assert.equal(article.status, "DRAFT");
+});
+
+test("phiên diễn đàn lưu được khi chưa gắn kỳ hoặc diễn giả", () => {
+  assert.ok(
+    createForumSessionSchema.safeParse({
+      title: "Phiên chờ phân công",
+      editionYear: "",
+      speakerIds: [],
+    }).success
+  );
+  assert.equal(
+    createForumSessionSchema.safeParse({ title: "Phiên sai dữ liệu", speakerIds: ["profile-1"] })
+      .success,
+    false
+  );
+});
+
+test("đọc đúng đề cử đã lưu với thứ tự của khối, kể cả khi xóa hết hồ sơ", () => {
+  const nominee = {
+    title: "Nhóm kiểm thử",
+    description: "Mô tả đã lưu",
+    subtitle: "Hạng mục kiểm thử",
+    badge: "Tập thể",
+    imageUrl: "",
+  };
+  const section = { title: "Danh sách đề cử", order: 6, isVisible: true };
+  assert.deepEqual(
+    mapAwardsPropsToPageData({ nominees: { ...section, cards: [nominee] } }).nominees?.cards,
+    [nominee]
+  );
+  assert.deepEqual(
+    mapAwardsPropsToPageData({ nominees: { ...section, cards: [] } }).nominees?.cards,
+    []
+  );
+});
+
+test("khối tham gia giữ danh sách trống sau khi xóa hết ô nội dung", () => {
+  const markup = renderToStaticMarkup(createElement(ConversionCtaSection, {
+    cta: { title: "Tham gia", subtitle: "Nội dung đã lưu", cards: [] },
+  }));
+  assert.match(markup, /Nội dung đã lưu/);
+  assert.doesNotMatch(markup, /Tuyến 0[1-3]/);
+});
+
+test("tài khoản phân biệt Admin và Manager, xác nhận mật khẩu trước khi lưu", async () => {
+  const password = "Test-only-password-2026!";
+  const input = {
+    name: "Quản lý mẫu",
+    email: "  Manager@EXAMPLE.TEST  ",
+    role: "MANAGER",
+    password,
+    confirmPassword: password,
+  };
+  assert.equal(createCmsAccountSchema.parse(input).email, "manager@example.test");
+  assert.ok(createCmsAccountSchema.safeParse({ ...input, role: "ADMIN" }).success);
+  assert.equal(createCmsAccountSchema.safeParse({ ...input, role: "EDITOR" }).success, false);
+  assert.equal(
+    createCmsAccountSchema.safeParse({ ...input, confirmPassword: "other password" }).success,
+    false
+  );
+  assert.ok(
+    updateCmsAccountSchema.safeParse({
+      ...input,
+      password: "",
+      confirmPassword: "",
+      enabled: false,
+      updatedAt: "2026-12-01T01:00:00.000Z",
+    }).success
+  );
+  const hash = await hashCmsPassword(password);
+  assert.notEqual(hash, password);
+  assert.equal(await verifyCmsPassword(password, hash), true);
+  assert.equal(await verifyCmsPassword("different password", hash), false);
+});
+
+test("liên kết Tham gia chuyển đúng loại yêu cầu trong form", () => {
+  assert.equal(contactRequestHref("dien-gia"), "/contact?loai=dien-gia#contact-form");
+  const option = "Đăng ký Diễn giả & Gửi Tham luận";
+  assert.equal(findContactRequestOption([option, "Liên hệ khác"], "dien-gia"), option);
+});

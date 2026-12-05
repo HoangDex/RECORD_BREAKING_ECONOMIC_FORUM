@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Heritage Economy Forum - Modular Architecture",
+    "output": "docs/architecture/hef-architecture.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "client_user",
+      "type": "frontend",
+      "label": "Client / User",
+      "sublabel": "Web, Mobile, Admin CMS",
+      "pos": [40, 240],
+      "size": [140, 68]
+    },
+    {
+      "id": "gateway",
+      "type": "backend",
+      "label": "Next.js Gateway",
+      "sublabel": "routes & validation",
+      "pos": [280, 240],
+      "size": [150, 68]
+    },
+    {
+      "id": "core_engine",
+      "type": "backend",
+      "label": "Clean Core Engine",
+      "sublabel": "business logic & workflow",
+      "pos": [540, 240],
+      "size": [160, 68]
+    },
+    {
+      "id": "safety_guard",
+      "type": "security",
+      "label": "Safety Guard",
+      "sublabel": "red-flag triage & check",
+      "pos": [810, 240],
+      "size": [150, 68]
+    },
+    {
+      "id": "session_store",
+      "type": "backend",
+      "label": "Session Store",
+      "sublabel": "capability token & TTL",
+      "pos": [280, 430],
+      "size": [150, 68]
+    },
+    {
+      "id": "cms_compiler",
+      "type": "backend",
+      "label": "CMS Compiler",
+      "sublabel": "11 block types & DTO hydrator",
+      "pos": [810, 430],
+      "size": [160, 68]
+    },
+    {
+      "id": "prisma_pool",
+      "type": "database",
+      "label": "Prisma 7 Adapter",
+      "sublabel": "canonical truth catalog",
+      "pos": [280, 620],
+      "size": [160, 68]
+    },
+    {
+      "id": "mariadb_relational",
+      "type": "database",
+      "label": "MariaDB 11+ DB",
+      "sublabel": "entity & project catalog",
+      "pos": [540, 620],
+      "size": [160, 68]
+    },
+    {
+      "id": "json_sections_db",
+      "type": "database",
+      "label": "Sections JSON DB",
+      "sublabel": "dynamic blocks & layout",
+      "pos": [810, 620],
+      "size": [160, 68]
+    },
+    {
+      "id": "observability_sink",
+      "type": "cloud",
+      "label": "Observability Sink",
+      "sublabel": "audit log & OTel trace",
+      "pos": [40, 430],
+      "size": [140, 68]
+    },
+    {
+      "id": "asset_cdn",
+      "type": "external",
+      "label": "Digital Asset CDN",
+      "sublabel": "Cloudflare / Image Vault",
+      "pos": [1070, 240],
+      "size": [150, 68]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "HEF Core Platform (Modular Monolith)",
+      "wraps": ["gateway", "core_engine", "safety_guard", "session_store", "cms_compiler"]
+    },
+    {
+      "kind": "security-group",
+      "label": "Persistence & Storage Tier",
+      "wraps": ["prisma_pool", "mariadb_relational", "json_sections_db"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "conn-user-gateway",
+      "from": "client_user",
+      "to": "gateway",
+      "label": "HTTPS POST",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "conn-gateway-sink",
+      "from": "gateway",
+      "to": "observability_sink",
+      "label": "redacted traces",
+      "variant": "dashed",
+      "fromSide": "left",
+      "toSide": "top",
+      "via": [[230, 274], [230, 370], [110, 370]]
+    },
+    {
+      "id": "conn-gateway-session",
+      "from": "gateway",
+      "to": "session_store",
+      "label": "verify capability",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "conn-gateway-engine",
+      "from": "gateway",
+      "to": "core_engine",
+      "label": "dispatch turns",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "conn-engine-guard",
+      "from": "core_engine",
+      "to": "safety_guard",
+      "label": "input triage",
+      "variant": "dashed",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "conn-engine-cdn",
+      "from": "core_engine",
+      "to": "asset_cdn",
+      "label": "model inference",
+      "fromSide": "top",
+      "toSide": "top",
+      "via": [[620, 160], [1145, 160]]
+    },
+    {
+      "id": "conn-guard-compiler",
+      "from": "safety_guard",
+      "to": "cms_compiler",
+      "label": "query dispatch",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "conn-compiler-session",
+      "from": "cms_compiler",
+      "to": "session_store",
+      "label": "resolve canonical",
+      "variant": "dashed",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "conn-session-prisma",
+      "from": "session_store",
+      "to": "prisma_pool",
+      "label": "resolve canonical",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "conn-compiler-mariadb",
+      "from": "cms_compiler",
+      "to": "mariadb_relational",
+      "label": "vector search",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "via": [[890, 560], [620, 560]]
+    },
+    {
+      "id": "conn-compiler-sections",
+      "from": "cms_compiler",
+      "to": "json_sections_db",
+      "label": "graph mentions",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Giao Diện Người Dùng & Cổng Gateway",
+      "items": [
+        "Web Portal đại biểu & Admin CMS quản trị được phục vụ trên cùng nền tảng Next.js",
+        "Gateway điều phối Server Actions, SSR Pages và tự động kiểm tra Capability Token"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Clean Core Service & CMS Engine",
+      "items": [
+        "Mô hình 7 tầng nghiêm ngặt: Types -> Schemas -> Repositories -> Services -> Actions",
+        "Section CMS Compiler biên dịch động 11 loại khối JSON thành giao diện trực quan"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Persistence Tier & Lưu Trữ Dữ Liệu",
+      "items": [
+        "Prisma 7 Driver Adapter Pool kết nối MariaDB 11+ hiệu năng cao",
+        "Đồng bộ hóa mượt mà giữa dữ liệu quan hệ bảng và tài liệu bán cấu trúc JSON sections"
+      ]
+    }
+  ]
+}

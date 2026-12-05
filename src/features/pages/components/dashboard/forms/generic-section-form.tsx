@@ -1,0 +1,649 @@
+"use client";
+
+import { useEffect, useId, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { MOCK_AWARDS_DATA } from "@/features/awards/data/awards-fallback.data";
+import { fallbackPersons } from "@/features/about/data/about-fallback.data";
+import { HEF_2026_EDITION } from "@/features/forum/data/forum-fallback.data";
+import { getForumSessionAssignments } from "@/features/forum/data/forum-program";
+import { ContentThumbnail } from "@/features/media/components/content-thumbnail";
+import { cn } from "@/lib/utils";
+import { ImageField } from "@/features/media/components/image-field";
+import { HefIcon } from "@/components/icons/hef-icon";
+import { IconPicker } from "@/components/icons/icon-picker";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import {
+  Plus,
+  Trash2,
+  Database,
+  Layers,
+  Link2,
+  BarChart3,
+  LayoutGrid,
+  FileText,
+  ChevronDown,
+  type LucideIcon,
+} from "lucide-react";
+import type {
+  ActionItem,
+  StatItem,
+  CardItem,
+  GroupItem,
+  UniversalSectionProps,
+} from "../../../types/page.types";
+import type { MasterDataOverview } from "../../../types/master-data.types";
+import { ForumSessionAssignmentsForm } from "./forum-session-assignments-form";
+
+interface GenericSectionFormProps {
+  pageSlug: string;
+  sectionKey: string;
+  propsData: Record<string, unknown>;
+  onChange: (key: string, value: unknown) => void;
+}
+
+interface CatalogOption {
+  id: string;
+  label: string;
+  detail?: string;
+  aliases?: string[];
+  rosterMember?: boolean;
+  image?: { url?: string | null; contain?: boolean };
+}
+
+function CatalogChoices({ options, ids, onChange, label = "Nội dung hiển thị", single = false }: {
+  options: CatalogOption[] | undefined;
+  ids: string[];
+  onChange: (ids: string[]) => void;
+  label?: string;
+  single?: boolean;
+}) {
+  const [filter, setFilter] = useState("");
+  const name = useId();
+  if (!options) return <p className="text-sm text-muted-foreground">Đang tải danh sách…</p>;
+  if (!options.length) return <p className="text-sm text-muted-foreground">Danh mục chưa có mục nào để chọn.</p>;
+
+  const choices = options.map((option) => ({ ...option, values: [option.id, ...(option.aliases ?? [])] }));
+  const missing = ids.filter((id) => !choices.some(({ values }) => values.includes(id)));
+  const searchable = options.length > 7;
+  const term = filter.trim().toLocaleLowerCase("vi");
+  const filtered = searchable && term
+    ? choices.filter(({ label, detail }) => `${label} ${detail ?? ""}`.toLocaleLowerCase("vi").includes(term))
+    : choices;
+
+  return (
+    <fieldset className="min-w-0 space-y-2">
+      <legend className="sr-only">{label}</legend>
+      {searchable && (
+        <Input value={filter} onChange={(event) => setFilter(event.target.value)} type="search" placeholder="Tìm theo tên" aria-label={`Tìm ${label.toLowerCase()}`} />
+      )}
+      <ul className="max-h-80 space-y-1.5 overflow-y-auto pr-1">
+        {filtered.map(({ id, label, detail, values, image }) => {
+          const checked = ids.some((value) => values.includes(value));
+          return (
+            <li key={id}>
+              <label className={cn("flex cursor-pointer items-center gap-3 rounded-lg border p-2.5 text-sm transition-colors", checked ? "border-primary/40 bg-primary/5" : "border-border bg-card hover:border-primary/50")}>
+                {image && <ContentThumbnail {...image} className="h-11 w-15" sizes="60px" />}
+                <span className="min-w-0 flex-1">
+                  <span className="block leading-snug font-medium">{label}</span>
+                  {detail && <span className="mt-0.5 block text-xs text-muted-foreground">{detail}</span>}
+                </span>
+                <input
+                  type={single ? "radio" : "checkbox"}
+                  name={single ? name : undefined}
+                  checked={checked}
+                  className="size-4 shrink-0 accent-primary"
+                  onChange={(event) => onChange(single ? [id] : event.target.checked
+                    ? [...ids, id]
+                    : ids.filter((value) => !values.includes(value)))}
+                />
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+      {!filtered.length && <p className="text-sm text-muted-foreground">Không tìm thấy nội dung phù hợp.</p>}
+      {missing.length > 0 && !single && (
+        <p className="text-xs text-muted-foreground">
+          {missing.length} mục đã chọn không còn trong danh sách.{" "}
+          <button type="button" className="font-medium text-primary underline" onClick={() => onChange(ids.filter((id) => !missing.includes(id)))}>
+            Bỏ các mục này
+          </button>
+        </p>
+      )}
+    </fieldset>
+  );
+}
+
+function CatalogVisibility({ options, selected, defaults, error, onChange }: {
+  options?: CatalogOption[];
+  selected?: string[] | null;
+  defaults: string[];
+  error: boolean;
+  onChange: (ids: string[] | null) => void;
+}) {
+  if (error) return <p role="alert" className="text-sm text-muted-foreground">Chưa tải được danh sách. Thử tải lại trang.</p>;
+  const manual = selected != null;
+
+  return (
+    <div className="space-y-2">
+      <label className="flex items-center gap-2 text-sm font-medium">
+        <input type="checkbox" checked={manual} disabled={!options} className="size-4 accent-primary"
+          onChange={(event) => onChange(event.target.checked ? defaults : null)} />
+        Tự chọn mục hiển thị
+      </label>
+      <p className="text-xs text-muted-foreground">
+        {manual ? selected.length === 0 ? "Chưa chọn mục nào. Danh sách trên web sẽ trống." : `Đã chọn ${selected.length} mục. Bỏ dấu tích để ẩn mục.`
+          : "Website dùng danh sách hiện tại. Bật tùy chọn để chọn từng mục."}
+      </p>
+      {manual && <CatalogChoices options={options} ids={selected} onChange={onChange} />}
+    </div>
+  );
+}
+
+function catalogChoices(catalog: MasterDataOverview | null, key: string, page: string, section: UniversalSectionProps): CatalogOption[] | undefined {
+  if (!catalog) return undefined;
+
+  switch (key) {
+    case "featured":
+    case "featured_news":
+    case "news":
+      return catalog.news.filter(({ status }) => status === "PUBLISHED").map((item) => ({
+        id: item.id,
+        label: item.title,
+        detail: item.categoryName,
+        image: { url: item.coverImageUrl },
+        aliases: item.id === "news_feat_1" ? [item.slug, "news_1", "news-1"] : [item.slug],
+      }));
+    case "showcase":
+      return catalog.projects.map((item) => ({
+        id: item.id, label: item.name, detail: item.location, aliases: [item.slug],
+        image: { url: item.thumbnailUrl || item.galleryUrls?.[0] },
+      }));
+    case "partners":
+      return catalog.organizations.filter(({ category }) => {
+        const sponsor = category === "STRATEGIC" || category === "MEDIA";
+        return page === "about" ? !sponsor : page === "forum" ? sponsor : true;
+      }).map((item) => ({
+        id: item.id, label: item.name, detail: item.categoryLabel,
+        image: { url: item.logoUrl, contain: true },
+      }));
+    case "council":
+    case "executive": {
+      const persons = fallbackPersons.filter((person) => person.isApproved && (key === "council" ? person.councilRole : person.executiveRole));
+      return [
+        ...catalog.speakers.map((item) => {
+          const person = persons.find(({ fullName }) => fullName.toLocaleLowerCase("vi") === item.name.toLocaleLowerCase("vi"));
+          return {
+            id: item.id, label: item.name, detail: item.title, image: { url: item.avatarUrl },
+            aliases: person ? [item.slug, person.id, `spk_${item.id}`] : [item.slug, `spk_${item.id}`],
+            rosterMember: Boolean(person),
+          };
+        }),
+        ...persons.filter(({ fullName }) => !catalog.speakers.some(({ name }) => name.toLocaleLowerCase("vi") === fullName.toLocaleLowerCase("vi")))
+          .map((item) => ({ id: item.id, label: item.fullName, detail: item.positionTitle, image: { url: item.avatarUrl }, rosterMember: true })),
+      ];
+    }
+    case "speakers": {
+      const profiles = catalog.speakers.map((item) => ({
+        id: item.id, label: item.name, detail: item.title, image: { url: item.avatarUrl }, aliases: [item.slug, `spk_${item.id}`],
+      }));
+      const fallback = HEF_2026_EDITION.speakers;
+      return [...profiles, ...fallback.filter(({ slug }) => !profiles.some(({ aliases }) => aliases.includes(slug)))
+        .filter((speaker, index, list) => list.findIndex(({ id }) => id === speaker.id) === index)
+        .map((item) => ({ id: item.id, label: item.name, detail: item.title, image: { url: item.avatarUrl }, aliases: [item.slug] }))];
+    }
+    case "sessions": {
+      const managed = (catalog.forumSessions ?? []).filter(({ editionYear }) => editionYear === HEF_2026_EDITION.year)
+        .map((session) => ({ session, speakerIds: session.speakerIds }));
+      return [...getForumSessionAssignments(section), ...managed].map(({ session, speakerIds }) => {
+        const avatar = catalog.speakers.find(({ id, slug }) => speakerIds.includes(id) || speakerIds.includes(slug))?.avatarUrl;
+        return { id: session.id, label: session.title, detail: session.timeRange, image: avatar ? { url: avatar } : undefined };
+      });
+    }
+    case "categories": {
+      const categories = (catalog.awardCategories ?? catalog.awards.flatMap((award) => award.categories))
+        .map((item) => ({ id: item.id, label: item.name }));
+      return [...categories, ...MOCK_AWARDS_DATA.categories.filter(({ id }) => !categories.some((item) => item.id === id))
+        .map((item) => ({ id: item.id, label: item.title }))];
+    }
+    default:
+      return [];
+  }
+}
+
+const catalogLinks: Record<string, { tab: string; label: string }> = {
+  news: { tab: "news", label: "Sửa bài viết" },
+  showcase: { tab: "projects", label: "Sửa dự án" },
+  partners: { tab: "organizations", label: "Sửa tên và logo của đơn vị" },
+  speakers: { tab: "speakers", label: "Sửa tên và ảnh diễn giả" },
+  sessions: { tab: "forum-sessions", label: "Sửa thông tin phiên" },
+  council: { tab: "speakers", label: "Sửa tên và ảnh thành viên" },
+  executive: { tab: "speakers", label: "Sửa tên và ảnh thành viên" },
+  categories: { tab: "award-categories", label: "Sửa hạng mục giải thưởng" },
+};
+
+const textFields = [
+  { key: "badge", label: "Dòng chữ nhỏ phía trên tiêu đề" },
+  { key: "subBadge", label: "Dòng chữ nhấn mạnh" },
+  { key: "quote", label: "Thông điệp hoặc trích dẫn" },
+  { key: "description", label: "Đoạn mô tả" },
+  { key: "note", label: "Ghi chú" },
+  { key: "imageUrl", label: "Ảnh nền" },
+  { key: "videoUrl", label: "Đường dẫn video" },
+  { key: "address", label: "Địa chỉ" },
+  { key: "hotline", label: "Số điện thoại" },
+  { key: "email", label: "Email" },
+  { key: "workingHours", label: "Giờ làm việc" },
+  { key: "consentText", label: "Dòng chữ xác nhận trước khi gửi" },
+  { key: "submitLabel", label: "Chữ trên nút gửi" },
+] as const;
+
+function EditorPanel({ title, icon: Icon, addLabel, onAdd, children }: {
+  title: string;
+  icon: LucideIcon;
+  addLabel?: string;
+  onAdd?: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <section className="min-w-0 space-y-3 rounded-xl border border-border bg-muted/25 p-3 @sm:p-4">
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-primary">
+          <Icon className="size-4" aria-hidden />
+          {title}
+        </h3>
+        {onAdd && (
+          <Button type="button" size="sm" variant="outline" onClick={onAdd}>
+            <Plus className="size-4" aria-hidden />
+            {addLabel}
+          </Button>
+        )}
+      </header>
+      {children}
+    </section>
+  );
+}
+
+function ContentInput({ label, value, onChange, multiline = false }: {
+  label: string;
+  value?: string;
+  onChange: (value: string) => void;
+  multiline?: boolean;
+}) {
+  return (
+    <label className="grid min-w-0 content-start gap-1.5 text-xs font-semibold">
+      {label}
+      {multiline ? (
+        <textarea rows={3} value={value ?? ""} onChange={(event) => onChange(event.target.value)} className="w-full rounded-lg border border-input bg-card p-2 text-sm font-normal" />
+      ) : (
+        <Input value={value ?? ""} onChange={(event) => onChange(event.target.value)} className="h-10 bg-card text-sm font-normal" />
+      )}
+    </label>
+  );
+}
+
+function RemoveItem({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <Button type="button" size="icon" variant="ghost" className="size-9 shrink-0 text-destructive" aria-label={label} title={label} onClick={onClick}>
+      <Trash2 className="size-4" aria-hidden />
+    </Button>
+  );
+}
+
+export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }: GenericSectionFormProps) {
+  const [catalog, setCatalog] = useState<MasterDataOverview | null>(null);
+  const [catalogError, setCatalogError] = useState(false);
+  const chooseArticle = pageSlug === "news" && ["featured", "featured_news"].includes(sectionKey);
+  const isSessions = sectionKey === "sessions" || sectionKey === "FORUM_SESSIONS";
+  const catalogKey = isSessions ? "sessions" : sectionKey;
+  const catalogLink = pageSlug === "awards" && sectionKey === "council" ? undefined : catalogLinks[catalogKey];
+  const projectDirectory = pageSlug === "projects" && sectionKey === "directory";
+  const chooseAward = pageSlug === "awards" && sectionKey === "hero";
+  const newsDirectory = pageSlug === "news" && ["filter", "feed"].includes(sectionKey);
+  const usesCatalog = chooseArticle || chooseAward || projectDirectory || newsDirectory || Boolean(catalogLink);
+
+  useEffect(() => {
+    if (!usesCatalog) return;
+    const controller = new AbortController();
+    fetch(isSessions ? "/api/catalog?include=forum-sessions" : "/api/catalog", { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error("Catalog unavailable");
+        return response.json();
+      })
+      .then(({ data }) => {
+        if (!data) throw new Error("Catalog unavailable");
+        setCatalog(data as MasterDataOverview);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setCatalogError(true);
+      });
+    return () => controller.abort();
+  }, [usesCatalog, isSessions]);
+
+  const ids = Array.isArray(propsData.ids) ? propsData.ids.map(String) : [];
+  const selected = (propsData as UniversalSectionProps).visibleIds;
+  const actions = (Array.isArray(propsData.actions) ? propsData.actions : []) as ActionItem[];
+  const stats = (Array.isArray(propsData.stats) ? propsData.stats : []) as StatItem[];
+  const contactFaq = pageSlug === "contact" && sectionKey === "faq";
+  const questions = (propsData as UniversalSectionProps).questions;
+  const rawCards = Array.isArray(propsData.cards)
+    ? propsData.cards as CardItem[]
+    : contactFaq
+      ? (questions ?? []).map(({ question, answer }) => ({ title: question, description: answer } as CardItem))
+      : [];
+  const cards = isSessions ? rawCards.map((card, index) => ({
+    ...card,
+    id: card.id ?? `session-${index + 1}`,
+  })) : rawCards;
+  const updateCards = (items: CardItem[]) => {
+    if (contactFaq) {
+      onChange("questions", items.map(({ title, description }) => ({ question: title, answer: description ?? "" })));
+    } else {
+      onChange("cards", items);
+    }
+  };
+  const groups = (Array.isArray(propsData.groups) ? propsData.groups : []) as GroupItem[];
+  const fields = textFields.filter(({ key }) => {
+    if (!Object.hasOwn(propsData, key)) return false;
+    if (pageSlug === "projects" && sectionKey === "cta") return false;
+    if (pageSlug !== "about") return true;
+    if (sectionKey === "banner") return key === "badge" || key === "description";
+    return !["council", "executive", "partners"].includes(sectionKey);
+  });
+  const options = catalogChoices(catalog, projectDirectory ? "showcase" : newsDirectory ? "news" : catalogKey, pageSlug, propsData as UniversalSectionProps);
+  const preferredIds = sectionKey === "partners" ? groups.flatMap((group) => group.ids ?? []).map(String)
+    : sectionKey === "showcase" ? groups[1]?.ids?.map(String) ?? [] : [];
+  const legacyIds = preferredIds.length ? preferredIds : ids;
+  const chooseRoster = pageSlug === "about" && ["council", "executive"].includes(sectionKey);
+  const defaults = chooseRoster
+    ? options?.filter((item) => item.rosterMember || legacyIds.some((id) => id === item.id || item.aliases?.includes(id))).map(({ id }) => id) ?? []
+    : legacyIds.length && sectionKey !== "speakers"
+    ? legacyIds.flatMap((id) => {
+        const match = options?.find((option) => option.id === id || option.aliases?.includes(id));
+        return match ? [match.id] : [];
+      })
+    : options?.map(({ id }) => id) ?? [];
+  const showActionIcons = (pageSlug === "home" && ["hero", "pillars", "event", "news"].includes(sectionKey))
+    || (pageSlug === "awards" && sectionKey === "hero");
+  const categoryIcons = (propsData as UniversalSectionProps).categoryIcons ?? {};
+  const awardCategories = selected != null || ids.length > 0
+    ? options?.filter(({ id }) => (selected ?? ids).includes(id)) ?? []
+    : MOCK_AWARDS_DATA.categories.map((item) => ({ id: item.id, label: item.title }));
+  const showCardIcons = pageSlug === "home" && ["pillars", "cta"].includes(sectionKey)
+    || pageSlug === "about" && sectionKey === "vision";
+  const catalogHeading = sectionKey === "council" || sectionKey === "executive"
+    ? "Chọn thành viên hiển thị"
+    : sectionKey === "showcase" ? "Chọn dự án hiển thị" : "Chọn nội dung hiển thị";
+  const visibility = <CatalogVisibility options={options} selected={selected} defaults={defaults} error={catalogError} onChange={(value) => onChange("visibleIds", value)} />;
+
+  if (chooseArticle) {
+    const currentId = typeof propsData.id === "string" ? propsData.id : ids[0] ?? "";
+    const sideOptions = options?.filter(({ id, aliases }) => id !== currentId && !aliases?.includes(currentId));
+    return (
+      <div className="space-y-3">
+        <h3 className="text-sm font-semibold">Bài viết hiển thị nổi bật</h3>
+        {catalogError ? <p role="alert" className="text-sm text-muted-foreground">Chưa tải được danh sách bài viết. Thử tải lại trang.</p>
+          : <CatalogChoices options={options} ids={currentId ? [currentId] : []} label="Bài viết nổi bật" single onChange={([id]) => onChange("id", id)} />}
+        <div className="space-y-2 border-t border-border pt-3">
+          <h3 className="text-sm font-semibold">Bài viết bên cạnh tin nổi bật</h3>
+          <CatalogVisibility options={sideOptions} selected={selected} defaults={sideOptions?.slice(0, 5).map(({ id }) => id) ?? []}
+            error={catalogError} onChange={(value) => onChange("visibleIds", value)} />
+        </div>
+        <Link className="inline-block text-sm font-medium text-primary underline" href="/admin/data?tab=news">Sửa nội dung bài viết trong Danh mục</Link>
+      </div>
+    );
+  }
+
+  if (projectDirectory) {
+    return (
+      <div className="space-y-3 text-sm">
+        <h3 className="font-semibold">Dự án hiển thị trong danh sách</h3>
+        {visibility}
+        <Link className="inline-block font-medium text-primary underline" href="/admin/data?tab=projects">Quản lý dự án trong Danh mục</Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {chooseAward && (
+        <div className="space-y-2 rounded-lg border border-border bg-muted/25 p-3">
+          <label className="grid gap-1 text-sm font-semibold">
+            Kỳ giải thưởng hiển thị
+            <select
+              className="h-10 rounded-lg border border-input bg-card px-2 font-normal"
+              value={(propsData as UniversalSectionProps).awardId ?? ""}
+              disabled={!catalog}
+              onChange={(event) => onChange("awardId", event.target.value || null)}
+            >
+              <option value="">Dùng tiêu đề và nội dung của trang</option>
+              {catalog?.awards.map(({ id, name, year }) => <option key={id} value={id}>{year} · {name}</option>)}
+            </select>
+          </label>
+          <p className="text-xs text-muted-foreground">
+            Khi chọn một kỳ, trang lấy tên, chủ đề và quy chế của kỳ đó.
+          </p>
+          <Link className="text-xs font-medium text-primary underline" href="/admin/data?tab=awards">Quản lý kỳ giải thưởng</Link>
+        </div>
+      )}
+      {(sectionKey === "criteria" || sectionKey === "AWARDS_CRITERIA" || sectionKey === "AWARDS_RULES") && (
+        <div className="space-y-2 rounded-xl border border-border p-4">
+          <label className="block space-y-1 text-sm">
+            <span>Đường dẫn đến tệp quy chế</span>
+            <Input
+              value={(propsData.action as ActionItem | undefined)?.href || ""}
+              onChange={(event) =>
+                onChange("action", {
+                  href: event.target.value,
+                  label: "Tải quy chế (PDF)",
+                })
+              }
+            />
+          </label>
+        </div>
+      )}
+      {fields.length > 0 && (
+        <EditorPanel title="Chữ và hình ảnh" icon={FileText}>
+          <div className="grid items-start gap-3 @sm:grid-cols-2">
+            {fields.map(({ key, label }) => {
+              const multiline = key === "description" || key === "consentText";
+              const fullWidth = multiline || ["imageUrl", "videoUrl", "quote", "address"].includes(key);
+              const value = String(propsData[key] ?? "");
+              return (
+                <div key={key} className={fullWidth ? "@sm:col-span-2" : undefined}>
+                  {key === "imageUrl" ? (
+                    <ImageField label={label} value={value} onChange={(value) => onChange(key, value)} />
+                  ) : (
+                    <ContentInput label={label} value={value} multiline={multiline} onChange={(value) => onChange(key, value)} />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </EditorPanel>
+      )}
+
+      {catalogLink && (
+        <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-3">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-primary">
+            <Database className="size-4" aria-hidden />
+            {catalogHeading}
+          </h3>
+          {visibility}
+          <Link className="text-xs font-medium text-primary underline" href={`/admin/data?tab=${catalogLink.tab}`}>
+            {catalogLink.label} trong Danh mục
+          </Link>
+        </div>
+      )}
+      {pageSlug === "home" && sectionKey === "showcase" && (
+        <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-3">
+          <h3 className="text-sm font-semibold">Hạng mục giải thưởng hiển thị ở Trang chủ</h3>
+          <CatalogVisibility options={catalogChoices(catalog, "categories", pageSlug, {})}
+            selected={(propsData as UniversalSectionProps).awardVisibleIds}
+            defaults={MOCK_AWARDS_DATA.categories.map(({ id }) => id)}
+            error={catalogError} onChange={(value) => onChange("awardVisibleIds", value)} />
+        </div>
+      )}
+      {isSessions && (
+        <ForumSessionAssignmentsForm
+          section={propsData as UniversalSectionProps}
+          catalog={catalog?.speakers ?? []}
+          onChange={onChange}
+        />
+      )}
+      {newsDirectory && (
+        <div className="space-y-3 rounded-xl border border-border bg-muted/25 p-3">
+          <h3 className="text-sm font-semibold">Bài viết hiển thị trong danh sách có bộ lọc</h3>
+          {visibility}
+          <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium text-primary underline">
+            <Link href="/admin/data?tab=news">Quản lý bài viết trong Danh mục</Link>
+            <Link href="/admin/data?tab=news-categories">Sửa tên chuyên mục</Link>
+          </div>
+        </div>
+      )}
+
+      {pageSlug === "home" && sectionKey === "hero" && (
+        <IconPicker label="Biểu tượng đầu trang" value={String(propsData.icon ?? "")} onChange={(icon) => onChange("icon", icon)} />
+      )}
+      {pageSlug === "awards" && sectionKey === "categories" && awardCategories.length > 0 && (
+        <EditorPanel title="Biểu tượng hạng mục" icon={LayoutGrid}>
+          <div className="grid gap-2 @lg:grid-cols-2">
+            {awardCategories.map(({ id, label }) => (
+              <IconPicker key={id} label={label} value={categoryIcons[id]} onChange={(icon) => onChange("categoryIcons", { ...categoryIcons, [id]: icon })} />
+            ))}
+          </div>
+        </EditorPanel>
+      )}
+
+      {Array.isArray(propsData.actions) && (
+        <EditorPanel title="Nút bấm" icon={Link2} addLabel="Thêm nút" onAdd={() => onChange("actions", [...actions, { label: "Tìm hiểu thêm", href: "/" }])}>
+          {actions.map((action, index) => {
+            const update = (patch: Partial<ActionItem>) => onChange("actions", actions.map((item, position) => position === index ? { ...item, ...patch } : item));
+            return (
+              <div key={index} className="space-y-3 rounded-lg border border-border bg-card p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="min-w-0 text-sm font-semibold text-primary">{action.label || "Nút bấm"}</p>
+                  <RemoveItem label="Xóa nút" onClick={() => onChange("actions", actions.filter((_, position) => position !== index))} />
+                </div>
+                <div className="grid gap-3 @sm:grid-cols-2">
+                  <ContentInput label="Chữ trên nút" value={action.label} onChange={(label) => update({ label })} />
+                  <ContentInput label="Đường dẫn khi bấm nút" value={action.href} onChange={(href) => update({ href })} />
+                </div>
+                {showActionIcons && <IconPicker label="Biểu tượng nút bấm" value={action.icon} onChange={(icon) => update({ icon })} />}
+              </div>
+            );
+          })}
+        </EditorPanel>
+      )}
+
+      {Array.isArray(propsData.stats) && (
+        <EditorPanel title="Số liệu và thông tin" icon={BarChart3} addLabel="Thêm chỉ số" onAdd={() => onChange("stats", [...stats, { value: "100+", label: "Chỉ số mới" }])}>
+          {stats.map((stat, index) => {
+            const update = (patch: Partial<StatItem>) => onChange("stats", stats.map((item, position) => position === index ? { ...item, ...patch } : item));
+            return (
+              <div key={index} className="grid grid-cols-[6.25rem_minmax(0,1fr)_auto] items-end gap-2 @sm:gap-3">
+                <ContentInput label="Số liệu" value={stat.value} onChange={(value) => update({ value })} />
+                <ContentInput label="Tên số liệu" value={stat.label} onChange={(label) => update({ label })} />
+                <RemoveItem label="Xóa chỉ số" onClick={() => onChange("stats", stats.filter((_, position) => position !== index))} />
+              </div>
+            );
+          })}
+        </EditorPanel>
+      )}
+
+      {(Array.isArray(propsData.cards) || contactFaq) && (
+        <EditorPanel title="Các ô nội dung" icon={LayoutGrid} addLabel="Thêm ô nội dung" onAdd={() => updateCards([...cards, {
+          ...(isSessions ? { id: `session-${crypto.randomUUID()}` } : {}),
+          badge: `THẺ 0${cards.length + 1}`, title: "Tiêu đề thẻ mới", subtitle: "", description: "Mô tả nội dung chi tiết của thẻ...",
+        }])}>
+          {cards.map((card, index) => {
+            const hasImage = (pageSlug === "home" && sectionKey === "pillars") || Object.hasOwn(card, "imageUrl");
+            const update = (patch: Partial<CardItem>) => updateCards(cards.map((item, position) => position === index ? { ...item, ...patch } : item));
+            return (
+              <details key={index} open={index === 0} className="group rounded-lg border border-border bg-card">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 p-2.5 text-sm font-semibold text-primary marker:content-none">
+                  {card.imageUrl ? <ContentThumbnail url={card.imageUrl} className="h-10 w-14" sizes="56px" /> : card.icon && (
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10">
+                      <HefIcon name={card.icon} size="sm" aria-hidden />
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1">{card.title || card.badge || "Ô nội dung"}</span>
+                  <ChevronDown className="size-4 shrink-0 group-open:rotate-180" aria-hidden />
+                </summary>
+                <div className="space-y-3 border-t border-border p-3">
+                  <div className="grid items-start gap-3 @sm:grid-cols-2">
+                    <ContentInput label="Tiêu đề" value={card.title} onChange={(title) => update({ title })} />
+                    <ContentInput label="Dòng chữ nhỏ" value={card.badge} onChange={(badge) => update({ badge })} />
+                    <ContentInput label={isSessions ? "Giờ và ngày" : "Dòng chữ dưới tiêu đề"} value={card.subtitle} onChange={(subtitle) => update({ subtitle })} />
+                    {isSessions && <ContentInput label="Địa điểm" value={card.subBadge} onChange={(subBadge) => update({ subBadge })} />}
+                    <ContentInput label="Ghi chú" value={card.note} onChange={(note) => update({ note })} />
+                  </div>
+                  <ContentInput label="Mô tả" value={card.description} multiline onChange={(description) => update({ description })} />
+                  <div className="grid items-start gap-3 @sm:grid-cols-2">
+                    <ContentInput label="Chữ trên nút" value={card.actionLabel} onChange={(actionLabel) => update({ actionLabel })} />
+                    <ContentInput label="Đường dẫn khi bấm nút" value={card.href} onChange={(href) => update({ href })} />
+                  </div>
+                  {showCardIcons && <IconPicker value={card.icon} onChange={(icon) => update({ icon })} />}
+                  {hasImage && <ImageField label="Ảnh minh họa" value={card.imageUrl ?? ""} onChange={(imageUrl) => update({ imageUrl })} />}
+                  <div className="flex justify-end">
+                    <RemoveItem label="Xóa ô nội dung" onClick={() => updateCards(cards.filter((_, position) => position !== index))} />
+                  </div>
+                </div>
+              </details>
+            );
+          })}
+        </EditorPanel>
+      )}
+
+      {groups.length > 0 && (
+        <EditorPanel title="Các nhóm trong phần này" icon={Layers}>
+          {groups.map((group, index) => {
+            const update = (patch: Partial<GroupItem>) => onChange("groups", groups.map((item, position) => position === index ? { ...item, ...patch } : item));
+
+            return (
+              <div key={index} className="space-y-3 rounded-lg border border-border bg-card p-3">
+                <div className="flex items-center gap-3">
+                  {group.imageUrl && <ContentThumbnail url={group.imageUrl} className="h-10 w-14" sizes="56px" />}
+                  <p className="text-sm font-semibold text-primary">{group.title || group.badge || "Nhóm nội dung"}</p>
+                </div>
+                <div className="grid gap-3 @sm:grid-cols-2">
+                  <ContentInput label="Tên nhóm" value={group.title} onChange={(title) => update({ title })} />
+                  <ContentInput label="Dòng chữ nhỏ của nhóm" value={group.badge} onChange={(badge) => update({ badge })} />
+                </div>
+                {group.description !== undefined && <ContentInput label="Mô tả nhóm" value={group.description} multiline onChange={(description) => update({ description })} />}
+                {Object.hasOwn(group, "imageUrl") && <ImageField label="Ảnh minh họa" value={group.imageUrl ?? ""} onChange={(imageUrl) => update({ imageUrl })} />}
+                {pageSlug === "forum" && sectionKey === "timeline" && (
+                  <div className="space-y-2">
+                    {(group.cards ?? []).map((card, position) => {
+                      const updateSlot = (patch: Partial<CardItem>) => update({
+                        cards: group.cards?.map((item, slot) => slot === position ? { ...item, ...patch } : item),
+                      });
+                      return (
+                        <div key={position} className="grid gap-2 rounded-lg border border-border p-3 @sm:grid-cols-2">
+                          <ContentInput label="Hoạt động" value={card.title} onChange={(title) => updateSlot({ title })} />
+                          <ContentInput label="Giờ diễn ra" value={card.subtitle} onChange={(subtitle) => updateSlot({ subtitle })} />
+                          <ContentInput label="Địa điểm" value={card.subBadge} onChange={(subBadge) => updateSlot({ subBadge })} />
+                          <ContentInput label="Người phụ trách" value={card.note} onChange={(note) => updateSlot({ note })} />
+                          <RemoveItem label="Xóa hoạt động" onClick={() => update({ cards: group.cards?.filter((_, slot) => slot !== position) })} />
+                        </div>
+                      );
+                    })}
+                    <Button type="button" size="sm" variant="outline" onClick={() => update({ cards: [...(group.cards ?? []), { title: "", subtitle: "" }] })}>
+                      Thêm hoạt động
+                    </Button>
+                  </div>
+                )}
+                {pageSlug === "home" && sectionKey === "showcase" && group.actions?.map((action, position) => (
+                  <IconPicker key={position} label={`Biểu tượng nút ${action.label}`} value={action.icon} onChange={(icon) => update({
+                    actions: group.actions?.map((item, current) => current === position ? { ...item, icon } : item),
+                  })} />
+                ))}
+              </div>
+            );
+          })}
+        </EditorPanel>
+      )}
+    </div>
+  );
+}

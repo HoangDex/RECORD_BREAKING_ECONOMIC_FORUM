@@ -1,0 +1,51 @@
+import { Metadata } from "next";
+import Link from "next/link";
+import { PageHero, pageHeroDescription, pageHeroTitle } from "@/components/common/page-hero";
+import { HefIcon } from "@/components/icons";
+import { aboutService } from "@/features/about";
+import { ExecutiveDedicatedView } from "./executive-dedicated-view";
+import { UiText, TranslatedText } from "@/features/i18n/client";
+
+export const metadata: Metadata = {
+  title: "Ban Điều hành – Diễn đàn Kinh tế Di sản (HEF)",
+  description:
+    "Cơ cấu tổ chức Ban Điều hành, Trưởng ban, các Phó Trưởng ban và 6 nhóm chuyên trách phụ trách triển khai các chương trình Diễn đàn.",
+};
+
+export default async function ExecutivePage() {
+  const data = await aboutService.getAboutPageData();
+
+  return (
+    <div className="w-full">
+      {/* Banner tiêu đề */}
+      <PageHero contentClassName="space-y-4">
+        <Link
+          href="/about"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#F5E3BC] hover:underline"
+        >
+          <HefIcon name="ArrowLeft" size="xs" aria-hidden="true" />
+          <span>
+            <UiText>Quay lại Trang Giới thiệu</UiText>
+          </span>
+        </Link>
+        <h1 className={pageHeroTitle}>
+          <UiText>Ban Điều Hành Diễn Đàn Kinh Tế Di Sản</UiText>
+        </h1>
+        <p className={pageHeroDescription}>
+          <TranslatedText>
+            Bộ máy chuyên trách điều phối, triển khai các hoạt động nghiên cứu, vận hành sự kiện,
+            truyền thông và xúc tiến các dự án kinh tế di sản.
+          </TranslatedText>
+        </p>
+      </PageHero>
+
+      {/* Nội dung danh sách tương tác */}
+      <ExecutiveDedicatedView
+        head={data.executiveHead}
+        advisor={data.executiveAdvisor}
+        deputies={data.executiveDeputies}
+        departments={data.executiveDepartments}
+      />
+    </div>
+  );
+}

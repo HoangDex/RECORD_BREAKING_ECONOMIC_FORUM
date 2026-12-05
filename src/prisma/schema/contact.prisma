@@ -1,0 +1,17 @@
+model ContactSubmission {
+  id           String    @id @default(cuid())
+  trackingCode String    @unique @db.VarChar(40)
+  requestType  String    @db.VarChar(150)
+  fullName     String    @db.VarChar(150)
+  organization String    @db.VarChar(200)
+  position     String?   @db.VarChar(150)
+  email        String    @db.VarChar(191)
+  phone        String    @db.VarChar(40)
+  message      String    @db.Text
+  consentAt    DateTime  @default(now())
+  receivedAt   DateTime  @default(now())
+  processedAt  DateTime?
+
+  @@index([receivedAt])
+  @@map("contact_submissions")
+}

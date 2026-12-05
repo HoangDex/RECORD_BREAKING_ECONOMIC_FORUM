@@ -1,0 +1,16 @@
+model ForumSession {
+  id          String   @id @default(cuid())
+  editionYear Int?
+  title       String   @db.VarChar(255)
+  subTitle    String   @default("") @db.VarChar(255)
+  description String   @db.Text
+  date        String   @default("") @db.VarChar(10)
+  timeRange   String   @default("") @db.VarChar(100)
+  room        String   @default("") @db.VarChar(255)
+  speakers    Guest[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([editionYear, date])
+  @@map("forum_sessions")
+}

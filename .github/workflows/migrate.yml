@@ -1,0 +1,45 @@
+name: Supabase migrations
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Môi trường chạy migration
+        type: choice
+        required: true
+        options: [preview, production]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-migrations-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - name: Apply migrations
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+        run: |
+          if [ -z "$DIRECT_URL" ]; then
+            echo "Đặt DIRECT_URL trong môi trường GitHub đã chọn."
+            exit 1
+          fi
+          pnpm db:check --migration
+          pnpm exec prisma migrate deploy
+          pnpm db:check

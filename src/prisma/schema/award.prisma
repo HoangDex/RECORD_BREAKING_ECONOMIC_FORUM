@@ -1,0 +1,38 @@
+model Award {
+  id                 String   @id @default(cuid())
+  year               Int      @unique
+  name               String   @db.VarChar(255)
+  theme              String   @db.VarChar(255)
+  nominationDeadline DateTime
+  rulesUrl           String?  @db.VarChar(255)
+  isOpen             Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  categories         AwardCategory[]
+
+  @@map("awards")
+}
+
+model AwardCategory {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique @db.VarChar(150)
+  awards Award[]
+
+  @@map("award_categories")
+}
+
+model AwardNomination {
+  id            String   @id @default(cuid())
+  categoryName  String   @db.VarChar(255)
+  applicantName String   @db.VarChar(150)
+  applicantOrg  String   @db.VarChar(255)
+  email         String   @db.VarChar(191)
+  phone         String   @db.VarChar(50)
+  projectName   String   @db.VarChar(255)
+  dossierUrl    String?  @db.VarChar(255)
+  status        String   @default("SUBMITTED") @db.VarChar(50)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("award_nominations")
+}

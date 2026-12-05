@@ -1,0 +1,72 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# Testing & Coverage
+/coverage
+/playwright-report/
+/test-results/
+
+# Next.js build outputs
+/.next/
+/.next-e2e/
+/out/
+/build
+
+# Environment files
+.env
+.env*.local
+.env.development.local
+.env.test.local
+.env.production.local
+# Do not ignore .env.example
+!.env.example
+
+# Local PostgreSQL data and credentials
+/.postgres-local/
+
+# Debug and Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+pnpm-debug.log*
+
+# OS Files
+.DS_Store
+Thumbs.db
+*.pem
+
+# IDEs and Editors
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# TypeScript build info
+*.tsbuildinfo
+next-env.d.ts
+
+# Vercel
+.vercel
+
+# Archify Temporary & Cache Files
+.archify-render-*
+.archify-delivery-*
+.archify-delivery.lock
+.archify-delivery.journal
+.agent/skills/archify/examples/*.html
+docs/architecture/*.json
+*.tmp
+
+# Prisma Generated Clients
+/src/prisma/generated/
+**/generated/

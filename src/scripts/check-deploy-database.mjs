@@ -1,0 +1,94 @@
+import { Client } from "pg";
+import { getPostgresConnectionOptions } from "../lib/postgres-connection.mjs";
+
+const cmsTables = [
+  "award_categories",
+  "awards",
+  "categories",
+  "cms_sessions",
+  "contact_submissions",
+  "forum_sessions",
+  "guests",
+  "news",
+  "news_contents",
+  "organizations",
+  "pages",
+  "project_categories",
+  "projects",
+  "site_settings",
+  "users",
+];
+
+function readUrl(value, name) {
+  try {
+    const url = new URL(value);
+    if (["postgresql:", "postgres:"].includes(url.protocol) && url.hostname) return url;
+  } catch {
+    // Keep credentials out of error output.
+  }
+  throw new Error(`Đặt ${name} thành chuỗi kết nối PostgreSQL hợp lệ.`);
+}
+
+function supabaseProject(url) {
+  if (url.hostname.endsWith(".pooler.supabase.com")) {
+    return decodeURIComponent(url.username).split(".").at(-1);
+  }
+  return url.hostname.match(/^db\.([a-z0-9]+)\.supabase\.co$/i)?.[1];
+}
+
+async function check() {
+  const migration = process.argv.includes("--migration");
+  const runtime = readUrl(process.env.DATABASE_URL, "DATABASE_URL");
+  const direct = process.env.DIRECT_URL ? readUrl(process.env.DIRECT_URL, "DIRECT_URL") : undefined;
+  const runtimeProject = supabaseProject(runtime);
+  const directProject = direct && supabaseProject(direct);
+  if (runtimeProject && directProject && runtimeProject !== directProject) {
+    throw new Error("DATABASE_URL và DIRECT_URL đang trỏ đến hai dự án Supabase khác nhau.");
+  }
+
+  const target = migration && direct ? direct : runtime;
+  if (migration && supabaseProject(target) && target.port === "6543") {
+    throw new Error(
+      "Đặt DIRECT_URL thành Direct connection hoặc Session pooler cổng 5432 trước khi chạy migration."
+    );
+  }
+
+  const client = new Client({
+    ...getPostgresConnectionOptions(target.href),
+    connectionTimeoutMillis: 5_000,
+    query_timeout: 5_000,
+  });
+  let missing = [];
+  try {
+    await client.connect();
+    if (migration) {
+      await client.query("SELECT 1");
+    } else {
+      const { rows } = await client.query(
+        "SELECT name FROM unnest($1::text[]) AS tables(name) WHERE to_regclass('public.' || quote_ident(name)) IS NULL",
+        [cmsTables]
+      );
+      missing = rows.map(({ name }) => name);
+    }
+  } catch (error) {
+    const code = /^[A-Z0-9_]+$/.test(error?.code ?? "") ? ` (${error.code})` : "";
+    throw new Error(
+      `Không kết nối được PostgreSQL${code}. Kiểm tra URL, mật khẩu, SSL và quyền truy cập mạng.`
+    );
+  } finally {
+    await client.end();
+  }
+  if (missing.length) {
+    throw new Error(
+      `Thiếu bảng CMS: ${missing.join(", ")}. Chạy pnpm exec prisma migrate deploy cho môi trường này.`
+    );
+  }
+  console.log(
+    migration ? "Kết nối dành cho migration hoạt động." : "PostgreSQL hoạt động và có đủ bảng CMS."
+  );
+}
+
+check().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});
