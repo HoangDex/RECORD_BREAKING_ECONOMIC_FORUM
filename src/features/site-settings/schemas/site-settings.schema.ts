@@ -22,7 +22,10 @@ export const brandLogoUrlSchema = z.union([
   publicLinkSchema.refine((value) => !value.startsWith("#")),
 ]);
 const hexColor = z.string().trim().regex(hexColorPattern, "Chọn màu hoặc nhập mã màu gồm 6 ký tự sau dấu #").toLowerCase();
-const font = z.enum(siteFontKeys);
+const font = z.union([
+  z.enum(siteFontKeys),
+  z.enum(["playfair", "georgia"]).transform(() => defaultSiteAppearance.headingFont),
+]);
 const appearanceSchema = z.object({
   primaryColor: hexColor.default(defaultSiteAppearance.primaryColor),
   accentColor: hexColor.default(defaultSiteAppearance.accentColor),

@@ -5,16 +5,11 @@ export const siteFonts = {
     label: "Be Vietnam Pro",
     family: 'var(--font-hef-sans), "Be Vietnam Pro", Arial, sans-serif',
   },
-  playfair: {
-    label: "Playfair Display",
-    family: 'var(--font-hef-serif), "Playfair Display", Georgia, serif',
-  },
   system: { label: "Kiểu chữ hệ điều hành", family: "system-ui, sans-serif" },
   arial: { label: "Arial", family: "Arial, sans-serif" },
-  georgia: { label: "Georgia", family: 'Georgia, "Times New Roman", serif' },
 };
 
-export const siteFontKeys = ["be-vietnam-pro", "playfair", "system", "arial", "georgia"] as const;
+export const siteFontKeys = ["be-vietnam-pro", "system", "arial"] as const;
 export const hexColorPattern = /^#[0-9a-f]{6}$/i;
 
 export const defaultSiteAppearance = {
@@ -24,7 +19,7 @@ export const defaultSiteAppearance = {
   surfaceColor: "#ffffff",
   textColor: "#102b43",
   bodyFont: "be-vietnam-pro",
-  headingFont: "playfair",
+  headingFont: "be-vietnam-pro",
 } as const;
 
 const previousDefaultPalettes = [

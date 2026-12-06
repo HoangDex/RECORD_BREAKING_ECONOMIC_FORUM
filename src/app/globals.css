@@ -70,7 +70,7 @@
   --hef-charcoal: #102b43;
 
   --site-body-font: var(--font-hef-sans), "Be Vietnam Pro", Arial, sans-serif;
-  --site-heading-font: var(--font-hef-serif), "Playfair Display", Georgia, serif;
+  --site-heading-font: var(--site-body-font);
   --brand-primary-text: var(--hef-jade);
   --brand-on-jade-dark: #ffffff;
   --brand-deep: var(--hef-jade-dark);

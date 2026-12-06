@@ -46,13 +46,18 @@ test("cấu hình website cũ nhận bộ nhận diện mặc định và giữ 
   const { appearance, ...legacy } = defaultSiteSettings;
   const saved = siteSettingsSchema.parse(legacy);
   assert.deepEqual(saved, { ...legacy, appearance });
+  const savedSerifFonts = siteSettingsSchema.parse({
+    ...saved,
+    appearance: { ...appearance, bodyFont: "georgia", headingFont: "playfair" },
+  });
+  assert.deepEqual(savedSerifFonts.appearance, appearance);
   const style = Object.entries(
-    getSiteAppearanceStyle({ ...appearance, primaryColor: "#203c78", headingFont: "georgia" })
+    getSiteAppearanceStyle({ ...appearance, primaryColor: "#203c78", headingFont: "arial" })
   );
   assert.ok(style.some(([key, value]) => key === "--primary" && value === "#203c78"));
   assert.ok(
     style.some(
-      ([key, value]) => key === "--site-heading-font" && String(value).startsWith("Georgia")
+      ([key, value]) => key === "--site-heading-font" && String(value).startsWith("Arial")
     )
   );
   assert.equal(

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro, Playfair_Display } from "next/font/google";
+import { Be_Vietnam_Pro } from "next/font/google";
 import "./globals.css";
 import { PublicLayoutShell } from "@/components/layout/public-layout-shell";
 import { QueryProvider } from "@/components/providers/query-provider";
@@ -11,13 +11,6 @@ const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["vietnamese", "latin"],
   weight: ["300", "400", "500", "600", "700", "800"],
   variable: "--font-hef-sans",
-  display: "swap",
-});
-
-const playfairDisplay = Playfair_Display({
-  subsets: ["vietnamese", "latin"],
-  weight: ["600", "700", "800", "900"],
-  variable: "--font-hef-serif",
   display: "swap",
 });
 
@@ -38,7 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang="vi"
       data-scroll-behavior="smooth"
-      className={`h-full antialiased scroll-smooth ${beVietnamPro.variable} ${playfairDisplay.variable}`}
+      className={`h-full antialiased scroll-smooth ${beVietnamPro.variable}`}
     >
       <body style={getSiteAppearanceStyle(settings.appearance)} className="min-h-full flex flex-col bg-background text-foreground selection:bg-primary selection:text-primary-foreground font-sans">
         <QueryProvider>
