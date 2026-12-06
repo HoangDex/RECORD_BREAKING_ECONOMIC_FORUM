@@ -35,8 +35,7 @@ export function HomeHero({ hero }: HomeHeroProps) {
     <PageHero
       image={hero.imageUrl}
       video={primaryVideo}
-      light
-      className="-mt-16 min-h-svh bg-background py-20 text-foreground sm:-mt-20 sm:min-h-svh sm:py-24"
+      className="-mt-16 min-h-svh py-20 sm:-mt-20 sm:min-h-svh sm:py-24"
       contentClassName="max-w-5xl"
     >
       <div className="space-y-5 rounded-3xl border border-hef-jade/20 bg-card/80 p-6 shadow-[0_20px_50px_color-mix(in_srgb,var(--hef-jade)_14%,transparent)] backdrop-blur-xl sm:space-y-6 sm:p-8 lg:p-10">

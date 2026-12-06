@@ -22,9 +22,6 @@
   --color-brand-primary-text: var(--brand-primary-text);
   --color-brand-on-jade-dark: var(--brand-on-jade-dark);
   --color-brand-deep: var(--brand-deep);
-  --color-brand-hero-start: var(--brand-hero-start);
-  --color-brand-hero-middle: var(--brand-hero-middle);
-  --color-brand-hero-tint: var(--brand-hero-tint);
   --color-brand-highlight: var(--brand-highlight);
   --color-brand-accent-light: var(--brand-accent-light);
   --color-brand-on-accent-light: var(--brand-on-accent-light);
@@ -62,38 +59,35 @@
 
 :root {
   --hef-jade: #123f98;
-  --hef-jade-dark: #1f2a80;
+  --hef-jade-dark: #0d306f;
   --hef-jade-light: #006ca7;
   --hef-crimson: #76232d;
   --hef-gold: #006ca7;
-  --hef-ivory: #f8fdff;
+  --hef-ivory: #f8fbfe;
   --hef-charcoal: #102b43;
 
   --site-body-font: var(--font-hef-sans), "Be Vietnam Pro", Arial, sans-serif;
   --site-heading-font: var(--site-body-font);
   --brand-primary-text: var(--hef-jade);
   --brand-on-jade-dark: #ffffff;
-  --brand-deep: var(--hef-jade-dark);
-  --brand-hero-start: var(--hef-gold);
-  --brand-hero-middle: var(--hef-jade);
-  --brand-hero-tint: #43b7ee;
+  --brand-deep: #18334b;
   --brand-highlight: #43b7ee;
-  --brand-accent-light: #cceefb;
+  --brand-accent-light: #e5f0f8;
   --brand-on-accent-light: #102b43;
-  --brand-accent-soft: #effaff;
+  --brand-accent-soft: #f5f9fc;
   --brand-accent-dark: var(--hef-jade);
-  --brand-accent-ink: var(--hef-jade-dark);
-  --brand-soft: #f8fdff;
-  --brand-footer: #cceefb;
-  --brand-divider: #b9e1f2;
-  --brand-header-divider: #b9e1f2;
+  --brand-accent-ink: var(--brand-deep);
+  --brand-soft: #f2f7ff;
+  --brand-footer: #dceaff;
+  --brand-divider: #cbdffa;
+  --brand-header-divider: #dce7f6;
   --brand-subtle-text: #405b6c;
   --brand-support-text: #405b6c;
   --brand-detail-text: #405b6c;
   --brand-caption: #405b6c;
 
   /* Semantic Design Tokens ánh xạ vào Shadcn & Tailwind */
-  --background: #effaff;
+  --background: #ffffff;
   --foreground: #102b43;
 
   --card: #ffffff;
@@ -108,7 +102,7 @@
   --secondary: var(--hef-gold);
   --secondary-foreground: #ffffff;
 
-  --muted: #cceefb;
+  --muted: #e7f0fe;
   --muted-foreground: #405b6c;
 
   --accent: var(--hef-gold);
@@ -123,7 +117,7 @@
 }
 
 .dark {
-  --background: #1f2a80;
+  --background: #18334b;
   --foreground: #effaff;
 
   --card: #123f98;
@@ -133,7 +127,7 @@
   --popover-foreground: #effaff;
 
   --primary: #cceefb;
-  --primary-foreground: #1f2a80;
+  --primary-foreground: #18334b;
 
   --secondary: #006ca7;
   --secondary-foreground: #ffffff;
@@ -142,7 +136,7 @@
   --muted-foreground: #cceefb;
 
   --accent: #cceefb;
-  --accent-foreground: #1f2a80;
+  --accent-foreground: #18334b;
 
   --destructive: #ef4444;
   --border: #006ca7;

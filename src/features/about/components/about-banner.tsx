@@ -21,7 +21,7 @@ interface AboutBannerProps {
 export function AboutBanner({ lastUpdated, content }: AboutBannerProps) {
   return (
     <PageHero contentClassName="space-y-4">
-      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-accent-light/20 border border-brand-accent-light/40 text-brand-accent-light text-xs font-semibold mb-4 backdrop-blur-xs">
+      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-accent-light border border-brand-divider text-brand-on-accent-light text-xs font-semibold mb-4 backdrop-blur-xs">
         <HefIcon name="ShieldCheck" size="xs" />
         <span>
           <TranslatedText>
@@ -43,7 +43,7 @@ export function AboutBanner({ lastUpdated, content }: AboutBannerProps) {
         </TranslatedText>
       </p>
 
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs text-white/70">
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <BrandLogo size="sm" showSubtitle={false} className="scale-75" />
           <span>

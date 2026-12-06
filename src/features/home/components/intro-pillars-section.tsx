@@ -53,7 +53,7 @@ export function IntroPillarsSection({ intro, pillars }: IntroPillarsSectionProps
   }, []);
 
   return (
-    <section className="py-14 sm:py-20 bg-linear-to-b from-card to-background border-b border-border">
+    <section className="py-14 sm:py-20 bg-linear-to-b from-card to-brand-soft border-b border-border">
       <div className="w-full max-w-[1840px] 2xl:max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* CỘT TRÁI (40% DESKTOP): GIỚI THIỆU NHANH & ĐỊNH HƯỚNG */}

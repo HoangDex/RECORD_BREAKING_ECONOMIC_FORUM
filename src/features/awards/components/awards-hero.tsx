@@ -33,11 +33,11 @@ export function AwardsHero({ title, englishTitle, slogan, philosophy, actions }:
         <h1 className={pageHeroTitle}>
           <TranslatedText>{title}</TranslatedText>
         </h1>
-        <p className="text-lg font-medium tracking-wide text-white/90 sm:text-xl">{englishTitle}</p>
+        <p className="text-lg font-medium tracking-wide text-muted-foreground sm:text-xl">{englishTitle}</p>
       </div>
 
       <div className="space-y-2">
-        <p className="font-serif text-xl font-bold text-brand-accent-soft italic sm:text-2xl">
+        <p className="font-serif text-xl font-bold text-brand-primary-text italic sm:text-2xl">
           &ldquo;<TranslatedText>{slogan}</TranslatedText>&rdquo;
         </p>
         <p className={pageHeroDescription}>
@@ -50,7 +50,7 @@ export function AwardsHero({ title, englishTitle, slogan, philosophy, actions }:
           href={primaryAction.href}
           className={cn(
             buttonVariants({ size: "lg" }),
-            "h-auto min-h-10 max-w-full gap-2 bg-hef-ivory px-4 py-2 whitespace-normal text-brand-primary-text hover:bg-card"
+            "h-auto min-h-10 max-w-full gap-2 bg-hef-jade px-4 py-2 whitespace-normal text-primary-foreground hover:bg-hef-jade-dark"
           )}
         >
           <HefIcon name={primaryAction.icon} fallback="Award" size="sm" aria-hidden="true" />
@@ -61,7 +61,7 @@ export function AwardsHero({ title, englishTitle, slogan, philosophy, actions }:
           href={secondaryAction.href}
           className={cn(
             buttonVariants({ variant: "outline", size: "lg" }),
-            "h-auto min-h-10 max-w-full gap-2 border-white/70 bg-card/10 px-4 py-2 whitespace-normal text-white hover:bg-card/20 hover:text-white"
+            "h-auto min-h-10 max-w-full gap-2 border-input bg-card px-4 py-2 whitespace-normal text-brand-primary-text hover:bg-muted hover:text-brand-primary-text"
           )}
         >
           <HefIcon name={secondaryAction.icon} fallback="Download" size="sm" aria-hidden="true" />

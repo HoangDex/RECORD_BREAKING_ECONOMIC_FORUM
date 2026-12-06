@@ -54,7 +54,7 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
   const [selectedSpeaker, setSelectedSpeaker] = useState<EventSpeaker | null>(null);
 
   return (
-    <section className="py-16 sm:py-24 bg-linear-to-b from-background to-brand-accent-light/55 border-b border-border">
+    <section className="py-16 sm:py-24 bg-linear-to-b from-background to-brand-footer/75 border-b border-border">
       <div className="w-full max-w-[1840px] 2xl:max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 space-y-10">
         {/* ======================================================== */}
         {/* 1. TIÊU ĐỀ KHỐI & TRẠNG THÁI                             */}

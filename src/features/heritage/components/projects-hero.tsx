@@ -26,7 +26,7 @@ export function ProjectsHero({
         <Badge className="bg-hef-jade px-3 py-1 text-primary-foreground">
           <TranslatedText>{content?.badge || "Cơ Sở Dữ Liệu Thực Tiễn"}</TranslatedText>
         </Badge>
-        <Badge variant="outline" className="border-white/65 bg-card/10 text-white">
+        <Badge variant="outline" className="border-brand-divider bg-brand-accent-light text-brand-on-accent-light">
           <UiText>Mô Hình Điển Hình</UiText>
         </Badge>
       </div>
@@ -49,7 +49,7 @@ export function ProjectsHero({
           href={action.href}
           className={cn(
             buttonVariants({ size: "lg" }),
-            "h-auto min-h-10 max-w-full gap-2 bg-hef-ivory px-4 py-2 whitespace-normal text-brand-primary-text hover:bg-card"
+            "h-auto min-h-10 max-w-full gap-2 bg-hef-jade px-4 py-2 whitespace-normal text-primary-foreground hover:bg-hef-jade-dark"
           )}
         >
           <HefIcon name={action.icon} fallback="PlusCircle" size="sm" aria-hidden="true" />
@@ -60,7 +60,7 @@ export function ProjectsHero({
           href="#danh-muc-du-an"
           className={cn(
             buttonVariants({ variant: "outline", size: "lg" }),
-            "h-auto min-h-10 max-w-full gap-2 border-white/70 bg-card/10 px-4 py-2 whitespace-normal text-white hover:bg-card/20 hover:text-white"
+            "h-auto min-h-10 max-w-full gap-2 border-input bg-card px-4 py-2 whitespace-normal text-brand-primary-text hover:bg-muted hover:text-brand-primary-text"
           )}
         >
           <HefIcon name="Compass" size="sm" aria-hidden="true" />
@@ -68,7 +68,7 @@ export function ProjectsHero({
         </a>
       </div>
 
-      <p className="mx-auto flex max-w-2xl items-center justify-center gap-2 text-xs text-white/90">
+      <p className="mx-auto flex max-w-2xl items-center justify-center gap-2 text-xs text-muted-foreground">
         <HefIcon name="ShieldCheck" size="sm" variant="gold" aria-hidden="true" />
         <span>
           <TranslatedText>

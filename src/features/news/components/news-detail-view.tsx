@@ -207,7 +207,7 @@ export function NewsDetailView({
           {article.isFeatured && (
             <Badge
               variant="outline"
-              className="border-brand-accent-light text-brand-accent-soft text-xs font-bold px-3 py-1 bg-black/25"
+              className="border-brand-divider bg-brand-accent-light text-brand-on-accent-light text-xs font-bold px-3 py-1"
             >
               <UiText>Nghiên cứu tiêu điểm</UiText>
             </Badge>

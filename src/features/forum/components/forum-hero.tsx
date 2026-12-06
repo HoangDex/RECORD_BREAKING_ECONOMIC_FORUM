@@ -74,7 +74,7 @@ export function ForumHero({ edition, content }: ForumHeroProps) {
       </h1>
 
       {/* Chủ đề chính */}
-      <p className={pageHeroDescription + " font-serif italic text-brand-accent-soft"}>
+      <p className={pageHeroDescription + " font-serif italic text-muted-foreground"}>
         “<TranslatedText>{edition.theme}</TranslatedText>”
       </p>
       {content?.description && <p className={pageHeroDescription}><TranslatedText>{content.description}</TranslatedText></p>}
@@ -162,7 +162,7 @@ export function ForumHero({ edition, content }: ForumHeroProps) {
           href="#timeline"
           className={cn(
             buttonVariants({ size: "default", variant: "outline" }),
-            "w-full sm:w-auto border-white/65 bg-card/10 text-white hover:bg-card/20 hover:text-white font-semibold h-11 px-5 justify-center cursor-pointer"
+            "w-full sm:w-auto border-input bg-card text-brand-primary-text hover:bg-muted hover:text-brand-primary-text font-semibold h-11 px-5 justify-center cursor-pointer"
           )}
         >
           <UiText>Xem chương trình</UiText>
@@ -172,7 +172,7 @@ export function ForumHero({ edition, content }: ForumHeroProps) {
           href="#tai-lieu"
           className={cn(
             buttonVariants({ size: "default", variant: "ghost" }),
-            "w-full sm:w-auto text-white hover:bg-card/15 hover:text-white font-medium h-11 px-4 justify-center cursor-pointer"
+            "w-full sm:w-auto text-brand-primary-text hover:bg-muted hover:text-brand-primary-text font-medium h-11 px-4 justify-center cursor-pointer"
           )}
         >
           <UiText>Tải tài liệu</UiText>

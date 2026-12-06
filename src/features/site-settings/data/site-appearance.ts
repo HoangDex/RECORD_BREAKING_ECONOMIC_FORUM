@@ -15,7 +15,7 @@ export const hexColorPattern = /^#[0-9a-f]{6}$/i;
 export const defaultSiteAppearance = {
   primaryColor: "#123f98",
   accentColor: "#006ca7",
-  backgroundColor: "#effaff",
+  backgroundColor: "#ffffff",
   surfaceColor: "#ffffff",
   textColor: "#102b43",
   bodyFont: "be-vietnam-pro",
@@ -23,6 +23,20 @@ export const defaultSiteAppearance = {
 } as const;
 
 const previousDefaultPalettes = [
+  {
+    primaryColor: "#123f98",
+    accentColor: "#006ca7",
+    backgroundColor: "#f5f9fc",
+    surfaceColor: "#ffffff",
+    textColor: "#102b43",
+  },
+  {
+    primaryColor: "#123f98",
+    accentColor: "#006ca7",
+    backgroundColor: "#effaff",
+    surfaceColor: "#ffffff",
+    textColor: "#102b43",
+  },
   {
     primaryColor: "#2d38ab",
     accentColor: "#006ca7",

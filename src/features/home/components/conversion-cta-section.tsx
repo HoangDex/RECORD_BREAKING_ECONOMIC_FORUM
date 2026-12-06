@@ -55,7 +55,7 @@ export function ConversionCtaSection({ cta }: ConversionCtaSectionProps) {
       ctaLink: "/lien-he?loai=hop-tac#contact-form",
       icon: "Handshake",
       tag: "Tuyến 03 • Đồng Hành",
-      btnClass: "bg-card/15 hover:bg-card/25 text-white border border-white/30",
+      btnClass: "bg-card hover:bg-muted text-brand-primary-text border border-input",
     },
   ];
 
@@ -73,29 +73,29 @@ export function ConversionCtaSection({ cta }: ConversionCtaSectionProps) {
               ? "bg-hef-gold hover:bg-brand-accent-dark text-secondary-foreground"
               : i === 1
                 ? "bg-hef-jade hover:bg-hef-jade-dark text-primary-foreground border border-hef-gold"
-                : "bg-card/15 hover:bg-card/25 text-white border border-white/30",
+                : "bg-card hover:bg-muted text-brand-primary-text border border-input",
         }))
       : defaultCards;
 
   return (
-    <section className="py-16 sm:py-24 bg-radial-[at_top] from-brand-hero-start via-brand-hero-middle to-brand-deep text-white relative overflow-hidden">
+    <section className="py-16 sm:py-24 bg-radial-[at_top] from-card to-brand-footer text-foreground relative overflow-hidden">
       {/* Pattern nền trống đồng */}
-      <div className="absolute inset-0 opacity-20 bg-[radial-gradient(var(--brand-highlight)_1.5px,transparent_1.5px)] [background-size:28px_28px] pointer-events-none" />
+      <div className="absolute inset-0 opacity-10 bg-[radial-gradient(var(--brand-highlight)_1.5px,transparent_1.5px)] [background-size:28px_28px] pointer-events-none" />
 
       <div className="w-full max-w-[1840px] 2xl:max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 relative z-10">
         <FadeIn direction="up" className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-accent-light/20 border border-brand-accent-light/50 text-brand-accent-light text-xs font-bold uppercase tracking-widest mb-4">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-accent-light border border-brand-divider text-brand-on-accent-light text-xs font-bold uppercase tracking-widest mb-4">
             <Sparkles className="w-3.5 h-3.5" />
             <span>
               <UiText>Tham Gia Cùng Diễn Đàn</UiText>
             </span>
           </div>
 
-          <h2 className="text-3xl sm:text-5xl font-serif font-bold text-brand-paper leading-tight">
+          <h2 className="text-3xl sm:text-5xl font-serif font-bold text-brand-primary-text leading-tight">
             <TranslatedText>{title}</TranslatedText>
           </h2>
 
-          <p className="mt-4 text-sm sm:text-base text-white/85 leading-relaxed">
+          <p className="mt-4 text-sm sm:text-base text-muted-foreground leading-relaxed">
             <TranslatedText>{subtitle}</TranslatedText>
           </p>
         </FadeIn>
@@ -105,23 +105,23 @@ export function ConversionCtaSection({ cta }: ConversionCtaSectionProps) {
           {cardsToRender.map((card, idx) => {
             return (
               <StaggerItem key={idx}>
-                <InteractiveCard className="bg-card/5 border-2 border-white/15 hover:border-hef-gold rounded-2xl p-6 sm:p-8 transition-all hover:bg-card/10 flex flex-col justify-between h-full">
+                <InteractiveCard className="bg-card border-2 border-border hover:border-input rounded-2xl p-6 sm:p-8 transition-all hover:bg-brand-soft flex flex-col justify-between h-full">
                   <div className="space-y-3">
-                    <div className="w-12 h-12 rounded-xl bg-hef-gold text-secondary-foreground flex items-center justify-center font-bold shadow-md">
+                    <div className="w-12 h-12 rounded-xl bg-brand-accent-light text-brand-on-accent-light flex items-center justify-center font-bold shadow-md">
                       <HefIcon name={card.icon} size="lg" aria-hidden />
                     </div>
-                    <span className="text-xs font-bold text-brand-accent-light uppercase tracking-wider block">
+                    <span className="text-xs font-bold text-brand-primary-text uppercase tracking-wider block">
                       <TranslatedText>{card.tag}</TranslatedText>
                     </span>
-                    <h3 className="text-xl font-serif font-bold text-brand-paper">
+                    <h3 className="text-xl font-serif font-bold text-brand-primary-text">
                       <TranslatedText>{card.title}</TranslatedText>
                     </h3>
-                    <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                       <TranslatedText>{card.description}</TranslatedText>
                     </p>
                   </div>
 
-                  <div className="pt-6 mt-4 border-t border-white/15">
+                  <div className="pt-6 mt-4 border-t border-border">
                     <Link href={card.ctaLink}>
                       <Button className={`w-full font-bold cursor-pointer ${card.btnClass}`}>
                         <span>
@@ -139,16 +139,16 @@ export function ConversionCtaSection({ cta }: ConversionCtaSectionProps) {
 
         {/* KHỐI NHẬN BẢN TIN ĐỊNH KỲ (NEWSLETTER SUBSCRIPTION) */}
         <FadeIn direction="up" delay={0.2} className="mt-12 sm:mt-16 max-w-4xl mx-auto">
-          <div className="rounded-2xl bg-card/10 backdrop-blur-md border border-hef-gold/40 p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="rounded-2xl bg-card border border-border p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-1 text-center md:text-left">
-              <span className="text-xs font-bold uppercase tracking-widest text-brand-accent-light flex items-center justify-center md:justify-start gap-1.5">
+              <span className="text-xs font-bold uppercase tracking-widest text-brand-primary-text flex items-center justify-center md:justify-start gap-1.5">
                 <Mail className="w-3.5 h-3.5" />
                 <UiText> Bản Tin Diễn Đàn &amp; Kỷ Yếu Khoa Học</UiText>
               </span>
-              <h3 className="text-lg sm:text-xl font-serif font-bold text-brand-paper">
+              <h3 className="text-lg sm:text-xl font-serif font-bold text-brand-primary-text">
                 <UiText>Đăng Ký Nhận Báo Cáo Nghiên Cứu Định Kỳ</UiText>
               </h3>
-              <p className="text-xs sm:text-sm text-white/80 max-w-lg">
+              <p className="text-xs sm:text-sm text-muted-foreground max-w-lg">
                 <TranslatedText>
                   Cập nhật sớm nhất tài liệu diễn đàn, kết quả thẩm định giải thưởng và cơ hội hợp
                   tác kinh tế di sản.
@@ -167,7 +167,7 @@ export function ConversionCtaSection({ cta }: ConversionCtaSectionProps) {
                 type="email"
                 required
                 placeholder={translateLabel("Nhập địa chỉ email của bạn...")}
-                className="h-11 px-4 rounded-xl bg-card/15 border border-white/30 text-white placeholder:text-white/60 text-xs sm:text-sm focus:outline-none focus:border-hef-gold flex-1 min-w-[200px]"
+                className="h-11 px-4 rounded-xl bg-card border border-input text-foreground placeholder:text-muted-foreground text-xs sm:text-sm focus:outline-none focus:border-hef-gold flex-1 min-w-[200px]"
               />
               <Button
                 type="submit"

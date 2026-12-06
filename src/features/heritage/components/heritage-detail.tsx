@@ -68,7 +68,7 @@ export function HeritageDetail({ project }: HeritageDetailProps) {
       <PageHero image={cover || featuredPhoto} contentClassName="space-y-4">
         <Link
           href="/projects"
-          className="inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-brand-accent-soft hover:underline"
+          className="inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-brand-primary-text hover:underline"
         >
           <HefIcon name="ArrowLeft" size="xs" aria-hidden="true" />
           <UiText>Quay lại danh mục dự án kinh tế</UiText>

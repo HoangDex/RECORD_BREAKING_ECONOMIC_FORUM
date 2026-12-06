@@ -44,7 +44,7 @@ export function ContactPageView({ data, sections, previewSection }: ContactPageV
               <h1 className={pageHeroTitle}>
                 <TranslatedText>{data.title}</TranslatedText>
               </h1>
-              <p className="text-lg font-semibold text-brand-accent-soft sm:text-xl">
+              <p className="text-lg font-semibold text-brand-primary-text sm:text-xl">
                 <TranslatedText>{data.slogan}</TranslatedText>
               </p>
               <p className={pageHeroDescription}>

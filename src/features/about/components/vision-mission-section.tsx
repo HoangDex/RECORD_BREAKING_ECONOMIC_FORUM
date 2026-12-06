@@ -22,7 +22,7 @@ export function VisionMissionSection({ data }: VisionMissionSectionProps) {
       <div className="w-full max-w-[1840px] 2xl:max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
         {/* Phần Dẫn Nhập Tôn Chỉ Nền Tảng */}
         <div className="text-center max-w-3xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-hef-jade/10 text-brand-primary-text dark:text-hef-gold text-xs font-semibold uppercase tracking-wider mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-accent-light text-brand-on-accent-light text-xs font-semibold uppercase tracking-wider mb-3">
             <Compass className="w-3.5 h-3.5" />
             <span>
               <UiText>Mục 6.1 • Tôn Chỉ Diễn Đàn</UiText>
@@ -39,10 +39,10 @@ export function VisionMissionSection({ data }: VisionMissionSectionProps) {
         {/* Wireframe Desktop: 2 thẻ lớn cạnh nhau | Mobile: xếp dọc */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 mb-12">
           {/* THẺ TẦM NHÌN */}
-          <Card className="relative overflow-hidden border-2 border-hef-gold/40 bg-gradient-to-br from-card via-card to-hef-gold/5 shadow-md hover:shadow-lg transition-shadow">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-hef-gold/10 rounded-bl-full pointer-events-none" />
+          <Card className="relative overflow-hidden border-2 border-border bg-linear-to-br from-card to-brand-soft shadow-md hover:shadow-lg transition-shadow">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-brand-accent-light/50 rounded-bl-full pointer-events-none" />
             <CardHeader className="pb-3 flex flex-row items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-hef-jade text-hef-gold flex items-center justify-center shrink-0 shadow-xs">
+              <div className="w-12 h-12 rounded-xl bg-brand-accent-light text-brand-on-accent-light flex items-center justify-center shrink-0 shadow-xs">
                 <Eye className="w-6 h-6" />
               </div>
               <div>
@@ -69,10 +69,10 @@ export function VisionMissionSection({ data }: VisionMissionSectionProps) {
           </Card>
 
           {/* THẺ SỨ MỆNH */}
-          <Card className="relative overflow-hidden border-2 border-hef-jade/30 bg-gradient-to-br from-card via-card to-hef-jade/5 shadow-md hover:shadow-lg transition-shadow">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-hef-jade/10 rounded-bl-full pointer-events-none" />
+          <Card className="relative overflow-hidden border-2 border-border bg-linear-to-br from-card to-brand-soft shadow-md hover:shadow-lg transition-shadow">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-brand-accent-light/50 rounded-bl-full pointer-events-none" />
             <CardHeader className="pb-3 flex flex-row items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-hef-gold text-secondary-foreground flex items-center justify-center shrink-0 shadow-xs">
+              <div className="w-12 h-12 rounded-xl bg-brand-accent-light text-brand-on-accent-light flex items-center justify-center shrink-0 shadow-xs">
                 <Target className="w-6 h-6" />
               </div>
               <div>
@@ -100,7 +100,7 @@ export function VisionMissionSection({ data }: VisionMissionSectionProps) {
         </div>
 
         {/* 5 GIÁ TRỊ CỐT LÕI */}
-        <div className="rounded-2xl bg-muted/40 border border-border p-6 sm:p-8">
+        <div className="rounded-2xl bg-muted/60 border border-border p-6 sm:p-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-border">
             <div>
               <span className="text-xs font-bold tracking-widest text-hef-gold uppercase">
@@ -125,7 +125,7 @@ export function VisionMissionSection({ data }: VisionMissionSectionProps) {
                 className="group relative bg-card p-5 rounded-xl border border-border hover:border-hef-gold transition-all hover:-translate-y-1 hover:shadow-md flex flex-col justify-between"
               >
                 <div>
-                  <div className="w-10 h-10 rounded-lg bg-hef-jade/10 text-brand-primary-text dark:text-hef-gold flex items-center justify-center mb-3 group-hover:bg-hef-jade group-hover:text-hef-gold transition-colors">
+                  <div className="w-10 h-10 rounded-lg bg-brand-accent-light text-brand-on-accent-light flex items-center justify-center mb-3 group-hover:bg-brand-footer transition-colors">
                     {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                     <HefIcon name={val.iconName} size="sm" variant="current" />
                   </div>

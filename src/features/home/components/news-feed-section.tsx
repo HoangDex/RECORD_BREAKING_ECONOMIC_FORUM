@@ -27,7 +27,7 @@ export function NewsFeedSection({ featuredNews, latestNews, actionIcon }: NewsFe
   const mainFeatured = featuredNews[0];
 
   return (
-    <section className="py-14 sm:py-20 bg-linear-to-b from-background to-card border-b border-border">
+    <section className="py-14 sm:py-20 bg-linear-to-b from-brand-soft to-card border-b border-border">
       <div className="w-full max-w-[1840px] 2xl:max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
         <FadeIn
           direction="up"

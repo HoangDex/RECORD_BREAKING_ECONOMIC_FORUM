@@ -232,7 +232,7 @@ checkRule(7, "Design Tokens Màu Nhận Diện & Typography Di Sản", () => {
   const css = fs.readFileSync(cssPath, "utf-8").toLowerCase();
   const hasPrimary = css.includes("#123f98");
   const hasAccent = css.includes("#006ca7");
-  const hasBackground = css.includes("#effaff");
+  const hasBackground = css.includes("--background: #ffffff");
   const hasText = css.includes("#102b43");
 
   if (!hasPrimary || !hasAccent || !hasBackground || !hasText) {

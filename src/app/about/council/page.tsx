@@ -22,7 +22,7 @@ export default async function CouncilPage() {
       <PageHero contentClassName="space-y-4">
         <Link
           href="/about"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-accent-soft hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-primary-text hover:underline"
         >
           <HefIcon name="ArrowLeft" size="xs" aria-hidden="true" />
           <span>
