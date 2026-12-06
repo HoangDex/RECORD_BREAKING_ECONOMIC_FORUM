@@ -5,7 +5,7 @@ import { defaultSiteAppearance } from "./site-appearance";
 export const defaultSiteSettings: SiteSettings = {
   appearance: defaultSiteAppearance,
   brand: {
-    title: "HERITAGE ECONOMY",
+    title: siteConfig.name.toUpperCase(),
     subtitle: siteConfig.vietnameseName,
     logoUrl: "",
     slogan: siteConfig.slogan,
@@ -18,8 +18,7 @@ export const defaultSiteSettings: SiteSettings = {
     address: "Hoàng thành Thăng Long, 19C Hoàng Diệu, Ba Đình, Hà Nội",
     email: "contact@heritageeconomy.vn",
     phone: "",
-    copyright:
-      "© 2026 Diễn đàn Kinh tế Di sản (Heritage Economy Forum). Bản quyền thuộc về Ban Tổ chức.",
+    copyright: `© 2026 ${siteConfig.vietnameseName} (${siteConfig.name}). Bản quyền thuộc về Ban Tổ chức.`,
     groups: [
       {
         title: "01. Giới Thiệu",

@@ -6,6 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { HefIcon } from "@/components/icons";
 import { AnimatedCounter } from "@/components/animations";
 import { PageHero } from "@/components/common/page-hero";
+import { replaceLegacySiteName, siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import type { HomeHero as HomeHeroType } from "../types/home.types";
 import { TranslatedText, useLanguage, useTranslation } from "@/features/i18n/client";
@@ -16,8 +17,8 @@ interface HomeHeroProps {
 
 export function HomeHero({ hero }: HomeHeroProps) {
   const language = useLanguage();
-  const title = useTranslation(hero.vietnameseTitle || "DIỄN ĐÀN KINH TẾ DI SẢN");
-  const subtitle = useTranslation(hero.title || "HERITAGE ECONOMY FORUM");
+  const title = useTranslation(replaceLegacySiteName(hero.vietnameseTitle || siteConfig.vietnameseName.toUpperCase()));
+  const subtitle = useTranslation(replaceLegacySiteName(hero.title || siteConfig.name.toUpperCase()));
   const showSubtitle = language?.locale !== "en" || title.toLowerCase() !== subtitle.toLowerCase();
   const metrics = hero.metrics ?? [
         { value: 500, suffix: "+", label: "Đại biểu dự kiến" },

@@ -2,14 +2,15 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { PageHero, pageHeroDescription, pageHeroTitle } from "@/components/common/page-hero";
 import { HefIcon } from "@/components/icons";
+import { siteConfig } from "@/config/site";
 import { aboutService } from "@/features/about";
 import { CouncilDedicatedView } from "./council-dedicated-view";
 import { UiText, TranslatedText } from "@/features/i18n/client";
 
 export const metadata: Metadata = {
-  title: "Hội đồng Diễn đàn – Diễn đàn Kinh tế Di sản (HEF)",
+  title: `Hội đồng ${siteConfig.vietnameseName}`,
   description:
-    "Danh sách Chủ tịch, các Phó Chủ tịch, thành viên Hội đồng và Hội đồng Cố vấn Khoa học Diễn đàn Kinh tế Di sản.",
+    `Danh sách Chủ tịch, các Phó Chủ tịch, thành viên Hội đồng và Hội đồng Cố vấn Khoa học ${siteConfig.vietnameseName}.`,
 };
 
 export default async function CouncilPage() {
@@ -29,7 +30,7 @@ export default async function CouncilPage() {
           </span>
         </Link>
         <h1 className={pageHeroTitle}>
-          <UiText>Hội Đồng Diễn Đàn Kinh Tế Di Sản</UiText>
+          <UiText>{`Hội đồng ${siteConfig.vietnameseName}`}</UiText>
         </h1>
         <p className={pageHeroDescription}>
           <TranslatedText>

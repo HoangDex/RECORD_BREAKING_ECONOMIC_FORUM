@@ -5,6 +5,7 @@
  * được lưu dưới dạng mảng `ids: string[]` để khi hiển thị sẽ truy vấn theo các ID đó.
  */
 
+import { siteConfig } from "@/config/site";
 import {
   pagePropsToSections,
   type PagePropsMap,
@@ -15,8 +16,8 @@ export const DEFAULT_HOME_PROPS: PagePropsMap = {
   // 1. Khối Hero mở đầu
   hero: {
     badge: "NỀN TẢNG ĐỐI THOẠI & KẾT NỐI QUỐC GIA",
-    subBadge: "HERITAGE ECONOMY FORUM",
-    title: "DIỄN ĐÀN KINH TẾ DI SẢN",
+    subBadge: siteConfig.name.toUpperCase(),
+    title: siteConfig.vietnameseName.toUpperCase(),
     quote: "Di sản kiến tạo giá trị – Phát triển hướng tương lai",
     description:
       "Diễn đàn kết nối tri thức, nguồn lực và sáng kiến để phát huy giá trị di sản, thúc đẩy kinh tế sáng tạo và phát triển bền vững.",

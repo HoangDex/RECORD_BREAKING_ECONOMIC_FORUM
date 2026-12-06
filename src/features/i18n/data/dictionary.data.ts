@@ -3,6 +3,8 @@
  * Đảm bảo menu, nút CTA và footer chuyển đổi 0ms với ngữ nghĩa chuẩn xác 100%.
  */
 
+import { siteConfig } from "@/config/site";
+
 export const STATIC_VI_TO_EN_DICTIONARY: Record<string, string> = {
   // Header Navigation
   "Trang chủ": "Home",
@@ -63,9 +65,15 @@ export const STATIC_VI_TO_EN_DICTIONARY: Record<string, string> = {
     "Heritage Creating Value – Future-Oriented Development",
   "© 2026 Diễn đàn Kinh tế Di sản (Heritage Economy Forum). Bản quyền thuộc về Ban Tổ chức.":
     "© 2026 Heritage Economy Forum. All rights reserved by the Organizing Committee.",
+  [`© 2026 ${siteConfig.vietnameseName} (${siteConfig.name}). Bản quyền thuộc về Ban Tổ chức.`]:
+    `© 2026 ${siteConfig.name}. All rights reserved by the Organizing Committee.`,
 
   // Public page headings, actions, labels and accessibility text
   "Diễn đàn Kinh tế Di sản": "Heritage Economy Forum",
+  [siteConfig.vietnameseName]: siteConfig.name,
+  [siteConfig.vietnameseName.toUpperCase()]: siteConfig.name.toUpperCase(),
+  [`Hội đồng ${siteConfig.vietnameseName}`]: `${siteConfig.name} Council`,
+  [`Ban Điều hành ${siteConfig.vietnameseName}`]: `${siteConfig.name} Executive Board`,
   "Đóng menu": "Close menu",
   "04 Phiên Chuyên Đề Chính Thức": "Four Official Thematic Sessions",
   "Cơ Sở Dữ Liệu Thực Tiễn": "Case Study Database",

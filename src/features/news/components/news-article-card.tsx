@@ -54,7 +54,7 @@ export function NewsArticleCard({ article }: NewsArticleCardProps) {
           </CardContent>
         </div>
 
-        <div className="mt-auto flex items-center justify-between border-t border-brand-divider/50 px-5 py-4 text-xs font-semibold text-brand-primary-text">
+        <div className="mt-auto flex items-center justify-between border-t border-brand-divider bg-background px-5 py-4 text-xs font-semibold text-brand-primary-text">
           <span className="truncate max-w-[140px] text-brand-subtle-text font-normal">
             <ContributorName>{article.author.name}</ContributorName>
           </span>

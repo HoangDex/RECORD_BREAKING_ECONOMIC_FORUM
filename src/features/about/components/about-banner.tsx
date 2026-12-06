@@ -7,6 +7,7 @@
 
 import { PageHero, pageHeroDescription, pageHeroTitle } from "@/components/common/page-hero";
 import { BrandLogo, HefIcon } from "@/components/icons";
+import { replaceLegacySiteName, siteConfig } from "@/config/site";
 import type { AboutTab } from "../hooks/use-about";
 import { UiText, TranslatedText } from "@/features/i18n/client";
 
@@ -20,17 +21,17 @@ interface AboutBannerProps {
 export function AboutBanner({ lastUpdated, content }: AboutBannerProps) {
   return (
     <PageHero contentClassName="space-y-4">
-      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-hef-gold/20 border border-hef-gold/40 text-hef-gold text-xs font-semibold mb-4 backdrop-blur-xs">
-        <HefIcon name="ShieldCheck" size="xs" variant="gold" />
+      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-accent-light/20 border border-brand-accent-light/40 text-brand-accent-light text-xs font-semibold mb-4 backdrop-blur-xs">
+        <HefIcon name="ShieldCheck" size="xs" />
         <span>
           <TranslatedText>
-            {content?.badge || "ĐỀ ÁN DIỄN ĐÀN KINH TẾ DI SẢN (HEF) • MỤC 06"}
+            {content?.badge ? replaceLegacySiteName(content.badge) : `ĐỀ ÁN ${siteConfig.vietnameseName.toUpperCase()} • MỤC 06`}
           </TranslatedText>
         </span>
       </div>
 
       <h1 className={pageHeroTitle}>
-        <TranslatedText>{content?.title || "GIỚI THIỆU – VỀ DIỄN ĐÀN"}</TranslatedText>
+        <TranslatedText>{content?.title ? replaceLegacySiteName(content.title) : "GIỚI THIỆU – VỀ DIỄN ĐÀN"}</TranslatedText>
       </h1>
 
       <p className={pageHeroDescription}>

@@ -4,12 +4,13 @@ import { AdminMobileNav, AdminSidebar } from "@/components/layout/admin-sidebar"
 import { HefIcon } from "@/components/icons/hef-icon";
 import { buttonVariants } from "@/components/ui/button";
 import { redirect } from "next/navigation";
+import { siteConfig } from "@/config/site";
 import { getCmsUser } from "@/features/auth/services/cms-session";
 import { getAdminPageNavigation } from "@/features/pages/services/admin-page-navigation.service";
 
 export const metadata = {
-  title: "Quản trị nội dung HEF",
-  description: "Hệ thống quản trị nội dung đa tầng và dynamic sections cho Diễn đàn Kinh tế Di sản",
+  title: "Quản trị nội dung",
+  description: `Hệ thống quản trị nội dung của ${siteConfig.vietnameseName}`,
 };
 
 interface AdminLayoutProps {
@@ -30,8 +31,8 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
         <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2">
             <AdminMobileNav user={profile} pages={pages} />
-            <span className="truncate text-sm font-semibold text-primary lg:hidden">Quản trị HEF</span>
-            <span className="hidden text-sm text-muted-foreground lg:inline">Diễn đàn Kinh tế Di sản</span>
+            <span className="truncate text-sm font-semibold text-primary lg:hidden">Quản trị</span>
+            <span className="hidden text-sm text-muted-foreground lg:inline">{siteConfig.vietnameseName}</span>
           </div>
 
           <Link href="/" target="_blank" rel="noopener" className={buttonVariants({ variant: "outline", size: "lg" })}>

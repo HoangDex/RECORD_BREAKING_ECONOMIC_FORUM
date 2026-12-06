@@ -89,7 +89,7 @@ export function HeritageCard({ project }: HeritageCardProps) {
           </div>
           <div>
             <div className="text-[10px] text-brand-subtle-text flex items-center justify-center gap-1 mb-0.5">
-              <Users className="w-3 h-3 text-blue-600" />
+              <Users className="w-3 h-3 text-hef-gold" />
               <UiText>Việc làm</UiText>
             </div>
             <div className="font-bold text-xs text-hef-charcoal">

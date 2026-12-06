@@ -27,14 +27,14 @@ export function NewsFeedSection({ featuredNews, latestNews, actionIcon }: NewsFe
   const mainFeatured = featuredNews[0];
 
   return (
-    <section className="py-14 sm:py-20 bg-background border-b border-border">
+    <section className="py-14 sm:py-20 bg-linear-to-b from-background to-card border-b border-border">
       <div className="w-full max-w-[1840px] 2xl:max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
         <FadeIn
           direction="up"
           className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10"
         >
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-hef-jade/10 text-brand-primary-text dark:text-hef-gold text-xs font-bold uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-accent-light text-brand-on-accent-light text-xs font-bold uppercase tracking-wider mb-2">
               <Newspaper className="w-3.5 h-3.5" />
               <span>
                 <UiText>Góc Nhìn Học Thuật & Hoạt Động</UiText>

@@ -3,6 +3,7 @@ import { Be_Vietnam_Pro, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { PublicLayoutShell } from "@/components/layout/public-layout-shell";
 import { QueryProvider } from "@/components/providers/query-provider";
+import { siteConfig } from "@/config/site";
 import { siteSettingsService } from "@/features/site-settings/services/site-settings.service";
 import { getSiteAppearanceStyle } from "@/features/site-settings/data/site-appearance-style";
 
@@ -22,9 +23,10 @@ const playfairDisplay = Playfair_Display({
 
 export const metadata: Metadata = {
   title: {
-    default: "Heritage Economy Forum | Diễn đàn Kinh tế Di sản",
-    template: "%s | Heritage Economy Forum",
+    default: `${siteConfig.vietnameseName} | ${siteConfig.name}`,
+    template: `%s | ${siteConfig.name}`,
   },
+  applicationName: siteConfig.vietnameseName,
   description:
     "Di sản kiến tạo giá trị – Phát triển hướng tương lai. Nền tảng kết nối tri thức, nguồn lực và sáng kiến phát huy giá trị di sản trong nền kinh tế đương đại.",
 };

@@ -19,6 +19,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { PageHero, pageHeroDescription, pageHeroTitle } from "@/components/common/page-hero";
+import { replaceLegacySiteName } from "@/config/site";
 import type { ForumEdition } from "../types/forum-edition.types";
 import { UiText, TranslatedText } from "@/features/i18n/client";
 import type { UniversalSectionProps } from "@/features/pages/types/page.types";
@@ -69,7 +70,7 @@ export function ForumHero({ edition, content }: ForumHeroProps) {
 
       {/* Tên kỳ Diễn đàn */}
       <h1 className={pageHeroTitle}>
-        <TranslatedText>{edition.title}</TranslatedText>
+        <TranslatedText>{replaceLegacySiteName(edition.title)}</TranslatedText>
       </h1>
 
       {/* Chủ đề chính */}

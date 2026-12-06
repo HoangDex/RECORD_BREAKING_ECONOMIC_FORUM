@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { replaceLegacySiteName, siteConfig } from "@/config/site";
 import { forumService } from "@/features/forum";
 import { CmsPageContent } from "@/features/pages/components/cms-page-content";
 import { requirePublicPage } from "@/features/pages/services/public-page.service";
@@ -17,8 +18,8 @@ export async function generateMetadata({ params }: ForumPageProps): Promise<Meta
     const edition = await forumService.getEdition(numYear);
     if (edition) {
       return {
-        title: `Kỳ Diễn đàn Kinh tế Di sản ${numYear} | Heritage Economy Forum`,
-        description: `Toàn cảnh chương trình, 04 phiên nghị sự, tham luận và kết quả kỳ Diễn đàn Kinh tế Di sản năm ${numYear}.`,
+        title: `Kỳ ${siteConfig.vietnameseName} ${numYear}`,
+        description: `Toàn cảnh chương trình, 04 phiên nghị sự, tham luận và kết quả kỳ ${siteConfig.vietnameseName} năm ${numYear}.`,
       };
     }
   }
@@ -30,12 +31,12 @@ export async function generateMetadata({ params }: ForumPageProps): Promise<Meta
   );
   if (matched) {
     return {
-      title: `${matched.title} | Heritage Economy Forum`,
+      title: replaceLegacySiteName(matched.title),
       description: matched.theme,
     };
   }
 
-  return { title: "Không tìm thấy kỳ diễn đàn | HEF" };
+  return { title: "Không tìm thấy kỳ diễn đàn" };
 }
 
 export default async function ForumEditionPage({ params }: ForumPageProps) {

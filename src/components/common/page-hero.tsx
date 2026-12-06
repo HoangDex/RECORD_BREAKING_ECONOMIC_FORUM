@@ -68,7 +68,7 @@ export function PageHero({
           className={cn(
             "absolute inset-0",
             light
-              ? "bg-linear-to-b from-background/90 to-brand-accent-light/55"
+              ? "bg-linear-to-b from-card/95 via-brand-accent-light/80 to-brand-hero-tint/70"
               : "bg-linear-to-b from-brand-deep/65 via-brand-deep/75 to-brand-deep/85"
           )}
         />

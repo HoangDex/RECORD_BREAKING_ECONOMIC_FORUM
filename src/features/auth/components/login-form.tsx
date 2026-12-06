@@ -30,13 +30,13 @@ export function LoginForm() {
   }
 
   return (
-    <Card className="border-[#C29B57]/40 bg-white shadow-xl">
+    <Card className="border-accent/40 bg-card shadow-xl">
       <CardHeader className="justify-items-center gap-3 text-center">
         <BrandLogo size="lg" />
-        <CardTitle className="font-serif text-2xl font-bold text-[#0D4838]">
+        <CardTitle className="font-serif text-2xl font-bold text-brand-primary-text">
           Đăng nhập CMS
         </CardTitle>
-        <CardDescription>Dành cho quản trị viên và biên tập viên HEF.</CardDescription>
+        <CardDescription>Dành cho quản trị viên và biên tập viên.</CardDescription>
       </CardHeader>
       <CardContent>
         <form action={submit} className="space-y-4">
@@ -57,7 +57,7 @@ export function LoginForm() {
             {isPending ? "Đang đăng nhập…" : "Đăng nhập"}
           </Button>
         </form>
-        <Link href="/" className="mt-4 block text-center text-sm text-[#0D4838] hover:underline">
+        <Link href="/" className="mt-4 block text-center text-sm text-brand-primary-text hover:underline">
           Về trang chủ
         </Link>
       </CardContent>

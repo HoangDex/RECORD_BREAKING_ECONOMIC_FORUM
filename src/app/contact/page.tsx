@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { siteConfig } from "@/config/site";
 import { CmsPageContent } from "@/features/pages/components/cms-page-content";
 import { getPublicPageMetadata, requirePublicPage } from "@/features/pages/services/public-page.service";
 
 export const dynamic = "force-dynamic";
 
 const defaultMetadata: Metadata = {
-  title: "Liên hệ & Tiếp nhận Yêu cầu | Heritage Economy Forum",
+  title: "Liên hệ & Tiếp nhận Yêu cầu",
   description:
-    "Cổng tiếp nhận đăng ký tham dự, đăng ký diễn giả, đề xuất dự án, tài trợ và hợp tác chiến lược cùng Diễn đàn Kinh tế Di sản.",
+    `Cổng tiếp nhận đăng ký tham dự, đăng ký diễn giả, đề xuất dự án, tài trợ và hợp tác chiến lược cùng ${siteConfig.vietnameseName}.`,
   openGraph: {
-    title: "Liên hệ & Tiếp nhận Yêu cầu | Heritage Economy Forum",
+    title: "Liên hệ & Tiếp nhận Yêu cầu",
     description: "Kết nối tri thức, nguồn lực và sáng kiến phát triển kinh tế di sản bền vững.",
   },
 };

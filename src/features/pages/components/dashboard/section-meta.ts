@@ -124,7 +124,7 @@ export function getSectionMeta(type: string, title?: string): SectionMetaInfo {
         label: title || "Chương trình kỳ diễn đàn",
         shortName: "Event",
         icon: Calendar,
-        accent: "border-blue-500 text-blue-800 bg-blue-50",
+        accent: "border-brand-highlight text-brand-primary-text bg-background",
         badge: "event",
       };
     case "showcase":
@@ -144,7 +144,7 @@ export function getSectionMeta(type: string, title?: string): SectionMetaInfo {
         label: title || "Danh sách dự án",
         shortName: "Directory",
         icon: FolderKanban,
-        accent: "border-purple-500 text-purple-800 bg-purple-50",
+        accent: "border-brand-highlight text-brand-accent-ink bg-brand-soft",
         badge: "directory",
       };
     case "news":
@@ -155,7 +155,7 @@ export function getSectionMeta(type: string, title?: string): SectionMetaInfo {
         label: title || "Tin tức và bài viết",
         shortName: type === "feed" ? "Feed" : "News",
         icon: BookOpen,
-        accent: "border-indigo-500 text-indigo-800 bg-indigo-50",
+        accent: "border-hef-gold text-brand-accent-ink bg-background",
         badge: type,
       };
     case "partners":
@@ -203,7 +203,7 @@ export function getSectionMeta(type: string, title?: string): SectionMetaInfo {
         label: title || "Hội đồng Diễn đàn",
         shortName: "Council",
         icon: Users,
-        accent: "border-indigo-600 text-indigo-900 bg-indigo-50",
+        accent: "border-hef-jade text-brand-primary-text bg-brand-accent-light",
         badge: "council",
       };
     case "executive":
@@ -212,7 +212,7 @@ export function getSectionMeta(type: string, title?: string): SectionMetaInfo {
         label: title || "Ban Điều hành",
         shortName: "Executive",
         icon: Users,
-        accent: "border-blue-600 text-blue-900 bg-blue-50",
+        accent: "border-hef-gold text-brand-primary-text bg-brand-accent-soft",
         badge: "executive",
       };
     case "sessions":
@@ -238,7 +238,7 @@ export function getSectionMeta(type: string, title?: string): SectionMetaInfo {
         label: title || "Diễn giả",
         shortName: "Speakers",
         icon: Users,
-        accent: "border-indigo-600 text-indigo-900 bg-indigo-50",
+        accent: "border-brand-highlight text-brand-accent-ink bg-brand-accent-light",
         badge: "speakers",
       };
     case "resources":
@@ -286,7 +286,7 @@ export function getSectionMeta(type: string, title?: string): SectionMetaInfo {
         label: title || "Các bước xét chọn",
         shortName: "Process",
         icon: Clock,
-        accent: "border-blue-600 text-blue-900 bg-blue-50",
+        accent: "border-hef-jade text-brand-primary-text bg-brand-accent-soft",
         badge: "process",
       };
     case "info":

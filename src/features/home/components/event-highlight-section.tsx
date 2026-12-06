@@ -54,7 +54,7 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
   const [selectedSpeaker, setSelectedSpeaker] = useState<EventSpeaker | null>(null);
 
   return (
-    <section className="py-16 sm:py-24 bg-background/50 border-b border-border">
+    <section className="py-16 sm:py-24 bg-linear-to-b from-background to-brand-accent-light/55 border-b border-border">
       <div className="w-full max-w-[1840px] 2xl:max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 space-y-10">
         {/* ======================================================== */}
         {/* 1. TIÊU ĐỀ KHỐI & TRẠNG THÁI                             */}
@@ -64,7 +64,7 @@ export function EventHighlightSection({ event }: EventHighlightSectionProps) {
           className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border pb-6"
         >
           <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-hef-jade/10 text-brand-primary-text text-xs font-bold uppercase tracking-wider mb-3">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-accent-light text-brand-on-accent-light text-xs font-bold uppercase tracking-wider mb-3">
               <Sparkles className="w-3.5 h-3.5 text-hef-gold" />
               <span>
                 <TranslatedText>{event.edition}</TranslatedText>

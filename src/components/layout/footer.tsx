@@ -8,7 +8,7 @@ import { contactFormAnchor, contactRequestEvent } from "@/features/contact/data/
 
 export function Footer({ settings: { brand, footer } }: { settings: SiteSettings }) {
   return (
-    <footer className="border-t border-border bg-brand-footer text-foreground">
+    <footer className="border-t border-brand-divider bg-linear-to-b from-background to-brand-footer text-foreground">
       <div className="mx-auto w-full max-w-[1840px] px-4 py-14 sm:px-8 lg:px-12 xl:px-16 2xl:max-w-[1920px] 2xl:px-24">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-5">
           <div className="space-y-4">
@@ -82,7 +82,7 @@ export function Footer({ settings: { brand, footer } }: { settings: SiteSettings
           ))}
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 text-xs text-brand-support-text sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-brand-highlight/40 pt-6 text-xs text-brand-support-text sm:flex-row">
           <TranslatedText>{footer.copyright}</TranslatedText>
           <span className="font-serif text-hef-gold italic">
             <TranslatedText>{brand.slogan}</TranslatedText>

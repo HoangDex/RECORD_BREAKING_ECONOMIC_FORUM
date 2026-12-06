@@ -39,19 +39,19 @@ export function Header({ settings }: { settings: SiteSettings }) {
     <header
       className={`sticky top-0 z-50 w-full transition-all duration-300 ${
         isTransparent
-          ? "bg-background/20 backdrop-blur-xs border-b border-brand-header-divider/20 shadow-none"
-          : "bg-background/95 backdrop-blur-md border-b border-brand-header-divider shadow-xs"
+          ? "bg-card/40 backdrop-blur-xs border-b border-brand-header-divider/60 shadow-none"
+          : "bg-card/95 backdrop-blur-md border-b border-brand-header-divider shadow-xs"
       }`}
     >
-      <div className="w-full mx-auto flex h-16 sm:h-20 items-center justify-between px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 max-w-[1840px] 2xl:max-w-[1920px]">
+      <div className="w-full mx-auto flex h-16 sm:h-20 items-center justify-between px-4 sm:px-8 xl:px-16 2xl:px-24 max-w-[1840px] 2xl:max-w-[1920px]">
         {/* Logo */}
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-4 xl:gap-8">
           <Link href="/" className="flex items-center gap-2">
             <BrandLogo size="md" brand={settings.brand} />
           </Link>
 
           {/* Desktop 7 Menus */}
-          <nav className="hidden lg:flex items-center gap-5 text-xs font-semibold uppercase tracking-wider">
+          <nav className="hidden lg:flex items-center gap-3 text-xs font-semibold uppercase tracking-wider xl:gap-5">
             {settings.navigation.map((item) => {
               const isActive =
                 item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
@@ -79,7 +79,7 @@ export function Header({ settings }: { settings: SiteSettings }) {
           <Link
             href="/news"
             aria-label={t("Tìm kiếm bài viết")}
-            className="p-2 text-muted-foreground hover:text-brand-primary-text hover:bg-black/5 rounded-full transition-colors"
+            className="p-2 text-muted-foreground hover:text-brand-primary-text hover:bg-brand-accent-light/60 rounded-full transition-colors"
           >
             <Search className="w-4 h-4" />
           </Link>
@@ -89,7 +89,7 @@ export function Header({ settings }: { settings: SiteSettings }) {
             type="button"
             onClick={toggleLocale}
             aria-label={languageActionLabel}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold text-muted-foreground hover:text-brand-primary-text border border-brand-header-divider bg-card transition-colors cursor-pointer shadow-2xs"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold text-brand-primary-text hover:bg-brand-accent-light border border-brand-header-divider bg-brand-soft transition-colors cursor-pointer shadow-2xs"
           >
             {isTranslating ? (
               <Loader2 className="w-3.5 h-3.5 text-hef-gold animate-spin" />
@@ -137,7 +137,7 @@ export function Header({ settings }: { settings: SiteSettings }) {
 
       {/* Mobile Menu Panel */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-b border-brand-header-divider bg-background px-6 py-5 space-y-4 shadow-md animate-in slide-in-from-top-2 duration-200">
+        <div className="lg:hidden border-b border-brand-header-divider bg-card px-6 py-5 space-y-4 shadow-md animate-in slide-in-from-top-2 duration-200">
           <nav className="flex flex-col space-y-3 text-sm font-semibold">
             {settings.navigation.map((item) => {
               const isActive =
@@ -150,7 +150,7 @@ export function Header({ settings }: { settings: SiteSettings }) {
                   className={`py-2 px-3 rounded-lg transition-colors flex items-center justify-between ${
                     isActive
                       ? "bg-hef-jade text-primary-foreground font-bold"
-                      : "text-foreground hover:bg-black/5 hover:text-brand-primary-text"
+                      : "text-foreground hover:bg-brand-accent-light/60 hover:text-brand-primary-text"
                   }`}
                 >
                   <span>
@@ -167,7 +167,7 @@ export function Header({ settings }: { settings: SiteSettings }) {
               type="button"
               onClick={toggleLocale}
               aria-label={languageActionLabel}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-foreground border border-brand-header-divider bg-card cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-brand-primary-text border border-brand-header-divider bg-brand-soft cursor-pointer"
             >
               {isTranslating ? (
                 <Loader2 className="w-4 h-4 text-hef-gold animate-spin" />

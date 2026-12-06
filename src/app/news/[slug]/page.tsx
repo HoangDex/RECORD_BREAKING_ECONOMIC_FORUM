@@ -17,10 +17,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const decodedSlug = decodeURIComponent(slug);
   const article = await newsService.getArticle(decodedSlug);
-  if (!article) return { title: "Không tìm thấy bài viết | Heritage Economy Forum" };
+  if (!article) return { title: "Không tìm thấy bài viết" };
 
   return {
-    title: `${article.title} | Heritage Economy Forum`,
+    title: article.title,
     description: article.sapo,
     openGraph: {
       title: article.title,

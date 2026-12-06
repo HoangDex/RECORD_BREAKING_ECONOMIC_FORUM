@@ -53,12 +53,12 @@ export function IntroPillarsSection({ intro, pillars }: IntroPillarsSectionProps
   }, []);
 
   return (
-    <section className="py-14 sm:py-20 bg-background border-b border-border">
+    <section className="py-14 sm:py-20 bg-linear-to-b from-card to-background border-b border-border">
       <div className="w-full max-w-[1840px] 2xl:max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* CỘT TRÁI (40% DESKTOP): GIỚI THIỆU NHANH & ĐỊNH HƯỚNG */}
           <FadeIn direction="right" className="lg:col-span-5 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-hef-jade/10 text-brand-primary-text dark:text-hef-gold text-xs font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-accent-light text-brand-on-accent-light text-xs font-bold uppercase tracking-wider">
               <Compass className="w-3.5 h-3.5" />
               <span>
                 <UiText>Định Vị Diễn Đàn</UiText>
@@ -140,7 +140,7 @@ export function IntroPillarsSection({ intro, pillars }: IntroPillarsSectionProps
                         <div className="flex flex-1 flex-col justify-between p-5 lg:p-4 xl:p-5">
                           <div>
                             <div className="flex items-center justify-between mb-3">
-                              <div className="w-10 h-10 rounded-lg bg-hef-jade/10 text-brand-primary-text dark:text-hef-gold flex items-center justify-center group-hover:bg-hef-jade group-hover:text-primary-foreground transition-colors">
+                              <div className="w-10 h-10 rounded-lg bg-brand-accent-light text-brand-on-accent-light flex items-center justify-center group-hover:bg-hef-jade group-hover:text-primary-foreground transition-colors">
                                 <HefIcon
                                   name={pillar.iconName}
                                   size="sm"

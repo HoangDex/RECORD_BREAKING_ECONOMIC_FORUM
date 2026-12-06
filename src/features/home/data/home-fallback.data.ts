@@ -3,12 +3,13 @@
  * Tách biệt hoàn toàn khỏi Repository để đảm bảo Repository chỉ chứa logic truy xuất dữ liệu.
  */
 
+import { siteConfig } from "@/config/site";
 import type { HomePageData } from "../types/home.types";
 
 export const fallbackHomePageData: HomePageData = {
   hero: {
-    title: "HERITAGE ECONOMY FORUM",
-    vietnameseTitle: "DIỄN ĐÀN KINH TẾ DI SẢN",
+    title: siteConfig.name.toUpperCase(),
+    vietnameseTitle: siteConfig.vietnameseName.toUpperCase(),
     slogan: "Di sản kiến tạo giá trị – Phát triển hướng tương lai",
     description:
       "Diễn đàn kết nối tri thức, nguồn lực và sáng kiến để phát huy giá trị di sản, thúc đẩy kinh tế sáng tạo và phát triển bền vững.",

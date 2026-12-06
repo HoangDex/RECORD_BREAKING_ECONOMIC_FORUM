@@ -142,7 +142,7 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
         <div className="w-16 h-16 rounded-full bg-hef-jade/10 text-brand-primary-text flex items-center justify-center mx-auto">
           <CheckCircle2 className="w-8 h-8" />
         </div>
-        <h3 className="text-2xl font-bold text-hef-charcoal">
+        <h3 className="text-2xl font-bold text-brand-primary-text">
           <UiText>Gửi Yêu Cầu Thành Công!</UiText>
         </h3>
         <div className="inline-block p-3 bg-hef-ivory rounded-xl border border-brand-divider text-sm font-mono text-brand-primary-text">
@@ -179,7 +179,7 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
         className="scroll-mt-28 p-6 sm:p-8 bg-card rounded-3xl border border-brand-divider shadow-xs space-y-5"
       >
         <div className="space-y-1">
-          <h3 className="text-xl font-bold text-hef-charcoal">
+          <h3 className="text-xl font-bold text-brand-primary-text">
             <TranslatedText>{formConfig.title}</TranslatedText>
           </h3>
           <p className="text-xs text-brand-subtle-text">
@@ -195,7 +195,7 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
           <select
             id="contact-request-type"
             name="requestType"
-            className="w-full text-xs h-10 px-3 rounded-lg border border-brand-divider bg-card text-hef-charcoal focus:outline-hef-jade"
+            className="w-full text-xs h-10 px-3 rounded-lg border border-input bg-brand-soft text-foreground focus-visible:border-ring focus-visible:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             value={requestType}
             onChange={(event) => setSelectedType({ query: queryLoai, value: event.target.value })}
           >
@@ -217,7 +217,7 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
               placeholder={fields.fullName.placeholder}
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="border-brand-divider text-xs h-9.5"
+              className="text-xs h-9.5"
             />
           </div>
 
@@ -230,7 +230,7 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
               placeholder={organizationPlaceholder}
               value={organization}
               onChange={(e) => setOrganization(e.target.value)}
-              className="border-brand-divider text-xs h-9.5"
+              className="text-xs h-9.5"
             />
           </div>
 
@@ -242,7 +242,7 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
               placeholder={positionPlaceholder}
               value={position}
               onChange={(e) => setPosition(e.target.value)}
-              className="border-brand-divider text-xs h-9.5"
+              className="text-xs h-9.5"
             />
           </div>
 
@@ -255,7 +255,7 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
               placeholder={fields.phone.placeholder}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="border-brand-divider text-xs h-9.5"
+              className="text-xs h-9.5"
             />
           </div>
         </div>
@@ -270,7 +270,7 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
             placeholder={fields.email.placeholder}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="border-brand-divider text-xs h-9.5"
+            className="text-xs h-9.5"
           />
         </div>
 
@@ -284,7 +284,7 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
             placeholder={messagePlaceholder}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className="w-full text-xs p-3 rounded-lg border border-brand-divider bg-card text-hef-charcoal focus:outline-hef-jade"
+            className="w-full text-xs p-3 rounded-lg border border-input bg-brand-soft text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           />
         </div>
 
@@ -294,7 +294,7 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
             id="consent"
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
-            className="mt-0.5 rounded text-brand-primary-text focus:ring-hef-jade"
+            className="mt-0.5 rounded accent-primary focus:ring-ring"
           />
           <label htmlFor="consent" className="cursor-pointer leading-relaxed">
             <TranslatedText>{formConfig.consentText}</TranslatedText>

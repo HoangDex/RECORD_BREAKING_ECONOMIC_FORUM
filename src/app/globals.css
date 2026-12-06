@@ -11,7 +11,7 @@
   --font-serif: var(--site-heading-font);
   --font-heading: var(--site-heading-font);
 
-  /* Bảng màu tím chàm và trắng của Diễn đàn */
+  /* Bảng màu xanh dương, xanh da trời và trắng của Diễn đàn */
   --color-hef-jade: var(--hef-jade);
   --color-hef-jade-dark: var(--hef-jade-dark);
   --color-hef-jade-light: var(--hef-jade-light);
@@ -24,6 +24,8 @@
   --color-brand-deep: var(--brand-deep);
   --color-brand-hero-start: var(--brand-hero-start);
   --color-brand-hero-middle: var(--brand-hero-middle);
+  --color-brand-hero-tint: var(--brand-hero-tint);
+  --color-brand-highlight: var(--brand-highlight);
   --color-brand-accent-light: var(--brand-accent-light);
   --color-brand-on-accent-light: var(--brand-on-accent-light);
   --color-brand-accent-soft: var(--brand-accent-soft);
@@ -37,7 +39,7 @@
   --color-brand-support-text: var(--brand-support-text);
   --color-brand-detail-text: var(--brand-detail-text);
   --color-brand-caption: var(--brand-caption);
-  --color-brand-paper: #f9f8ff;
+  --color-brand-paper: #f8fdff;
 
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -59,44 +61,46 @@
 }
 
 :root {
-  --hef-jade: #3921a4;
-  --hef-jade-dark: #261371;
-  --hef-jade-light: #5840bd;
+  --hef-jade: #123f98;
+  --hef-jade-dark: #1f2a80;
+  --hef-jade-light: #006ca7;
   --hef-crimson: #76232d;
-  --hef-gold: #6854c0;
-  --hef-ivory: #f2efff;
-  --hef-charcoal: #292929;
+  --hef-gold: #006ca7;
+  --hef-ivory: #f8fdff;
+  --hef-charcoal: #102b43;
 
   --site-body-font: var(--font-hef-sans), "Be Vietnam Pro", Arial, sans-serif;
   --site-heading-font: var(--font-hef-serif), "Playfair Display", Georgia, serif;
   --brand-primary-text: var(--hef-jade);
   --brand-on-jade-dark: #ffffff;
-  --brand-deep: #170e45;
-  --brand-hero-start: var(--hef-jade);
-  --brand-hero-middle: var(--hef-jade-dark);
-  --brand-accent-light: #c8bfff;
-  --brand-on-accent-light: #211943;
-  --brand-accent-soft: #e4dfff;
-  --brand-accent-dark: #5541a9;
-  --brand-accent-ink: #49359b;
-  --brand-soft: #fdfcff;
-  --brand-footer: #eeebfa;
-  --brand-divider: #d9d4ee;
-  --brand-header-divider: #e3def5;
-  --brand-subtle-text: #5d5579;
-  --brand-support-text: #594f77;
-  --brand-detail-text: #574d73;
-  --brand-caption: #675c85;
+  --brand-deep: var(--hef-jade-dark);
+  --brand-hero-start: var(--hef-gold);
+  --brand-hero-middle: var(--hef-jade);
+  --brand-hero-tint: #43b7ee;
+  --brand-highlight: #43b7ee;
+  --brand-accent-light: #cceefb;
+  --brand-on-accent-light: #102b43;
+  --brand-accent-soft: #effaff;
+  --brand-accent-dark: var(--hef-jade);
+  --brand-accent-ink: var(--hef-jade-dark);
+  --brand-soft: #f8fdff;
+  --brand-footer: #cceefb;
+  --brand-divider: #b9e1f2;
+  --brand-header-divider: #b9e1f2;
+  --brand-subtle-text: #405b6c;
+  --brand-support-text: #405b6c;
+  --brand-detail-text: #405b6c;
+  --brand-caption: #405b6c;
 
   /* Semantic Design Tokens ánh xạ vào Shadcn & Tailwind */
-  --background: #f9f8ff;
-  --foreground: #211943;
+  --background: #effaff;
+  --foreground: #102b43;
 
   --card: #ffffff;
-  --card-foreground: #211943;
+  --card-foreground: #102b43;
 
   --popover: #ffffff;
-  --popover-foreground: #211943;
+  --popover-foreground: #102b43;
 
   --primary: var(--hef-jade);
   --primary-foreground: #ffffff;
@@ -104,46 +108,46 @@
   --secondary: var(--hef-gold);
   --secondary-foreground: #ffffff;
 
-  --muted: #eeebf8;
-  --muted-foreground: #51496d;
+  --muted: #cceefb;
+  --muted-foreground: #405b6c;
 
   --accent: var(--hef-gold);
   --accent-foreground: #ffffff;
 
   --destructive: #b91c1c;
   --border: var(--brand-divider);
-  --input: var(--brand-divider);
+  --input: color-mix(in srgb, var(--brand-highlight) 55%, var(--hef-gold));
   --ring: var(--hef-jade);
   --radius: 0.625rem;
 
 }
 
 .dark {
-  --background: #130c30;
-  --foreground: #f9f8ff;
+  --background: #1f2a80;
+  --foreground: #effaff;
 
-  --card: #1e1645;
-  --card-foreground: #f9f8ff;
+  --card: #123f98;
+  --card-foreground: #effaff;
 
-  --popover: #1e1645;
-  --popover-foreground: #f9f8ff;
+  --popover: #123f98;
+  --popover-foreground: #effaff;
 
-  --primary: #c8bfff;
-  --primary-foreground: #130c30;
+  --primary: #cceefb;
+  --primary-foreground: #1f2a80;
 
-  --secondary: #3921a4;
+  --secondary: #006ca7;
   --secondary-foreground: #ffffff;
 
-  --muted: #292052;
-  --muted-foreground: #b6add7;
+  --muted: #123f98;
+  --muted-foreground: #cceefb;
 
-  --accent: #c8bfff;
-  --accent-foreground: #130c30;
+  --accent: #cceefb;
+  --accent-foreground: #1f2a80;
 
   --destructive: #ef4444;
-  --border: #3b3068;
-  --input: #3b3068;
-  --ring: #c8bfff;
+  --border: #006ca7;
+  --input: #006ca7;
+  --ring: #43b7ee;
 }
 
 /* Hiệu ứng hoa văn chìm nền giấy lụa truyền thống */

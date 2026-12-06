@@ -1,5 +1,7 @@
+import { replaceLegacySiteName } from "@/config/site";
 import { contactFormAnchor, contactRequestHref, getContactRequestType } from "@/features/contact/data/contact-request-types";
 import { defaultSiteSettings } from "../data/default-site-settings";
+import { updateDefaultPalette } from "../data/site-appearance";
 import { siteSettingsRepository } from "../repositories/site-settings.repository";
 import { siteSettingsSchema } from "../schemas/site-settings.schema";
 import type { SiteSettings } from "../types/site-settings.types";
@@ -12,8 +14,17 @@ export const siteSettingsService = {
     const settings = parsed.success ? parsed.data : defaultSiteSettings;
     return {
       ...settings,
+      appearance: updateDefaultPalette(settings.appearance),
+      brand: {
+        ...settings.brand,
+        title: /^heritage economy$/i.test(settings.brand.title)
+          ? defaultSiteSettings.brand.title
+          : replaceLegacySiteName(settings.brand.title),
+        subtitle: replaceLegacySiteName(settings.brand.subtitle),
+      },
       footer: {
         ...settings.footer,
+        copyright: replaceLegacySiteName(settings.footer.copyright),
         groups: settings.footer.groups.map((group) => {
           if (!group.title.toLowerCase().includes("tham gia")) return group;
           return {

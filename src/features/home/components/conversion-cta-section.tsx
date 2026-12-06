@@ -80,7 +80,7 @@ export function ConversionCtaSection({ cta }: ConversionCtaSectionProps) {
   return (
     <section className="py-16 sm:py-24 bg-radial-[at_top] from-brand-hero-start via-brand-hero-middle to-brand-deep text-white relative overflow-hidden">
       {/* Pattern nền trống đồng */}
-      <div className="absolute inset-0 opacity-10 bg-[radial-gradient(var(--brand-accent-light)_1.5px,transparent_1.5px)] [background-size:28px_28px] pointer-events-none" />
+      <div className="absolute inset-0 opacity-20 bg-[radial-gradient(var(--brand-highlight)_1.5px,transparent_1.5px)] [background-size:28px_28px] pointer-events-none" />
 
       <div className="w-full max-w-[1840px] 2xl:max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-24 relative z-10">
         <FadeIn direction="up" className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">

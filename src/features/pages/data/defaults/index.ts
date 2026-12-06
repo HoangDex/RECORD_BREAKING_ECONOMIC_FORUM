@@ -3,6 +3,7 @@
  * Cấu trúc Page gồm: id, slug, name, props (JSON chứa các section), isPublished.
  */
 
+import { siteConfig } from "@/config/site";
 import type { PageEntity } from "../../types/page.types";
 import { DEFAULT_HOME_PROPS, DEFAULT_HOME_SECTIONS } from "./home.default";
 import { DEFAULT_ABOUT_PROPS, DEFAULT_ABOUT_SECTIONS } from "./about.default";
@@ -29,7 +30,7 @@ export const DEFAULT_HEF_PAGES: PageEntity[] = [
     slug: "home",
     name: "Trang chủ",
     props: DEFAULT_HOME_PROPS,
-    title: "Diễn đàn Kinh tế Di sản | Heritage Economy Forum",
+    title: `${siteConfig.vietnameseName} | ${siteConfig.name}`,
     description: "Di sản kiến tạo giá trị – Phát triển hướng tương lai",
     isPublished: true,
     order: 1,
@@ -43,7 +44,7 @@ export const DEFAULT_HEF_PAGES: PageEntity[] = [
     slug: "about",
     name: "Giới thiệu",
     props: DEFAULT_ABOUT_PROPS,
-    title: "Về Diễn Đàn Kinh Tế Di Sản",
+    title: `Về ${siteConfig.vietnameseName}`,
     description: "Tôn chỉ, sứ mệnh, Hội đồng Diễn đàn và Ban Điều hành",
     isPublished: true,
     order: 2,

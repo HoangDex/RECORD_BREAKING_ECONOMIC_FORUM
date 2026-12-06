@@ -1,10 +1,11 @@
 /**
- * COMPONENT LOGO NHẬN DIỆN THƯƠNG HIỆU DIỄN ĐÀN KINH TẾ DI SẢN (HEF)
+ * Logo nhận diện Diễn đàn Kinh tế Kỉ lục
  */
 
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { siteConfig } from "@/config/site";
 import { TranslatedText } from "@/features/i18n/client";
 import { cn } from "@/lib/utils";
 import type { SiteSettings } from "@/features/site-settings/types/site-settings.types";
@@ -99,7 +100,7 @@ export function BrandLogo({
               isDarkBg ? "text-white" : "text-brand-primary-text dark:text-hef-gold"
             )}
           >
-            {brand?.title ?? "HERITAGE ECONOMY"}
+            {brand?.title ?? siteConfig.name.toUpperCase()}
           </span>
           {showSubtitle && (
             <span
@@ -115,7 +116,7 @@ export function BrandLogo({
               {variant === "sidebar" ? (
                 "KHU VỰC QUẢN TRỊ"
               ) : (
-                <TranslatedText>{brand?.subtitle ?? "Diễn đàn Kinh tế Di sản"}</TranslatedText>
+                <TranslatedText>{brand?.subtitle ?? siteConfig.vietnameseName}</TranslatedText>
               )}
             </span>
           )}
