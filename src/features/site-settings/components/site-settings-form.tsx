@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Tabs } from "@base-ui/react/tabs";
 import { IconPicker } from "@/components/icons/icon-picker";
+import { useShowNavigationLoading } from "@/components/ui/navigation-loading";
 import { Button } from "@/components/ui/button";
 import {
   ImageField,
@@ -91,6 +92,7 @@ function LinkFields({
 }
 
 export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
+  const showNavigationLoading = useShowNavigationLoading();
   const [settings, setSettings] = useState(initial);
   const [notice, setNotice] = useState<{ text: string; error: boolean }>();
   const [pending, startTransition] = useTransition();
@@ -131,7 +133,7 @@ export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
       }}
     >
       <fieldset className="min-w-0" disabled={pending || uploading}>
-        <Tabs.Root defaultValue="brand" className="space-y-4">
+        <Tabs.Root defaultValue="brand" onValueChange={() => showNavigationLoading?.()} className="space-y-4">
           <Tabs.List
             aria-label="Cài đặt website"
             className="flex flex-wrap gap-1 rounded-lg border border-border bg-card p-1"

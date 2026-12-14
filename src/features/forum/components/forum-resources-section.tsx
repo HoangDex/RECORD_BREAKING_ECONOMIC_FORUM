@@ -7,6 +7,7 @@
 
 import { useState } from "react";
 import { FileText, Download, Sparkles, BookOpen } from "lucide-react";
+import { useShowNavigationLoading } from "@/components/ui/navigation-loading";
 import { Badge } from "@/components/ui/badge";
 import { FadeIn, StaggerContainer, StaggerItem, InteractiveCard } from "@/components/animations";
 import type { ForumResource } from "../types/forum-edition.types";
@@ -22,6 +23,13 @@ type TabType = "all" | "ky-yeu" | "tham-luan";
 
 export function ForumResourcesSection({ resources, content }: ForumResourcesSectionProps) {
   const [activeTab, setActiveTab] = useState<TabType>("all");
+  const showNavigationLoading = useShowNavigationLoading();
+
+  function selectTab(tab: TabType) {
+    if (activeTab === tab) return;
+    showNavigationLoading?.();
+    setActiveTab(tab);
+  }
 
   const filteredResources = resources.filter((res) => {
     if (activeTab === "all") return true;
@@ -58,7 +66,7 @@ export function ForumResourcesSection({ resources, content }: ForumResourcesSect
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar shrink-0 text-xs">
             <button
               type="button"
-              onClick={() => setActiveTab("all")}
+              onClick={() => selectTab("all")}
               className={`px-3 py-1.5 rounded-full font-medium transition-colors cursor-pointer ${
                 activeTab === "all"
                   ? "bg-hef-jade text-primary-foreground shadow-2xs"
@@ -69,7 +77,7 @@ export function ForumResourcesSection({ resources, content }: ForumResourcesSect
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab("ky-yeu")}
+              onClick={() => selectTab("ky-yeu")}
               className={`px-3 py-1.5 rounded-full font-medium transition-colors cursor-pointer ${
                 activeTab === "ky-yeu"
                   ? "bg-hef-jade text-primary-foreground shadow-2xs"
@@ -80,7 +88,7 @@ export function ForumResourcesSection({ resources, content }: ForumResourcesSect
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab("tham-luan")}
+              onClick={() => selectTab("tham-luan")}
               className={`px-3 py-1.5 rounded-full font-medium transition-colors cursor-pointer ${
                 activeTab === "tham-luan"
                   ? "bg-hef-jade text-primary-foreground shadow-2xs"

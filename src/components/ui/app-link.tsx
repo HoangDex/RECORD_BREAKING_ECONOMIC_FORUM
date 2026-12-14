@@ -1,31 +1,38 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { createPortal } from "react-dom";
 import Link, { useLinkStatus } from "next/link";
-import { UiText } from "@/features/i18n/components/translated-text";
-import { LoadingStatus } from "./loading";
+import { NavigationPending, useShowNavigationLoading } from "./navigation-loading";
 
-function NavigationStatus() {
+function LinkPending() {
   const { pending } = useLinkStatus();
-  if (!pending) return null;
-
-  return createPortal(
-    <div data-navigation-pending className="pointer-events-none fixed inset-x-0 top-0 z-[100]">
-      <div aria-hidden="true" className="h-0.5 overflow-hidden bg-primary/15">
-        <div className="h-full w-1/3 bg-primary motion-safe:animate-[navigation-progress_1.25s_ease-in-out_infinite]" />
-      </div>
-      <LoadingStatus label={<UiText>Đang mở trang…</UiText>} className="absolute right-3 top-3 rounded-md border border-border bg-card px-3 py-2 text-primary shadow-sm sm:right-5" />
-    </div>,
-    document.body,
-  );
+  return <NavigationPending pending={pending} />;
 }
 
-export default function AppLink({ children, ...props }: ComponentProps<typeof Link>) {
+export default function AppLink({ children, onNavigate, ...props }: ComponentProps<typeof Link>) {
+  const show = useShowNavigationLoading();
+
   return (
-    <Link {...props}>
+    <Link
+      {...props}
+      onNavigate={(event) => {
+        let prevented = false;
+        onNavigate?.({
+          preventDefault() {
+            prevented = true;
+            event.preventDefault();
+          },
+        });
+        if (prevented || !show) return;
+
+        const current = window.location;
+        const href = props.as ?? props.href;
+        const target = typeof href === "string" ? new URL(href, current.href) : null;
+        if (!target || target.pathname !== current.pathname || target.search !== current.search) show();
+      }}
+    >
       {children}
-      <NavigationStatus />
+      <LinkPending />
     </Link>
   );
 }

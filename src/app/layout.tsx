@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
 import "./globals.css";
 import { PublicLayoutShell } from "@/components/layout/public-layout-shell";
+import { NavigationLoadingProvider } from "@/components/ui/navigation-loading";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { siteConfig } from "@/config/site";
 import { getPublicSiteSettings } from "@/features/site-settings/services/site-settings.service";
@@ -35,7 +36,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <body style={getSiteAppearanceStyle(settings.appearance)} className="min-h-full flex flex-col bg-background text-foreground selection:bg-primary selection:text-primary-foreground font-sans">
         <QueryProvider>
-          <PublicLayoutShell settings={settings}>{children}</PublicLayoutShell>
+          <NavigationLoadingProvider>
+            <PublicLayoutShell settings={settings}>{children}</PublicLayoutShell>
+          </NavigationLoadingProvider>
         </QueryProvider>
       </body>
     </html>

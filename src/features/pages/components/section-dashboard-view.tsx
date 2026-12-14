@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Eye, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ImageUploadScope, useImageUploadStatus } from "@/features/media/components/image-field";
+import { useShowNavigationLoading } from "@/components/ui/navigation-loading";
 import { Input } from "@/components/ui/input";
 import type { StandardApiResponse } from "@/lib/api-response";
 import { updateSectionAction } from "../actions/page.actions";
@@ -20,6 +21,7 @@ interface SectionDashboardViewProps {
 }
 
 export function SectionDashboardView({ page, publicUrl }: SectionDashboardViewProps) {
+  const showNavigationLoading = useShowNavigationLoading();
   const [selectedSectionId, setSelectedSectionId] = useState(page.sections[0]?.id);
   const [showPreview, setShowPreview] = useState(true);
   const section = page.sections.find(({ id }) => id === selectedSectionId) ?? page.sections[0];
@@ -39,7 +41,10 @@ export function SectionDashboardView({ page, publicUrl }: SectionDashboardViewPr
       publicUrl={publicUrl}
       section={section}
       showPreview={showPreview}
-      onSelectSection={setSelectedSectionId}
+      onSelectSection={(id) => {
+        showNavigationLoading?.();
+        setSelectedSectionId(id);
+      }}
       onTogglePreview={() => setShowPreview((visible) => !visible)}
     />
   );

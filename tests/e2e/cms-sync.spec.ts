@@ -84,23 +84,42 @@ test("khung xem trước căn giữa FAQ trên máy tính, điện thoại và t
   await expectCentered(dialog.frameLocator("iframe"), 370, 390);
 });
 
-test("điều hướng CMS hiển thị loading cho tới khi trang đích mở", async ({ page }) => {
-  await page.goto("/admin/data?tab=news");
-  const pendingRoute = Promise.withResolvers<void>();
-  await page.route("**/admin/dashboard**", async (route) => {
-    await pendingRoute.promise;
-    await route.continue();
+for (const destination of [
+  { name: "Tổng quan", path: "/admin/dashboard", viewport: { width: 390, height: 780 }, mobileMenu: true },
+  { name: "Dự án", path: "/admin/data?tab=projects", viewport: { width: 1536, height: 1024 } },
+]) {
+  test(`lớp phủ loading toàn màn hình khi chuyển tới ${destination.name}`, async ({ page }) => {
+    await page.setViewportSize(destination.viewport);
+    await page.goto("/admin/data?tab=news");
+    const target = new URL(destination.path, page.url());
+    const pendingRoute = Promise.withResolvers<void>();
+    await page.route((url) => url.pathname === target.pathname &&
+      url.searchParams.get("tab") === target.searchParams.get("tab"), async (route) => {
+      await pendingRoute.promise;
+      await route.continue();
+    });
+    if (destination.mobileMenu) await page.getByRole("button", { name: "Mở menu quản trị" }).click();
+    const click = page.getByRole("link", { name: destination.name, exact: true }).click();
+    const overlay = page.locator("[data-navigation-pending]");
+    try {
+      const loading = overlay.getByRole("status").filter({ hasText: "Đang tải…" });
+      await expect(loading.locator("[data-loading-spinner]")).toBeVisible();
+      // Keep the response gated beyond the minimum display time.
+      await page.waitForTimeout(350);
+      await expect(loading).toBeVisible();
+      await expect(overlay).toHaveCSS("position", "fixed");
+      expect(await overlay.boundingBox()).toEqual({ x: 0, y: 0, ...destination.viewport });
+      const spinner = await loading.boundingBox();
+      expect(Math.abs(spinner!.x + spinner!.width / 2 - destination.viewport.width / 2)).toBeLessThan(2);
+      expect(Math.abs(spinner!.y + spinner!.height / 2 - destination.viewport.height / 2)).toBeLessThan(2);
+    } finally {
+      pendingRoute.resolve();
+    }
+    await click;
+    await expect(page).toHaveURL(destination.path);
+    await expect(overlay).toHaveCount(0);
   });
-  const click = page.getByRole("link", { name: "Tổng quan", exact: true }).click();
-  try {
-    await expect(page.locator("[data-navigation-pending]")).toBeVisible();
-  } finally {
-    pendingRoute.resolve();
-  }
-  await click;
-  await expect(page).toHaveURL("/admin/dashboard");
-  await expect(page.locator("[data-navigation-pending]")).toHaveCount(0);
-});
+}
 
 for (const { slug, path, section } of pages) {
   test(`${slug} cập nhật bản xem trước rồi xuất hiện ở web sau khi lưu`, async ({ page, context }) => {

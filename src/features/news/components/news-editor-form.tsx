@@ -2,7 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import Link from "@/components/ui/app-link";
-import { useRouter } from "next/navigation";
+import { useReplaceWithLoading } from "@/components/ui/navigation-loading";
 import { ArrowLeft, Save } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ImageUploadScope, useImageUploadStatus } from "@/features/media/components/image-field";
@@ -15,7 +15,7 @@ const publicationFields = ["status", "categoryId", "slug", "publishedAt"];
 const authorFields = ["coverImageUrl", "authorName", "authorTitle", "readingTimeMinutes"];
 
 export function NewsEditorForm({ id, fields }: { id?: string; fields: CatalogField[] }) {
-  const router = useRouter();
+  const replace = useReplaceWithLoading();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
   const { uploading, reportUpload } = useImageUploadStatus();
@@ -35,7 +35,7 @@ export function NewsEditorForm({ id, fields }: { id?: string; fields: CatalogFie
 
     const values = formValues(fields, new FormData(event.currentTarget), Boolean(id));
     if (id && Object.keys(values).length === 0) {
-      router.replace(newsCatalogPath);
+      replace(newsCatalogPath);
       return;
     }
 
@@ -47,7 +47,7 @@ export function NewsEditorForm({ id, fields }: { id?: string; fields: CatalogFie
           setError(result.error || "Chưa lưu được bài viết.");
           return;
         }
-        router.replace(newsCatalogPath);
+        replace(newsCatalogPath);
       } catch {
         setError("Chưa lưu được bài viết. Kiểm tra kết nối và thử lại.");
       }

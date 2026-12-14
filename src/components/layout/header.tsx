@@ -13,7 +13,8 @@ import type { SiteSettings } from "@/features/site-settings/types/site-settings.
 
 export function Header({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileMenu, setMobileMenu] = useState<"unopened" | "open" | "closed">("unopened");
+  const mobileMenuOpen = mobileMenu === "open";
   const language = useLanguage();
   const locale = language?.locale ?? "vi";
   const toggleLocale = language?.toggleLocale;
@@ -125,7 +126,7 @@ export function Header({ settings }: { settings: SiteSettings }) {
           </Link>
           <button
             type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            onClick={() => setMobileMenu(mobileMenuOpen ? "closed" : "open")}
             aria-label={t(mobileMenuOpen ? "Đóng menu" : "Mở menu")}
             aria-expanded={mobileMenuOpen}
             className="p-2 text-foreground hover:text-brand-primary-text"
@@ -136,8 +137,8 @@ export function Header({ settings }: { settings: SiteSettings }) {
       </div>
 
       {/* Mobile Menu Panel */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden border-b border-brand-header-divider bg-card px-6 py-5 space-y-4 shadow-md animate-in slide-in-from-top-2 duration-200">
+      {mobileMenu !== "unopened" && (
+        <div hidden={!mobileMenuOpen} className="lg:hidden border-b border-brand-header-divider bg-card px-6 py-5 space-y-4 shadow-md animate-in slide-in-from-top-2 duration-200">
           <nav className="flex flex-col space-y-3 text-sm font-semibold">
             {settings.navigation.map((item) => {
               const isActive =
@@ -146,7 +147,7 @@ export function Header({ settings }: { settings: SiteSettings }) {
                 <Link
                   key={`${item.href}-${item.title}`}
                   href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
+                  onNavigate={() => setMobileMenu("closed")}
                   className={`py-2 px-3 rounded-lg transition-colors flex items-center justify-between ${
                     isActive
                       ? "bg-hef-jade text-primary-foreground font-bold"
@@ -179,7 +180,7 @@ export function Header({ settings }: { settings: SiteSettings }) {
             {settings.headerCta && (
               <Link
                 href={settings.headerCta.href}
-                onClick={() => setMobileMenuOpen(false)}
+                onNavigate={() => setMobileMenu("closed")}
                 className={cn(buttonVariants({ size: "sm" }), "bg-hef-jade text-primary-foreground text-xs")}
               >
                 {settings.headerCta.icon && <HefIcon name={settings.headerCta.icon} size="xs" className="mr-1 inline-block align-text-bottom" aria-hidden />}

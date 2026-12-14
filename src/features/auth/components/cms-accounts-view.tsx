@@ -2,6 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { useReplaceWithLoading } from "@/components/ui/navigation-loading";
 import { Dialog } from "@base-ui/react/dialog";
 import { Pencil, Plus, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +15,7 @@ const selectClass = "h-10 w-full rounded-lg border border-input bg-background px
 
 export function CmsAccountsView({ accounts, currentUserId }: { accounts: CmsAccount[]; currentUserId: string }) {
   const router = useRouter();
+  const replace = useReplaceWithLoading();
   const [dialog, setDialog] = useState<{ account?: CmsAccount } | null>(null);
   const [feedback, setFeedback] = useState("");
   const [notice, setNotice] = useState("");
@@ -49,7 +51,7 @@ export function CmsAccountsView({ accounts, currentUserId }: { accounts: CmsAcco
         }
         setDialog(null);
         if (result.reauthenticate) {
-          router.replace("/login");
+          replace("/login");
           return;
         }
         setNotice(editing ? "Đã lưu thay đổi tài khoản." : "Đã tạo tài khoản.");

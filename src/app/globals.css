@@ -279,8 +279,3 @@
   font-size: 11px !important;
   line-height: 16px !important;
 }
-
-@keyframes navigation-progress {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(300%); }
-}

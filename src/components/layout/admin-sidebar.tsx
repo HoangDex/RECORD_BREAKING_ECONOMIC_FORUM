@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Dialog } from "@base-ui/react/dialog";
 import { BrandLogo } from "@/components/icons/brand-logo";
 import { HefIcon, type IconName } from "@/components/icons/hef-icon";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { FormSubmitButton } from "@/components/ui/form-submit-button";
 import { logoutCmsAction } from "@/features/auth/actions/auth-actions";
 import { cmsRoleLabels, type CmsRole } from "@/features/auth/types/auth";
@@ -99,7 +99,7 @@ function AdminNavigation({ user, pages, onNavigate }: AdminSidebarProps & { onNa
           </p>
         </div>
         <form action={logoutCmsAction}>
-          <FormSubmitButton size="icon-lg" variant="ghost" aria-label="Đăng xuất" title="Đăng xuất">
+          <FormSubmitButton navigation size="icon-lg" variant="ghost" aria-label="Đăng xuất" title="Đăng xuất">
             <HefIcon name="LogOut" size="sm" />
           </FormSubmitButton>
         </form>
@@ -142,7 +142,7 @@ export function AdminMobileNav(props: AdminSidebarProps) {
       >
         <HefIcon name="Menu" size="sm" />
       </Dialog.Trigger>
-      <Dialog.Portal>
+      <Dialog.Portal keepMounted>
         <Dialog.Backdrop className="fixed inset-0 z-40 bg-foreground/45" />
         <Dialog.Popup className="hef-admin-scope fixed inset-y-0 left-0 z-50 flex w-72 max-w-[calc(100%-2rem)] flex-col border-r border-border bg-card text-foreground shadow-xl outline-none">
           <div className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-4">

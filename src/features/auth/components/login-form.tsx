@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "@/components/ui/app-link";
-import { useRouter } from "next/navigation";
+import { useReplaceWithLoading } from "@/components/ui/navigation-loading";
 import { BrandLogo } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { loginAction } from "../actions/auth-actions";
 
 export function LoginForm() {
-  const router = useRouter();
+  const replace = useReplaceWithLoading();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string>();
 
@@ -25,7 +25,7 @@ export function LoginForm() {
         setError(result.error || "Không thể đăng nhập");
         return;
       }
-      router.replace("/admin/dashboard");
+      replace("/admin/dashboard");
     });
   }
 
