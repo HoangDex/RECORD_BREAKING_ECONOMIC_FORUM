@@ -279,7 +279,7 @@ export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
         </Tabs.Root>
       </fieldset>
       <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3">
-        <Button type="submit" disabled={pending || uploading}>
+        <Button type="submit" loading={pending || uploading}>
           {uploading ? "Đang tải ảnh…" : pending ? "Đang lưu…" : "Lưu cấu hình"}
         </Button>
         {notice && (

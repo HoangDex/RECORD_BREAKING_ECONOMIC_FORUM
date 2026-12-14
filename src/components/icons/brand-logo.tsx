@@ -4,7 +4,7 @@
 
 import React from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { siteConfig } from "@/config/site";
 import { TranslatedText } from "@/features/i18n/client";
 import { cn } from "@/lib/utils";

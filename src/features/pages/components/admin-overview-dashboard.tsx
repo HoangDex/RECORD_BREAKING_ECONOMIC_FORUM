@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import {
   ArrowDown, ArrowRight, ArrowUpRight, Award, CalendarDays, Database, FileText,
   Globe2, House, Landmark, Layers, Mail, Newspaper, Palette, Users,

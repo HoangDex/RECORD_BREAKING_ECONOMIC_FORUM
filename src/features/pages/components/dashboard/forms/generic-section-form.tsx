@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { MOCK_AWARDS_DATA } from "@/features/awards/data/awards-fallback.data";
 import { fallbackPersons } from "@/features/about/data/about-fallback.data";
 import { HEF_2026_EDITION } from "@/features/forum/data/forum-fallback.data";

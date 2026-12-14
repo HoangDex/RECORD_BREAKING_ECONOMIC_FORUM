@@ -63,7 +63,8 @@ export function CommentSection({ postId, initialComments = [] }: CommentSectionP
             <Button
               type="submit"
               size="sm"
-              disabled={isPending || !content.trim()}
+              loading={isPending}
+              disabled={!content.trim()}
               className="gap-1.5"
             >
               <Send className="w-3.5 h-3.5" />

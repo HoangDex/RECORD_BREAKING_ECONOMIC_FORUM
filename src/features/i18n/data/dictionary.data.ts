@@ -425,6 +425,9 @@ export const STATIC_VI_TO_EN_DICTIONARY: Record<string, string> = {
   "Văn phòng Thường trực Ban Thư ký Diễn đàn Kinh tế Di sản":
     "Standing Office of the Heritage Economy Forum Secretariat",
   "Đang tải dữ liệu...": "Loading…",
+  "Đang mở trang…": "Opening page…",
+  "Đang tải bài viết…": "Loading articles…",
+  "Đang tải dự án…": "Loading projects…",
   "Tìm bài viết": "Find Articles",
   "Video nền: Non nước Di sản": "Background Video: Vietnam’s Heritage",
   "Video giới thiệu": "Introductory video",

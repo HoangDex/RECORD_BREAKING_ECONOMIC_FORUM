@@ -55,6 +55,53 @@ test("mọi phần nội dung của 7 trang đều có bản xem trước", asyn
   }
 });
 
+test("khung xem trước căn giữa FAQ trên máy tính, điện thoại và trong khung phóng to", async ({ page }) => {
+  const preview = await openSection(page, "contact", "faq");
+  const panel = page.locator("#cms-section-preview");
+
+  async function expectCentered(frame: ReturnType<Page["frameLocator"]>, minimumWidth: number, maxWidth?: number) {
+    const content = frame.locator("[data-cms-preview-block] > *").first();
+    await expect(content).toBeVisible();
+    await expect.poll(() => content.evaluate((section, { minimumWidth, maxWidth }) => {
+      const rect = section.getBoundingClientRect();
+      return {
+        width: window.innerWidth >= minimumWidth && window.innerWidth <= (maxWidth ?? Infinity),
+        horizontallyCentered: Math.abs((rect.left + rect.right) / 2 - window.innerWidth / 2) < 12,
+        verticallyCentered: Math.abs((rect.top + rect.bottom) / 2 - window.innerHeight / 2) < 12,
+      };
+    }, { minimumWidth, maxWidth })).toEqual({
+      width: true,
+      horizontallyCentered: true,
+      verticallyCentered: true,
+    });
+  }
+
+  await expectCentered(preview, 1024);
+  await panel.getByRole("button", { name: "Điện thoại", exact: true }).click();
+  await expectCentered(preview, 370, 390);
+  await panel.getByRole("button", { name: "Phóng to xem trước" }).click();
+  const dialog = page.getByRole("dialog", { name: "Xem trước nội dung" });
+  await expectCentered(dialog.frameLocator("iframe"), 370, 390);
+});
+
+test("điều hướng CMS hiển thị loading cho tới khi trang đích mở", async ({ page }) => {
+  await page.goto("/admin/data?tab=news");
+  const pendingRoute = Promise.withResolvers<void>();
+  await page.route("**/admin/dashboard**", async (route) => {
+    await pendingRoute.promise;
+    await route.continue();
+  });
+  const click = page.getByRole("link", { name: "Tổng quan", exact: true }).click();
+  try {
+    await expect(page.locator("[data-navigation-pending]")).toBeVisible();
+  } finally {
+    pendingRoute.resolve();
+  }
+  await click;
+  await expect(page).toHaveURL("/admin/dashboard");
+  await expect(page.locator("[data-navigation-pending]")).toHaveCount(0);
+});
+
 for (const { slug, path, section } of pages) {
   test(`${slug} cập nhật bản xem trước rồi xuất hiện ở web sau khi lưu`, async ({ page, context }) => {
     const preview = await openSection(page, slug, section);
@@ -69,7 +116,25 @@ for (const { slug, path, section } of pages) {
       await publicPage.goto(path);
       await expect(publicPage.getByRole("heading", { name: title, exact: true })).toHaveCount(0);
 
-      await saveSection(page);
+      if (slug === "home") {
+        const pendingSave = Promise.withResolvers<void>();
+        await page.route("**/api/home/hero", async (route) => {
+          if (route.request().method() === "PATCH") await pendingSave.promise;
+          await route.continue();
+        });
+        const save = page.getByRole("button", { name: "Lưu thay đổi", exact: true }).click();
+        try {
+          const button = page.getByRole("button", { name: "Đang lưu…", exact: true });
+          await expect(button).toBeDisabled();
+          await expect(button.locator("[data-loading-spinner]")).toBeVisible();
+        } finally {
+          pendingSave.resolve();
+        }
+        await save;
+        await expect(page.getByText("Đã lưu nội dung.", { exact: true })).toBeVisible();
+      } else {
+        await saveSection(page);
+      }
       await publicPage.reload();
       await expect(publicPage.getByRole("heading", { name: title, exact: true })).toBeVisible();
       if (slug === "forum") {
@@ -219,7 +284,7 @@ async function deleteRecord(page: Page, title: string) {
   const dialog = catalogDialog(page);
   await dialog.getByRole("button", { name: "Xác nhận xóa" }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole("button", { name: `Sửa ${title}`, exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: title, exact: true })).toHaveCount(0);
 }
 
 async function getCatalog(page: Page): Promise<MasterDataOverview> {
@@ -273,6 +338,18 @@ test("đổi tên phân loại dự án, cập nhật dự án và xóa trang ch
   await site.close();
 });
 
+async function editNewsRecord(page: Page, title: string) {
+  await page.getByRole("link", { name: `Sửa ${title}`, exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/data\/news\/[^/?]+$/);
+  await expect(catalogDialog(page)).toHaveCount(0);
+  return page.getByRole("form", { name: "Sửa bài viết" });
+}
+
+async function saveNewsRecord(page: Page, form: Locator) {
+  await form.getByRole("button", { name: "Lưu bài viết", exact: true }).click();
+  await expect(page).toHaveURL("/admin/data?tab=news");
+}
+
 test("bài viết Jodit đồng bộ ảnh và video khi xuất bản, chỉnh sửa, lưu trữ và xóa", async ({ page, context }) => {
   const category = "Chuyên mục kiểm thử CMS";
   const updatedCategory = `${category} mới`;
@@ -283,8 +360,14 @@ test("bài viết Jodit đồng bộ ảnh và video khi xuất bản, chỉnh s
   const site = await context.newPage();
   const imageUrl = "/images/partners/vtv.png";
   const videoUrl = "https://res.cloudinary.com/hef-cms-e2e/video/upload/hef/news/cms-test.mp4";
-  await page.route("**/api/admin/media/images", (route) => route.fulfill({ json: { data: { url: imageUrl } } }));
+  const pendingImage = Promise.withResolvers<void>();
+  await page.route("**/api/admin/media/images", async (route) => {
+    await pendingImage.promise;
+    await route.fulfill({ json: { data: { url: imageUrl } } });
+  });
+  const pendingVideo = Promise.withResolvers<void>();
   await page.route("https://api.cloudinary.com/v1_1/hef-cms-e2e/video/upload", async (route) => {
+    await pendingVideo.promise;
     const params = route.request().postData() ?? "";
     expect(params).toContain('name="signature"');
     expect(params).toContain('name="file"; filename="cms-test.mp4"');
@@ -296,37 +379,52 @@ test("bài viết Jodit đồng bộ ảnh và video khi xuất bản, chỉnh s
   let dialog = await addRecord(page, "news-categories", "chuyên mục tin");
   await field(dialog, "name").fill(category);
   await saveRecord(dialog);
-  dialog = await addRecord(page, "news", "bài viết");
-  await field(dialog, "title").fill(title);
-  await field(dialog, "slug").fill(slug);
-  await field(dialog, "categoryId").selectOption({ label: category });
-  await field(dialog, "excerpt").fill("Tóm tắt từ trình soạn thảo kiểm thử.");
-  let editor = dialog.getByLabel("Soạn nội dung bài viết", { exact: true });
+  await page.goto("/admin/data?tab=news");
+  await page.getByRole("link", { name: "Thêm bài viết", exact: true }).click();
+  await expect(page).toHaveURL("/admin/data/news/new");
+  await expect(catalogDialog(page)).toHaveCount(0);
+  let articleForm = page.getByRole("form", { name: "Thêm bài viết" });
+  await field(articleForm, "title").fill(title);
+  await field(articleForm, "slug").fill(slug);
+  await field(articleForm, "categoryId").selectOption({ label: category });
+  await field(articleForm, "excerpt").fill("Tóm tắt từ trình soạn thảo kiểm thử.");
+  let editor = articleForm.getByLabel("Soạn nội dung bài viết", { exact: true });
   await editor.fill("Đoạn đầu tiên từ Jodit.");
   const imageChooser = page.waitForEvent("filechooser");
-  await dialog.getByRole("button", { name: "Tải ảnh lên" }).click();
+  await articleForm.getByRole("button", { name: "Tải ảnh lên" }).click();
   await (await imageChooser).setFiles({
     name: "Ảnh minh họa.png", mimeType: "image/png", buffer: Buffer.from("fixture"),
   });
+  try {
+    await expect(articleForm.locator('[role="status"]').filter({ hasText: "Đang tải ảnh…" }).locator("[data-loading-spinner]")).toBeVisible();
+  } finally {
+    pendingImage.resolve();
+  }
   await expect(editor.getByAltText("Ảnh minh họa")).toHaveAttribute("src", imageUrl);
   const videoChooser = page.waitForEvent("filechooser");
-  await dialog.getByRole("button", { name: "Tải video lên" }).click();
+  await articleForm.getByRole("button", { name: "Tải video lên" }).click();
   await (await videoChooser).setFiles({
     name: "cms-test.mp4", mimeType: "video/mp4", buffer: Buffer.from("fixture"),
   });
+  try {
+    await expect(articleForm.locator('[role="status"]').filter({ hasText: "Đang tải video…" }).locator("[data-loading-spinner]")).toBeVisible();
+  } finally {
+    pendingVideo.resolve();
+  }
   await expect(editor.locator("video")).toHaveAttribute("src", videoUrl);
-  await saveRecord(dialog);
+  await saveNewsRecord(page, articleForm);
   expect((await site.goto(`/news/${slug}`))?.status()).toBe(404);
 
-  dialog = await editRecord(page, title);
-  await field(dialog, "title").fill(updated);
-  await field(dialog, "status").selectOption("PUBLISHED");
-  editor = dialog.getByLabel("Soạn nội dung bài viết", { exact: true });
+  articleForm = await editNewsRecord(page, title);
+  await page.reload();
+  await field(articleForm, "title").fill(updated);
+  await field(articleForm, "status").selectOption("PUBLISHED");
+  editor = articleForm.getByLabel("Soạn nội dung bài viết", { exact: true });
   await expect(editor.getByAltText("Ảnh minh họa")).toBeVisible();
   await expect(editor.locator("video")).toHaveAttribute("src", videoUrl);
   await editor.press("Control+Home");
   await page.keyboard.insertText("Cập nhật từ Jodit. ");
-  await saveRecord(dialog);
+  await saveNewsRecord(page, articleForm);
   await site.reload();
   await expect(site.getByRole("heading", { name: updated, exact: true })).toBeVisible();
   await expect(site.getByText(/Cập nhật từ Jodit\./)).toBeVisible();
@@ -341,9 +439,9 @@ test("bài viết Jodit đồng bộ ảnh và video khi xuất bản, chỉnh s
   await expect(site.getByText(updatedCategory, { exact: true }).first()).toBeVisible();
 
   await page.goto("/admin/data?tab=news");
-  dialog = await editRecord(page, updated);
-  await field(dialog, "status").selectOption("ARCHIVED");
-  await saveRecord(dialog);
+  articleForm = await editNewsRecord(page, updated);
+  await field(articleForm, "status").selectOption("ARCHIVED");
+  await saveNewsRecord(page, articleForm);
   expect((await site.reload())?.status()).toBe(404);
   await deleteRecord(page, updated);
   expect((await site.reload())?.status()).toBe(404);

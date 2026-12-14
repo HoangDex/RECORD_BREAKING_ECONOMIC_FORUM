@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { ContentThumbnail } from "@/features/media/components/content-thumbnail";
 import { getForumSessionAssignments } from "@/features/forum/data/forum-program";
 import { HEF_2026_EDITION } from "@/features/forum/data/forum-fallback.data";

@@ -129,7 +129,7 @@ export function CreatePostDialog({ onCreated }: { onCreated?: () => void }) {
             <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
               Hủy bỏ
             </Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" loading={isPending}>
               {isPending ? "Đang gửi..." : "Đăng thảo luận"}
             </Button>
           </CardFooter>

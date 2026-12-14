@@ -8,7 +8,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import Image from "next/image";
 import parse, { Text } from "html-react-parser";
 import { PageHero, pageHeroTitle } from "@/components/common/page-hero";

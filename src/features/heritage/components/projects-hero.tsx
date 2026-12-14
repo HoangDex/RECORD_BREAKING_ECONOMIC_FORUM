@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { PageHero, pageHeroDescription, pageHeroTitle } from "@/components/common/page-hero";
 import { HefIcon } from "@/components/icons";
 import { buttonVariants } from "@/components/ui/button";

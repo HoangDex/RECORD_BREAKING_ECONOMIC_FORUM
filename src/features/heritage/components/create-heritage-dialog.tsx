@@ -208,7 +208,7 @@ export function CreateHeritageDialog({ onSuccess }: CreateHeritageDialogProps) {
             <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
               Hủy
             </Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" loading={isPending}>
               {isPending ? "Đang xử lý..." : "Lưu dự án"}
             </Button>
           </CardFooter>

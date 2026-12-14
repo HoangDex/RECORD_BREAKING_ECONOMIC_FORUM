@@ -1,5 +1,7 @@
 "use client";
 
+import { LoadingStatus } from "@/components/ui/loading";
+
 import {
   PublicPageSections,
   type PublicSectionLayout,
@@ -11,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { FadeIn } from "@/components/animations";
 import { PageHero, pageHeroDescription, pageHeroTitle } from "@/components/common/page-hero";
 import type { ContactPageData } from "../types/contact.types";
-import { TranslatedText } from "@/features/i18n/client";
+import { TranslatedText, UiText } from "@/features/i18n/client";
 
 interface ContactPageViewProps {
   sections?: PublicSectionLayout;
@@ -83,9 +85,7 @@ export function ContactPageView({ data, sections, previewSection }: ContactPageV
             >
               <Suspense
                 fallback={
-                  <div className="p-8 text-center bg-card rounded-3xl border">
-                    Đang tải biểu mẫu...
-                  </div>
+                  <LoadingStatus label={<UiText>Đang tải biểu mẫu...</UiText>} className="justify-center p-6" />
                 }
               >
                 <ContactForm formConfig={data.form} />

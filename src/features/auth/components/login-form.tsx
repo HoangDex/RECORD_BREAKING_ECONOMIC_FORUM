@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { useRouter } from "next/navigation";
 import { BrandLogo } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -53,7 +53,7 @@ export function LoginForm() {
               {error}
             </p>
           )}
-          <Button type="submit" disabled={isPending} className="w-full">
+          <Button type="submit" loading={isPending} className="w-full">
             {isPending ? "Đang đăng nhập…" : "Đăng nhập"}
           </Button>
         </form>

@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { HefIcon } from "@/components/icons";
 import { InteractiveCard, StaggerContainer, StaggerItem } from "@/components/animations";
 import { TranslatedText, UiText } from "@/features/i18n/client";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { HefIcon } from "@/components/icons";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { BrandLogo } from "@/components/icons";

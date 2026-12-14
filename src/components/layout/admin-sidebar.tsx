@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { usePathname } from "next/navigation";
 import { Dialog } from "@base-ui/react/dialog";
 import { BrandLogo } from "@/components/icons/brand-logo";
 import { HefIcon, type IconName } from "@/components/icons/hef-icon";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { FormSubmitButton } from "@/components/ui/form-submit-button";
 import { logoutCmsAction } from "@/features/auth/actions/auth-actions";
 import { cmsRoleLabels, type CmsRole } from "@/features/auth/types/auth";
 import { cn } from "@/lib/utils";
@@ -98,9 +99,9 @@ function AdminNavigation({ user, pages, onNavigate }: AdminSidebarProps & { onNa
           </p>
         </div>
         <form action={logoutCmsAction}>
-          <Button type="submit" size="icon-lg" variant="ghost" aria-label="Đăng xuất" title="Đăng xuất">
+          <FormSubmitButton size="icon-lg" variant="ghost" aria-label="Đăng xuất" title="Đăng xuất">
             <HefIcon name="LogOut" size="sm" />
-          </Button>
+          </FormSubmitButton>
         </form>
       </div>
     </>

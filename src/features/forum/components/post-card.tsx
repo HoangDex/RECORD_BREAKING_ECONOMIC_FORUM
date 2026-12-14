@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { MessageSquare, ThumbsUp, Eye, Pin, Building } from "lucide-react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";

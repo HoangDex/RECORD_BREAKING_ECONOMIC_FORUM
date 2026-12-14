@@ -8,7 +8,7 @@
 
 import React from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { Newspaper, ArrowRight, Calendar, User, Clock } from "lucide-react";
 import { HefIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";

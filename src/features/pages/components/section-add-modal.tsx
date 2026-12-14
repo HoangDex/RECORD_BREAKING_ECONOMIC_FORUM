@@ -221,7 +221,7 @@ export function SectionAddModal({
           <Button
             size="sm"
             onClick={onAdd}
-            disabled={isPending}
+            loading={isPending}
             className="bg-[#0D4838] hover:bg-[#073327] text-white font-bold px-5 cursor-pointer shadow-sm"
           >
             {isPending ? "Đang thêm..." : "Tạo Section"}

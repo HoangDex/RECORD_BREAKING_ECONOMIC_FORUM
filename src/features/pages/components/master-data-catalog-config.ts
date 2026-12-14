@@ -7,7 +7,7 @@ import {
   createAwardAction, createAwardCategoryAction, createCategoryAction, createNewsAction,
   createOrganizationAction, createProjectAction, createSpeakerAction, deleteAwardAction,
   deleteAwardCategoryAction, deleteCategoryAction, deleteNewsAction, deleteOrganizationAction,
-  deleteProjectAction, deleteProjectCategoryAction, deleteSpeakerAction, getNewsForEditingAction,
+  deleteProjectAction, deleteProjectCategoryAction, deleteSpeakerAction,
   saveProjectCategoryAction, updateAwardAction, updateAwardCategoryAction, updateCategoryAction,
   updateNewsAction, updateOrganizationAction, updateProjectAction, updateSpeakerAction,
 } from "../actions/master-data.actions";
@@ -16,7 +16,8 @@ import {
   createProjectSchema, createSpeakerSchema, updateAwardSchema, updateCategorySchema, updateNewsSchema,
   updateOrganizationSchema, updateProjectSchema, updateSpeakerSchema,
 } from "../schemas/master-data.schema";
-import type { MasterDataCategory, MasterDataOverview } from "../types/master-data.types";
+import { newsEditorPath } from "@/features/news/data/news-editor-paths";
+import type { MasterDataCategory, MasterDataNews, MasterDataOverview } from "../types/master-data.types";
 
 export const catalogTabs = {
   projects: "Dự án",
@@ -53,7 +54,8 @@ export type CatalogRecord = {
   status?: string;
   image?: { url?: string | null; contain?: boolean };
   metadata: Metadata[];
-  fields: () => CatalogField[] | Promise<CatalogField[]>;
+  editorUrl?: string;
+  fields?: () => CatalogField[] | Promise<CatalogField[]>;
 };
 
 type ActionResult = { success: boolean; error?: string };
@@ -61,8 +63,9 @@ type ActionResult = { success: boolean; error?: string };
 type Catalog = {
   singular: string;
   records: CatalogRecord[];
-  newFields: () => CatalogField[];
-  save: (id: string | null, values: Record<string, unknown>) => Promise<ActionResult>;
+  editorUrl?: string;
+  newFields?: () => CatalogField[];
+  save?: (id: string | null, values: Record<string, unknown>) => Promise<ActionResult>;
   remove: (id: string) => Promise<ActionResult>;
 };
 
@@ -113,7 +116,7 @@ function categoryCatalog(
   singular: string,
   categories: MasterDataCategory[],
   usedBy: (id: string) => string[],
-  actions: Pick<Catalog, "save" | "remove">,
+  actions: Required<Pick<Catalog, "save" | "remove">>,
 ): Catalog {
   const fields = (item?: MasterDataCategory) => [field("name", "Tên", item?.name, { required: true })];
   return {
@@ -134,6 +137,24 @@ function categoryCatalog(
 }
 
 const newsStatuses = { DRAFT: "Bản nháp", PUBLISHED: "Đã xuất bản", ARCHIVED: "Đã lưu trữ" };
+
+export const buildNewsEditorFields = (categories: MasterDataCategory[], item?: MasterDataNews & { editorHtml?: string }): CatalogField[] => [
+  field("title", "Tiêu đề", item?.title, { required: true }),
+  field("slug", "Tên trong đường dẫn", item?.slug),
+  field("categoryId", "Chuyên mục", item ? String(item.category.id) : "", { type: "select", options: categories, required: true }),
+  field("status", "Trạng thái", item?.status ?? "DRAFT", { type: "select", required: true, options: Object.entries(newsStatuses).map(([id, name]) => ({ id, name })) }),
+  field("authorName", "Tác giả", item?.authorName),
+  field("authorTitle", "Chức danh tác giả", item?.authorTitle),
+  field("coverImageUrl", "Ảnh bìa", item?.coverImageUrl, { type: "image" }),
+  field("readingTimeMinutes", "Thời gian đọc (phút)", item?.readingTimeMinutes ?? 5, { type: "number", min: 1 }),
+  field("publishedAt", "Ngày xuất bản (giờ Việt Nam)", localDateTime(item?.publishedAt), { type: "datetime-local" }),
+  field("excerpt", "Tóm tắt", item?.excerpt, { type: "textarea", required: true }),
+  field("content", "Nội dung bài viết", item?.content, { type: "article", editorHtml: item?.editorHtml }),
+];
+
+export const saveNewsEditor = mutations(
+  createNewsSchema, updateNewsSchema, createNewsAction, updateNewsAction, deleteNewsAction,
+).save;
 const partnerGroups = [
   { id: "STEERING", name: "Cơ quan chỉ đạo" },
   { id: "HOSTING", name: "Đơn vị chủ trì" },
@@ -197,22 +218,9 @@ export function getCatalog(tab: CatalogTab, data: MasterDataOverview): Catalog {
           (id, input) => saveProjectCategoryAction(id, { name: input.name ?? "" }), deleteProjectCategoryAction),
       );
     case "news": {
-      const categories = data.categories ?? [];
-      const fields = (item?: MasterDataOverview["news"][number] & { editorHtml?: string }) => [
-        field("title", "Tiêu đề", item?.title, { required: true }),
-        field("slug", "Tên trong đường dẫn", item?.slug),
-        field("categoryId", "Chuyên mục", item ? String(item.category.id) : "", { type: "select", options: categories, required: true }),
-        field("status", "Trạng thái", item?.status ?? "DRAFT", { type: "select", required: true, options: Object.entries(newsStatuses).map(([id, name]) => ({ id, name })) }),
-        field("authorName", "Tác giả", item?.authorName),
-        field("authorTitle", "Chức danh tác giả", item?.authorTitle),
-        field("coverImageUrl", "Ảnh bìa", item?.coverImageUrl, { type: "image" }),
-        field("readingTimeMinutes", "Thời gian đọc (phút)", item?.readingTimeMinutes ?? 5, { type: "number", min: 1 }),
-        field("publishedAt", "Ngày xuất bản (giờ Việt Nam)", localDateTime(item?.publishedAt), { type: "datetime-local" }),
-        field("excerpt", "Tóm tắt", item?.excerpt, { type: "textarea", required: true }),
-        field("content", "Nội dung bài viết", item?.content, { type: "article", editorHtml: item?.editorHtml }),
-      ];
       return {
         singular: "bài viết",
+        editorUrl: newsEditorPath(),
         records: data.news.map((item) => {
           const status = newsStatuses[item.status as keyof typeof newsStatuses] ?? item.status;
           return {
@@ -224,15 +232,10 @@ export function getCatalog(tab: CatalogTab, data: MasterDataOverview): Catalog {
               meta("Ảnh bìa", item.coverImageUrl), meta("Thời gian đọc (phút)", item.readingTimeMinutes),
               meta("Ngày xuất bản", formatDateTimeVN(item.publishedAt, false)), ...timestamps(item),
             ],
-            async fields() {
-              const result = await getNewsForEditingAction(item.id);
-              if (!result.success || !result.data) throw new Error(result.error || "Không thể tải nội dung.");
-              return fields(result.data);
-            },
+            editorUrl: newsEditorPath(item.id),
           };
         }),
-        newFields: fields,
-        ...mutations(createNewsSchema, updateNewsSchema, createNewsAction, updateNewsAction, deleteNewsAction),
+        remove: deleteNewsAction,
       };
     }
     case "news-categories":

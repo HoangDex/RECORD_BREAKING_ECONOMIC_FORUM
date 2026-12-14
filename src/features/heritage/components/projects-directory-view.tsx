@@ -1,8 +1,10 @@
 "use client";
 
+import { LoadingStatus } from "@/components/ui/loading";
+
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { Search, MapPin, ArrowRight, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -152,6 +154,7 @@ export function ProjectsDirectoryView({ initialProjects, curated = false }: Proj
           </div>
         </div>
 
+        {isLoading && <LoadingStatus label={translateLabel("Đang tải dự án…")} />}
         {/* 3-Column Grid of Project Cards */}
         {projects.length > 0 ? (
           <div className={isLoading ? "opacity-60 transition-opacity" : ""}>

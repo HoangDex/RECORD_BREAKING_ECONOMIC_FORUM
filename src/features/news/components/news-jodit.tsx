@@ -4,6 +4,7 @@ import { useCallback, useContext, useEffect, useRef, useState, type ComponentPro
 import { ImagePlus, Video } from "lucide-react";
 import JoditEditor from "jodit-react";
 import { Button } from "@/components/ui/button";
+import { LoadingStatus } from "@/components/ui/loading";
 import { ImageUploadScope } from "@/features/media/components/image-field";
 import { imageAccept } from "@/features/media/image-upload";
 import { uploadCmsImage } from "@/features/media/upload-cms-image";
@@ -15,8 +16,7 @@ type MediaKind = "image" | "video";
 
 const config: ComponentProps<typeof JoditEditor>["config"] = {
   language: "vi",
-  minHeight: 320,
-  maxHeight: 550,
+  minHeight: 530,
   statusbar: false,
   toolbarAdaptive: false,
   buttons: [
@@ -188,9 +188,7 @@ export default function NewsJodit({
           <Video className="size-4" aria-hidden /> Tải video lên
         </Button>
         {uploading && (
-          <p role="status" className="text-sm text-muted-foreground">
-            {uploading === "image" ? "Đang tải ảnh…" : "Đang tải video…"}
-          </p>
+          <LoadingStatus label={uploading === "image" ? "Đang tải ảnh…" : "Đang tải video…"} />
         )}
       </div>
       {error && (

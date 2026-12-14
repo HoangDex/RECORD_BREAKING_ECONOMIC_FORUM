@@ -6,7 +6,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { ArrowRight, Sparkles, Mail, Send } from "lucide-react";
 import { HefIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";

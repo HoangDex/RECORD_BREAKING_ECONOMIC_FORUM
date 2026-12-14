@@ -2,10 +2,11 @@
 
 import { useCallback, useState } from "react";
 import dynamic from "next/dynamic";
+import { LoadingStatus } from "@/components/ui/loading";
 
 const NewsJodit = dynamic(() => import("./news-jodit"), {
   ssr: false,
-  loading: () => <div role="status" className="min-h-80 rounded-lg border border-border bg-muted/20 p-3 text-sm text-muted-foreground">Đang mở trình soạn thảo…</div>,
+  loading: () => <LoadingStatus label="Đang mở trình soạn thảo…" className="min-h-80 justify-center rounded-lg border border-border bg-muted/20" />,
 });
 
 export function NewsArticleField({ name, label, value, initialHtml, disabled }: {

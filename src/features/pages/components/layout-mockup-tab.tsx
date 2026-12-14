@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { PageSection } from "../types/page.types";

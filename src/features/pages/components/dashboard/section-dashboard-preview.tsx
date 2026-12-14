@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { Dialog } from "@base-ui/react/dialog";
 import { ExternalLink, Maximize2, Monitor, Smartphone, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { LoadingStatus } from "@/components/ui/loading";
 
 const viewports = {
-  desktop: { width: 1440, height: 900, name: "Máy tính" },
-  mobile: { width: 390, height: 844, name: "Điện thoại" },
+  desktop: { width: 1440, minWidth: 1024, height: 720, name: "Máy tính" },
+  mobile: { width: 390, minWidth: 390, height: 760, name: "Điện thoại" },
 } as const;
 
 type ViewMode = keyof typeof viewports;
@@ -32,18 +33,22 @@ function PreviewViewport({ src, mode, changes }: {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const sentChanges = useRef(false);
   const [ready, setReady] = useState(false);
-  const [scale, setScale] = useState(0);
-  const { width, height, name } = viewports[mode];
+  const [timedOut, setTimedOut] = useState(false);
+  const [availableWidth, setAvailableWidth] = useState(0);
+  const viewport = viewports[mode];
+  const width = Math.max(viewport.minWidth, Math.min(viewport.width, Math.floor(availableWidth)));
+  const { height, name } = viewport;
+  const scale = Math.min(1, availableWidth / width);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
     const observer = new ResizeObserver(([entry]) => {
-      setScale(Math.min(1, entry.contentRect.width / width));
+      setAvailableWidth(entry.contentRect.width);
     });
     observer.observe(container);
     return () => observer.disconnect();
-  }, [width]);
+  }, []);
 
   useEffect(() => {
     function connect() {
@@ -54,16 +59,19 @@ function PreviewViewport({ src, mode, changes }: {
       if (event.origin !== window.location.origin || event.source !== frameRef.current?.contentWindow) return;
       if (event.data?.type === "hef:preview:ready") {
         window.clearInterval(connection);
+        window.clearTimeout(deadline);
         setReady(true);
       }
     }
 
     // The preview and the editor can finish loading in either order.
     const connection = window.setInterval(connect, 300);
+    const deadline = window.setTimeout(() => setTimedOut(true), 20_000);
     window.addEventListener("message", receiveReady);
     connect();
     return () => {
       window.clearInterval(connection);
+      window.clearTimeout(deadline);
       window.removeEventListener("message", receiveReady);
     };
   }, []);
@@ -78,17 +86,27 @@ function PreviewViewport({ src, mode, changes }: {
   }, [changes, ready]);
 
   return (
-    <div ref={containerRef} className="flex justify-center rounded-lg border border-border bg-muted/30">
-      <div className="relative overflow-hidden bg-background" style={{ width: width * scale, height: height * scale }}>
+    <div ref={containerRef} aria-busy={!ready && !timedOut} className="relative flex min-h-56 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted/30">
+      <div className="relative shrink-0 overflow-hidden bg-background" style={{
+        width: width * scale,
+        height: height * scale,
+        maxHeight: "max(14rem, calc(100dvh - var(--cms-preview-reserved)))",
+      }}>
         <iframe
           ref={frameRef}
           src={src}
           title={`Xem trước trên ${name.toLowerCase()}`}
           sandbox="allow-scripts allow-same-origin"
           className="absolute left-0 top-0 origin-top-left border-0"
-          style={{ width, height, transform: `scale(${scale})` }}
+          style={{ width, height: scale ? `calc(100% / ${scale})` : height, transform: `scale(${scale})` }}
         />
       </div>
+      {!ready && (
+        <div className="absolute inset-0 grid place-items-center bg-background p-4">
+          {timedOut ? <p role="alert" className="text-sm text-destructive">Chưa tải được bản xem trước. Hãy thử mở lại phần này.</p>
+            : <LoadingStatus label="Đang mở bản xem trước…" />}
+        </div>
+      )}
     </div>
   );
 }
@@ -121,7 +139,7 @@ export function SectionDashboardPreview({ pageId, sectionId, changes, publicUrl,
 
   return (
     <Dialog.Root open={expanded} onOpenChange={onExpandedChange}>
-      <div className="rounded-xl border border-border bg-card">
+      <div className="rounded-xl border border-border bg-card [--cms-preview-reserved:calc(11rem_+_var(--editor-toolbar-height,4rem))]">
         <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-t-xl border-b border-border bg-card px-4 py-3">
           <h2 className="text-sm font-semibold text-primary">Xem trước nội dung</h2>
           <div className="flex items-center gap-1">
@@ -142,12 +160,12 @@ export function SectionDashboardPreview({ pageId, sectionId, changes, publicUrl,
         </div>
         <div className="space-y-2 p-3">
           {!isVisible && <p className="text-xs text-muted-foreground">Phần này đang ẩn trên website.</p>}
-          {!expanded && <PreviewViewport src={src} mode={mode} changes={changes} />}
+          {!expanded && <PreviewViewport key={src} src={src} mode={mode} changes={changes} />}
         </div>
       </div>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-40 bg-foreground/45" />
-        <Dialog.Popup className="hef-admin-scope fixed inset-x-3 top-4 z-50 mx-auto max-h-[calc(100dvh-2rem)] max-w-6xl overflow-auto rounded-xl border border-border bg-card p-3 shadow-xl">
+        <Dialog.Popup className="hef-admin-scope fixed [--cms-preview-reserved:7rem] inset-x-3 top-4 z-50 mx-auto max-h-[calc(100dvh-2rem)] max-w-6xl overflow-auto rounded-xl border border-border bg-card p-3 shadow-xl">
           <div className="mb-3 flex items-center justify-between gap-2">
             <Dialog.Title className="font-semibold text-primary">Xem trước nội dung</Dialog.Title>
             <div className="flex gap-1">
@@ -157,7 +175,7 @@ export function SectionDashboardPreview({ pageId, sectionId, changes, publicUrl,
               </Dialog.Close>
             </div>
           </div>
-          {expanded && <PreviewViewport src={src} mode={mode} changes={changes} />}
+          {expanded && <PreviewViewport key={src} src={src} mode={mode} changes={changes} />}
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

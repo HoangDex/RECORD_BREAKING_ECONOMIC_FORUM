@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { ImagePlus, Plus, Save, Trash2 } from "lucide-react";
 import type { PartnerLogoItem } from "@/components/common/partner-logo-card";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -129,10 +129,11 @@ export function PartnerLogoEditor({
           <Button
             type="button"
             onClick={save}
-            disabled={!dirty || saving || addingLogo || uploading}
+            loading={saving || addingLogo || uploading}
+            disabled={!dirty}
           >
             <Save className="size-4" aria-hidden />
-            {saving ? "Đang lưu…" : "Lưu nhóm logo"}
+            {saving ? "Đang lưu…" : addingLogo || uploading ? "Đang xử lý logo…" : "Lưu nhóm logo"}
           </Button>
         </div>
       </div>
@@ -459,7 +460,7 @@ function NewLogoForm({
           </p>
         )}
         <div className="flex gap-2">
-          <Button type="submit" disabled={saving || uploading}>
+          <Button type="submit" loading={saving || uploading}>
             Thêm logo
           </Button>
           <Button type="button" variant="ghost" disabled={saving || uploading} onClick={onClose}>

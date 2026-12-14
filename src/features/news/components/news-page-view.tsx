@@ -1,5 +1,7 @@
 "use client";
 
+import { LoadingStatus } from "@/components/ui/loading";
+
 import {
   PublicPageSections,
   type PublicSectionLayout,
@@ -196,6 +198,7 @@ function NewsFilterFeedSection({
         </div>
       </div>
 
+      {isLoading && <LoadingStatus label={translateLabel("Đang tải bài viết…")} />}
       {/* 3-Column Articles Grid */}
       {articles.length > 0 ? (
         <div

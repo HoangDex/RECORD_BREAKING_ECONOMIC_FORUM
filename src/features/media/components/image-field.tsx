@@ -51,7 +51,7 @@ function UploadButton({ label, onUpload }: { label: string; onUpload: (url: stri
           if (file) void upload(file);
         }}
       />
-      <Button type="button" variant="outline" size="sm" disabled={uploading} onClick={() => fileInput.current?.click()}>
+      <Button type="button" variant="outline" size="sm" loading={uploading} onClick={() => fileInput.current?.click()}>
         <ImagePlus className="size-4" aria-hidden />
         {uploading ? "Đang tải ảnh…" : label}
       </Button>

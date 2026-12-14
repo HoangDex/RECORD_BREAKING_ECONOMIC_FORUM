@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getCmsUser } from "@/features/auth/services/cms-session";
 import { markContactProcessedAction } from "@/features/contact/actions/contact.actions";
 import { contactService } from "@/features/contact/services/contact.service";
-import { Button } from "@/components/ui/button";
+import { FormSubmitButton } from "@/components/ui/form-submit-button";
 import { formatDateTimeVN } from "@/lib/format-date";
 
 export const metadata = { title: "Hộp thư liên hệ | Quản trị HEF" };
@@ -35,9 +35,9 @@ export default async function AdminInboxPage() {
             ) : (
               <form action={markContactProcessedAction}>
                 <input type="hidden" name="id" value={entry.id} />
-                <Button type="submit" variant="outline" size="sm">
+                <FormSubmitButton variant="outline" size="sm" pendingLabel="Đang cập nhật…">
                   Đánh dấu đã xử lý
-                </Button>
+                </FormSubmitButton>
               </form>
             )}
           </div>

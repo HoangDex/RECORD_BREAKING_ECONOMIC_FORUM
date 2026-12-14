@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { HefIcon } from "@/components/icons";
 import { usePathname } from "next/navigation";
 import { Menu, X, Search, Globe, ArrowRight, Loader2 } from "lucide-react";

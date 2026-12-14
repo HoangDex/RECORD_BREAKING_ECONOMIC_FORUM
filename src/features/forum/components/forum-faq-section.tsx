@@ -6,7 +6,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { HelpCircle, ChevronDown, ArrowRight } from "lucide-react";
 import { FadeIn, StaggerContainer, StaggerItem } from "@/components/animations";
 import { UiText, TranslatedText } from "@/features/i18n/client";

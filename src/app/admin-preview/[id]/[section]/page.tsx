@@ -19,7 +19,6 @@ export default async function SectionPreviewPage({
     <SectionPreviewDocument
       pageId={page.id}
       sectionId={section}
-      homeHero={page.slug === "home" && section === "hero"}
       initialContent={<CmsPageContent page={page} previewSection={section} />}
     />
   );

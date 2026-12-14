@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import type { ReactNode } from "react";
 import { PageHero, pageHeroTitle } from "@/components/common/page-hero";
 import { HefIcon, type IconName } from "@/components/icons";

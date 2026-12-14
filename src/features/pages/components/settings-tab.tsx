@@ -146,7 +146,7 @@ export function SettingsTab({
         <div className="pt-4 border-t border-[#dfd7c8] flex justify-end">
           <Button
             onClick={onSave}
-            disabled={isPending}
+            loading={isPending}
             className="bg-[#0D4838] hover:bg-[#073327] text-white font-bold px-6 py-2 rounded-xl shadow-md cursor-pointer flex items-center gap-2"
           >
             <Save className="w-4 h-4" />

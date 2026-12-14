@@ -1,17 +1,18 @@
 "use client";
 
 import { useMemo, useState, useTransition, type FormEvent } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { useRouter } from "next/navigation";
 import { Dialog } from "@base-ui/react/dialog";
 import { Info, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { ImageField, ImageGalleryField, ImageUploadScope, useImageUploadStatus } from "@/features/media/components/image-field";
+import { LoadingStatus } from "@/components/ui/loading";
+import { ImageUploadScope, useImageUploadStatus } from "@/features/media/components/image-field";
 import { ContentThumbnail } from "@/features/media/components/content-thumbnail";
-import { NewsArticleField } from "@/features/news/components/news-article-field";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { CatalogInput, formValues } from "./master-data-catalog-form";
 import type { MasterDataOverview } from "../types/master-data.types";
 import { catalogTabs, getCatalog, type CatalogField, type CatalogRecord, type CatalogTab } from "./master-data-catalog-config";
 
@@ -21,104 +22,6 @@ type CatalogDialog =
 
 function normalizeSearch(value: string) {
   return value.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/đ/g, "d");
-}
-
-function readValue(field: CatalogField, form?: FormData) {
-  if (field.type === "checkbox") return form ? form.has(field.name) : !!field.value;
-  if (field.type === "checks") return form ? form.getAll(field.name).map(String) : field.value ?? [];
-  if (field.type === "lines" || field.type === "gallery") {
-    const lines = form ? String(form.get(field.name) ?? "").split(/\r?\n/) : field.value;
-    return Array.isArray(lines) ? lines.map((line) => line.trim()).filter(Boolean) : [];
-  }
-  const value = String((form ? form.get(field.name) : field.value) ?? "");
-  const text = field.type === "textarea" || field.type === "article" ? value : value.trim();
-  if (field.type === "number") return text ? Number(text) : undefined;
-  if (field.type === "datetime-local") return text ? `${text}+07:00` : undefined;
-  if (field.name === "slug") return text || undefined;
-  return text;
-}
-
-function formValues(fields: CatalogField[], form: FormData, editing: boolean) {
-  return Object.fromEntries(fields.flatMap((field) => {
-    const value = readValue(field, form);
-    if (value === undefined || (!editing && value === "" && !field.required)) return [];
-    if (editing && JSON.stringify(value) === JSON.stringify(readValue(field))) return [];
-    return [[field.name, value]];
-  }));
-}
-
-const formControl = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-ring";
-
-function CatalogInput({ field, pending }: { field: CatalogField; pending: boolean }) {
-  const value = String(field.value ?? "");
-  const [image, setImage] = useState(value);
-  const isLong = field.type === "textarea" || field.type === "lines";
-
-  if (field.type === "article") {
-    return <NewsArticleField name={field.name} label={field.label} value={value} initialHtml={field.editorHtml ?? ""} disabled={pending} />;
-  }
-
-  if (field.type === "image") {
-    return (
-      <div className="sm:col-span-2">
-        <ImageField name={field.name} label={field.label} value={image} onChange={setImage} required={field.required} />
-      </div>
-    );
-  }
-  if (field.type === "gallery") {
-    return <ImageGalleryField name={field.name} label={field.label} initial={Array.isArray(field.value) ? field.value : []} />;
-  }
-
-  if (field.type === "checks") {
-    const selected = Array.isArray(field.value) ? field.value : [];
-    return (
-      <fieldset className="sm:col-span-2">
-        <legend className="mb-2 text-sm font-medium">{field.label}</legend>
-        {field.options?.length ? (
-          <div className="grid max-h-48 gap-2 overflow-auto rounded-lg border border-border bg-background p-3 sm:grid-cols-2">
-            {field.options.map((option) => (
-              <label key={option.id} className="flex items-center gap-2 text-xs">
-                <input name={field.name} type="checkbox" value={option.id} defaultChecked={selected.includes(option.id)} className="accent-primary" />
-                {option.avatarUrl && <ContentThumbnail url={option.avatarUrl} className="size-8" sizes="32px" />}
-                <span>{option.name}</span>
-              </label>
-            ))}
-          </div>
-        ) : <p className="text-xs text-muted-foreground">Chưa có mục nào để chọn.</p>}
-      </fieldset>
-    );
-  }
-
-  if (field.type === "checkbox") {
-    return (
-      <label className="flex items-center gap-2 self-end py-2 text-sm font-medium">
-        <input name={field.name} type="checkbox" defaultChecked={!!field.value} className="size-4 accent-primary" />
-        {field.label}
-      </label>
-    );
-  }
-
-  return (
-    <label className={cn("grid gap-1.5 text-sm font-medium", isLong && "sm:col-span-2")}>
-      <span>{field.label}</span>
-      {field.type === "select" ? (
-        <select name={field.name} defaultValue={value} required={field.required} className={formControl}>
-          <option value="">{field.emptyLabel ?? `Chọn ${field.label.toLowerCase()}`}</option>
-          {field.options?.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}
-        </select>
-      ) : isLong ? (
-        <textarea
-          name={field.name}
-          rows={field.name === "content" ? 10 : 3}
-          required={field.required}
-          defaultValue={Array.isArray(field.value) ? field.value.join("\n") : value}
-          className={formControl}
-        />
-      ) : (
-        <Input name={field.name} type={field.type ?? "text"} min={field.min} required={field.required} defaultValue={value} className="h-10 bg-background" />
-      )}
-    </label>
-  );
 }
 
 export function MasterDataCatalogView({ data, activeTab }: { data: MasterDataOverview; activeTab: CatalogTab }) {
@@ -146,6 +49,7 @@ export function MasterDataCatalogView({ data, activeTab }: { data: MasterDataOve
 function CatalogPanel({ tab, data }: { tab: CatalogTab; data: MasterDataOverview }) {
   const router = useRouter();
   const catalog = useMemo(() => getCatalog(tab, data), [tab, data]);
+  const { newFields, save } = catalog;
   const [query, setQuery] = useState("");
   const [dialog, setDialog] = useState<CatalogDialog | null>(null);
   const [notice, setNotice] = useState("");
@@ -169,6 +73,7 @@ function CatalogPanel({ tab, data }: { tab: CatalogTab; data: MasterDataOverview
   }
 
   async function edit(record: CatalogRecord) {
+    if (!record.fields) return;
     const loading: CatalogDialog = { kind: "form", record };
     open(loading);
     try {
@@ -182,7 +87,7 @@ function CatalogPanel({ tab, data }: { tab: CatalogTab; data: MasterDataOverview
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending || uploading || dialog?.kind !== "form" || !dialog.fields) return;
+    if (pending || uploading || !save || dialog?.kind !== "form" || !dialog.fields) return;
     const id = dialog.record?.id ?? null;
     const values = formValues(dialog.fields, new FormData(event.currentTarget), !!id);
     if (id && Object.keys(values).length === 0) {
@@ -193,7 +98,7 @@ function CatalogPanel({ tab, data }: { tab: CatalogTab; data: MasterDataOverview
     setError("");
     startTransition(async () => {
       try {
-        const result = await catalog.save(id, values);
+        const result = await save(id, values);
         if (!result.success) {
           setError(result.error || "Chưa lưu được thay đổi.");
           return;
@@ -230,10 +135,17 @@ function CatalogPanel({ tab, data }: { tab: CatalogTab; data: MasterDataOverview
     <section aria-labelledby="catalog-title" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="catalog-title" className="font-serif text-xl font-bold text-primary">{catalogTabs[tab]}</h2>
-        <Button type="button" className="h-10" disabled={pending} onClick={() => open({ kind: "form", fields: catalog.newFields() })}>
-          <Plus className="size-4" aria-hidden />
-          Thêm {catalog.singular}
-        </Button>
+        {catalog.editorUrl ? (
+          <Link href={catalog.editorUrl} className={buttonVariants({ className: "h-10" })}>
+            <Plus className="size-4" aria-hidden />
+            Thêm {catalog.singular}
+          </Link>
+        ) : newFields && (
+          <Button type="button" className="h-10" disabled={pending} onClick={() => open({ kind: "form", fields: newFields() })}>
+            <Plus className="size-4" aria-hidden />
+            Thêm {catalog.singular}
+          </Button>
+        )}
       </div>
       <label className="relative block max-w-sm">
         <Search className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground" aria-hidden />
@@ -258,10 +170,17 @@ function CatalogPanel({ tab, data }: { tab: CatalogTab; data: MasterDataOverview
                 onClick={() => open({ kind: "detail", record })}>
                 <Info aria-hidden />
               </Button>
-              <Button type="button" size="icon-lg" variant="ghost" disabled={pending} aria-label={`Sửa ${record.title}`} title="Sửa"
-                onClick={() => void edit(record)}>
-                <Pencil aria-hidden />
-              </Button>
+              {record.editorUrl ? (
+                <Link href={record.editorUrl} prefetch={false} className={buttonVariants({ variant: "ghost", size: "icon-lg" })}
+                  aria-label={`Sửa ${record.title}`} title="Sửa bài viết">
+                  <Pencil aria-hidden />
+                </Link>
+              ) : (
+                <Button type="button" size="icon-lg" variant="ghost" disabled={pending} aria-label={`Sửa ${record.title}`} title="Sửa"
+                  onClick={() => void edit(record)}>
+                  <Pencil aria-hidden />
+                </Button>
+              )}
               <Button type="button" size="icon-lg" variant="ghost" disabled={pending} className="text-destructive" aria-label={`Xóa ${record.title}`} title="Xóa"
                 onClick={() => open({ kind: "delete", record })}>
                 <Trash2 aria-hidden />
@@ -277,9 +196,7 @@ function CatalogPanel({ tab, data }: { tab: CatalogTab; data: MasterDataOverview
       <Dialog.Root open={!!dialog} onOpenChange={(open) => { if (!open && !pending && !uploading) setDialog(null); }}>
         <Dialog.Portal>
           <Dialog.Backdrop className="fixed inset-0 z-40 bg-foreground/45" />
-          <Dialog.Popup className={cn("hef-admin-scope fixed inset-x-3 top-1/2 z-50 mx-auto flex max-h-[calc(100dvh-1.5rem)] -translate-y-1/2 flex-col overflow-y-auto rounded-xl border border-border bg-card p-4 shadow-xl sm:p-5",
-            tab === "news" && dialog?.kind === "form" ? "max-w-4xl" : "max-w-2xl",
-          )}>
+          <Dialog.Popup className="hef-admin-scope fixed inset-x-3 top-1/2 z-50 mx-auto flex max-h-[calc(100dvh-1.5rem)] max-w-2xl -translate-y-1/2 flex-col overflow-y-auto rounded-xl border border-border bg-card p-4 shadow-xl sm:p-5">
             {dialog && (
               <>
                 <div className="mb-4 flex items-start justify-between gap-3">
@@ -313,7 +230,7 @@ function CatalogPanel({ tab, data }: { tab: CatalogTab; data: MasterDataOverview
                     </Dialog.Description>
                     <div className="mt-5 flex justify-end gap-2">
                       <Button type="button" variant="outline" disabled={pending} className="h-10" onClick={() => setDialog(null)}>Hủy</Button>
-                      <Button type="button" variant="destructive" disabled={pending} className="h-10" onClick={() => remove(dialog.record)}>
+                      <Button type="button" variant="destructive" loading={pending} className="h-10" onClick={() => remove(dialog.record)}>
                         {pending ? "Đang xóa…" : "Xác nhận xóa"}
                       </Button>
                     </div>
@@ -329,10 +246,10 @@ function CatalogPanel({ tab, data }: { tab: CatalogTab; data: MasterDataOverview
                       </ImageUploadScope.Provider>
                       <div className="mt-5 flex justify-end gap-2 border-t border-border pt-4">
                         <Button type="button" variant="outline" className="h-10" disabled={pending || uploading} onClick={() => setDialog(null)}>Hủy</Button>
-                        <Button type="submit" className="h-10" disabled={pending || uploading}>{pending ? "Đang lưu…" : "Lưu"}</Button>
+                        <Button type="submit" className="h-10" loading={pending || uploading}>{pending ? "Đang lưu…" : uploading ? "Đang tải ảnh…" : "Lưu"}</Button>
                       </div>
                     </form>
-                  ) : !dialogError && <p role="status" className="text-sm text-muted-foreground">Đang tải nội dung…</p>
+                  ) : !dialogError && <LoadingStatus label="Đang tải nội dung…" />
                 )}
               </>
             )}

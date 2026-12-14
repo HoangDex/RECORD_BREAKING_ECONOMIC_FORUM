@@ -132,7 +132,7 @@ export function CmsAccountsView({ accounts, currentUserId }: { accounts: CmsAcco
                 {feedback && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{feedback}</p>}
                 <div className="flex justify-end gap-2 border-t border-border pt-3">
                   <Button type="button" variant="outline" disabled={pending} onClick={() => setDialog(null)}>Hủy</Button>
-                  <Button type="submit" disabled={pending}>{pending ? "Đang lưu…" : editing ? "Lưu thay đổi" : "Tạo tài khoản"}</Button>
+                  <Button type="submit" loading={pending}>{pending ? "Đang lưu…" : editing ? "Lưu thay đổi" : "Tạo tài khoản"}</Button>
                 </div>
               </form>
             )}

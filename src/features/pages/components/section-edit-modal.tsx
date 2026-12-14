@@ -123,7 +123,7 @@ export function SectionEditModal({
           <Button
             size="sm"
             onClick={onSave}
-            disabled={isPending}
+            loading={isPending}
             className="bg-[#0D4838] hover:bg-[#073327] text-white font-bold px-5 cursor-pointer shadow-sm"
           >
             {isPending ? "Đang lưu..." : "Lưu Thay Đổi"}

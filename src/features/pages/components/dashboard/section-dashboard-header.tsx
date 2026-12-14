@@ -186,7 +186,7 @@ export function SectionDashboardHeader({
         {/* Nút Lưu CSDL Duy Nhất */}
         <Button
           onClick={onSave}
-          disabled={isPending}
+          loading={isPending}
           className="h-9 text-sm bg-[#0D4838] hover:bg-[#073327] text-white rounded-xl px-4.5 cursor-pointer font-bold shadow-xs hover:shadow-md transition-all ring-1 ring-[#C29B57]/50"
         >
           <Save className="w-4 h-4 mr-2 text-[#C29B57]" />

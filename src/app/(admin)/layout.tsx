@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { AdminMobileNav, AdminSidebar } from "@/components/layout/admin-sidebar";
 import { HefIcon } from "@/components/icons/hef-icon";
 import { buttonVariants } from "@/components/ui/button";

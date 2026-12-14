@@ -8,7 +8,6 @@
 import { revalidatePath } from "next/cache";
 import { revalidatePublicContent } from "@/lib/public-content-cache";
 import { getCmsUser } from "@/features/auth/services/cms-session";
-import { newsEditorHtml } from "@/features/news/services/news-content";
 import { revalidatePartnerLogos } from "@/features/partner-logos/revalidate-partner-logos";
 import {
   createCategorySchema,
@@ -112,18 +111,6 @@ export async function deleteProjectCategoryAction(id: string) {
     return { success: true };
   } catch (error) {
     return { success: false, error: catalogError(error, "Không thể xóa phân loại dự án.") };
-  }
-}
-
-export async function getNewsForEditingAction(id: string) {
-  if (!(await getCmsUser())) return { success: false, error: "Vui lòng đăng nhập vào CMS" };
-
-  try {
-    const news = await masterDataService.getNewsById(id, true);
-    if (!news) return { success: false, error: "Không tìm thấy bài viết." };
-    return { success: true, data: { ...news, editorHtml: newsEditorHtml(news.content ?? "") } };
-  } catch (error) {
-    return { success: false, error: catalogError(error, "Không thể tải nội dung bài viết.") };
   }
 }
 

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import type { ReactNode } from "react";
 import { AboutPageView } from "@/features/about/components/about-page-view";
 import { AwardsPageView } from "@/features/awards/components/awards-page-view";

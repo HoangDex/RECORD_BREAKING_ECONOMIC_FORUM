@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/app-link";
 import { useQueryClient } from "@tanstack/react-query";
 import { Eye, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -156,7 +156,7 @@ function SectionEditor({
             <Eye className="size-4" aria-hidden />
             Xem trước
           </Button>
-          {!managedLogos && <Button type="button" onClick={saveSection} disabled={isSaving || uploading || !isDirty} className="h-10">
+          {!managedLogos && <Button type="button" onClick={saveSection} loading={isSaving || uploading} disabled={!isDirty} className="h-10">
             <Save className="size-4" aria-hidden />
             {uploading ? "Đang tải ảnh…" : isSaving ? "Đang lưu…" : page.isPublished ? "Lưu thay đổi" : "Lưu bản nháp"}
           </Button>}

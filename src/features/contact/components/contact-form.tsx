@@ -309,7 +309,7 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
         <Button
           type="submit"
           size="lg"
-          disabled={isSubmitting}
+          loading={isSubmitting}
           className="w-full bg-hef-jade hover:bg-hef-jade/90 text-primary-foreground gap-2 font-medium shadow-sm cursor-pointer"
         >
           <Send className="w-4 h-4" />
