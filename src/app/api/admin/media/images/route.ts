@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { cmsApiAccess } from "@/features/auth/services/cms-session";
+import { getCloudinaryCredentials } from "@/features/media/cloudinary";
 import { imageFormats, imageUploadLimit, isImageFormat } from "@/features/media/image-upload";
 import { apiError, apiSuccess } from "@/lib/api-response";
 
@@ -32,12 +33,9 @@ export async function POST(request: Request) {
     return apiError("Tệp ảnh không hợp lệ. Hãy chọn một ảnh khác.", 415);
   }
 
-  const cloud = process.env.CLOUDINARY_CLOUD_NAME?.trim();
-  const key = process.env.CLOUDINARY_API_KEY?.trim();
-  const secret = process.env.CLOUDINARY_API_SECRET?.trim();
-  if (!cloud || !/^[a-zA-Z0-9_-]+$/.test(cloud) || !key || !secret) {
-    return apiError("Chưa kết nối kho ảnh Cloudinary cho website.", 503);
-  }
+  const credentials = getCloudinaryCredentials();
+  if (!credentials) return apiError("Chưa kết nối kho ảnh Cloudinary cho website.", 503);
+  const { cloud, key, secret } = credentials;
 
   const body = new FormData();
   body.set("file", file, `anh.${imageFormats[file.type]}`);

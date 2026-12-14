@@ -97,7 +97,7 @@ Trong CMS, bấm **Thêm ảnh** hoặc **Đổi ảnh**, chọn tệp JPG, PNG,
 
 Vào **Danh mục → Bài viết** để tạo hoặc sửa bài. Trình soạn thảo hỗ trợ tiêu đề phụ, liên kết, danh sách, trích dẫn, bảng và ảnh trong bài. Bấm nút chèn ảnh trong thanh công cụ để tải ảnh qua Cloudinary. Bạn có thể thêm chú thích và mô tả cho từng ảnh. Ảnh bìa được quản lý ở ô riêng. Chọn **Đã xuất bản** để bài có thể xuất hiện trên website.
 
-Đặt `NEXT_PUBLIC_CKEDITOR_LICENSE_KEY` khi triển khai để bật CKEditor. Chọn khóa thương mại hoặc dùng giá trị `GPL` nếu dự án đáp ứng điều kiện của giấy phép GPL. Khi chạy `pnpm dev`, CMS dùng chế độ GPL cho kiểm thử và phát triển cục bộ. [Giấy phép CKEditor](https://ckeditor.com/docs/ckeditor5/latest/getting-started/licensing/license-key-and-activation.html)
+Trong Jodit, đặt con trỏ tại vị trí muốn chèn rồi chọn **Tải ảnh lên** hoặc **Tải video lên**. Ảnh JPG, PNG, WebP hoặc GIF có dung lượng tối đa 4 MB. Video MP4 hoặc WebM có dung lượng tối đa 50 MB theo giao diện CMS và còn phụ thuộc hạn mức Cloudinary. Ảnh và video xuất hiện trong nội dung bài khi xuất bản.
 
 Vào **Trang**, chọn trang và phần cần sửa, rồi bật **Tự chọn mục hiển thị**. Tích vào mục cần đưa lên trang và xem kết quả trong khung xem trước trước khi lưu. Nếu bỏ hết dấu tích, danh sách sẽ trống. Tắt tùy chọn để dùng lại danh sách tự động. Ảnh thu nhỏ lấy từ ảnh bìa, chân dung hoặc logo trong Danh mục.
 

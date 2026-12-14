@@ -331,7 +331,7 @@ export function NewsDetailView({
               )}
 
               {/* Nội dung toàn văn bài nghiên cứu / tin tức */}
-              <div className="pt-4 border-t border-border/60 space-y-6">
+              <div className="min-w-0 space-y-6 border-t border-border/60 pt-4 [&_video]:my-4 [&_video]:block [&_video]:aspect-video [&_video]:w-full [&_video]:max-w-full [&_video]:rounded-lg [&_video]:bg-black">
                 {isRichNewsContent(article.content) ? (
                   <div className="space-y-4 leading-relaxed text-foreground [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-hef-gold [&_blockquote]:bg-muted [&_blockquote]:px-4 [&_blockquote]:py-3 [&_blockquote]:italic [&_figcaption]:mt-2 [&_figcaption]:text-center [&_figcaption]:text-sm [&_figcaption]:text-muted-foreground [&_figure]:max-w-full [&_figure]:overflow-x-auto [&_h2]:mt-7 [&_h2]:text-xl [&_h2]:font-bold [&_h3]:mt-5 [&_h3]:text-lg [&_h3]:font-bold [&_img]:mx-auto [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-lg [&_ol]:list-decimal [&_ol]:pl-6 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:p-2 [&_th]:border [&_th]:bg-muted [&_th]:p-2 [&_ul]:list-disc [&_ul]:pl-6">
                     {parse(article.content, {

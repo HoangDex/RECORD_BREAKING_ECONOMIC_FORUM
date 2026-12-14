@@ -52,7 +52,7 @@ Khi repo lên GitHub, vào **Settings → Environments**, tạo `preview` và `p
 
 1. Đưa mã, `pnpm-lock.yaml`, các workflow và thư mục `src/prisma/migrations-postgresql` lên nhánh Preview. Import repo vào Vercel, chọn **Next.js**, Root Directory là thư mục có `package.json` và Node.js **22.x**.
 2. Đặt `ENABLE_EXPERIMENTAL_COREPACK=1` trong **Settings → Environment Variables** để Vercel dùng phiên bản pnpm trong `package.json`. Đối chiếu Node và pnpm trong build log.
-3. Đặt `DATABASE_URL`, `DATABASE_SSL_CA_BASE64` và `DATABASE_CONNECTION_LIMIT` cho Preview. Dùng mẫu ở bước 1 để chuỗi kết nối trên Vercel đọc CA từ biến môi trường. Để soạn bài và tải ảnh, đặt `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` và `NEXT_PUBLIC_CKEDITOR_LICENSE_KEY`. Đặt các giá trị Production theo dự án Supabase và kho ảnh thật. Khóa CKEditor có giá trị `GPL` khi dự án đáp ứng điều kiện GPL.
+3. Đặt `DATABASE_URL`, `DATABASE_SSL_CA_BASE64` và `DATABASE_CONNECTION_LIMIT` cho Preview. Dùng mẫu ở bước 1 để chuỗi kết nối trên Vercel đọc CA từ biến môi trường. Để tải ảnh và video trong Jodit, đặt `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` và `CLOUDINARY_API_SECRET`. Đặt các giá trị Production theo dự án Supabase và kho Cloudinary thật.
 4. Vercel chạy `pnpm build:release` từ `vercel.json`. Nếu dashboard ghi đè Build Command, đặt cùng lệnh. Build kiểm tra kết nối và schema CMS. Migration được chạy ở bước 2.
 5. Dùng URL Preview để kiểm tra các ca trong [Kế hoạch kiểm thử CMS](CMS_TEST_PLAN.md), đặc biệt là tài khoản Manager, xem trước, đổi icon, chọn mục hiển thị, lưu và mở lại bài có ảnh.
 6. Chạy migration Production và đưa dữ liệu đã duyệt vào đúng database. Deploy với biến môi trường Production rồi kiểm tra `/api/health`, đăng nhập, bài viết công khai và form liên hệ trên domain thật.
@@ -73,7 +73,7 @@ Remove-Item Env:SMOKE_BASE_URL
 
 Nếu Preview bật Deployment Protection, chạy smoke test cục bộ và dùng phiên Vercel đã đăng nhập để nghiệm thu Preview.
 
-[Vercel Preview và Production](https://vercel.com/docs/deployments/environments) · [Vercel Corepack](https://vercel.com/docs/builds/configure-a-build) · [Giấy phép CKEditor](https://ckeditor.com/docs/ckeditor5/latest/getting-started/licensing/license-key-and-activation.html)
+[Vercel Preview và Production](https://vercel.com/docs/deployments/environments) · [Vercel Corepack](https://vercel.com/docs/builds/configure-a-build) · [Tải tệp trực tiếp lên Cloudinary](https://cloudinary.com/documentation/client_side_uploading)
 
 ## 4. Vận hành
 

@@ -273,14 +273,26 @@ test("đổi tên phân loại dự án, cập nhật dự án và xóa trang ch
   await site.close();
 });
 
-test("bài viết CKEditor và chuyên mục đồng bộ khi xuất bản, chỉnh sửa, lưu trữ và xóa", async ({ page, context }) => {
+test("bài viết Jodit đồng bộ ảnh và video khi xuất bản, chỉnh sửa, lưu trữ và xóa", async ({ page, context }) => {
   const category = "Chuyên mục kiểm thử CMS";
   const updatedCategory = `${category} mới`;
-  const title = "Bài viết thử nghiệm CKEditor";
+  const title = "Bài viết thử nghiệm Jodit";
   const updated = `${title} đã sửa`;
   const parentArticle = (await getCatalog(page)).news.find(({ status }) => status === "PUBLISHED")!;
   const slug = `${parentArticle.slug}-kiem-thu-cms`;
   const site = await context.newPage();
+  const imageUrl = "/images/partners/vtv.png";
+  const videoUrl = "https://res.cloudinary.com/hef-cms-e2e/video/upload/hef/news/cms-test.mp4";
+  await page.route("**/api/admin/media/images", (route) => route.fulfill({ json: { data: { url: imageUrl } } }));
+  await page.route("https://api.cloudinary.com/v1_1/hef-cms-e2e/video/upload", async (route) => {
+    const params = route.request().postData() ?? "";
+    expect(params).toContain('name="signature"');
+    expect(params).toContain('name="file"; filename="cms-test.mp4"');
+    await route.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      json: { resource_type: "video", secure_url: videoUrl },
+    });
+  });
   let dialog = await addRecord(page, "news-categories", "chuyên mục tin");
   await field(dialog, "name").fill(category);
   await saveRecord(dialog);
@@ -289,18 +301,37 @@ test("bài viết CKEditor và chuyên mục đồng bộ khi xuất bản, ch�
   await field(dialog, "slug").fill(slug);
   await field(dialog, "categoryId").selectOption({ label: category });
   await field(dialog, "excerpt").fill("Tóm tắt từ trình soạn thảo kiểm thử.");
-  await dialog.locator(".ck-content[contenteditable=true]").fill("Đoạn đầu tiên từ CKEditor.");
+  let editor = dialog.getByLabel("Soạn nội dung bài viết", { exact: true });
+  await editor.fill("Đoạn đầu tiên từ Jodit.");
+  const imageChooser = page.waitForEvent("filechooser");
+  await dialog.getByRole("button", { name: "Tải ảnh lên" }).click();
+  await (await imageChooser).setFiles({
+    name: "Ảnh minh họa.png", mimeType: "image/png", buffer: Buffer.from("fixture"),
+  });
+  await expect(editor.getByAltText("Ảnh minh họa")).toHaveAttribute("src", imageUrl);
+  const videoChooser = page.waitForEvent("filechooser");
+  await dialog.getByRole("button", { name: "Tải video lên" }).click();
+  await (await videoChooser).setFiles({
+    name: "cms-test.mp4", mimeType: "video/mp4", buffer: Buffer.from("fixture"),
+  });
+  await expect(editor.locator("video")).toHaveAttribute("src", videoUrl);
   await saveRecord(dialog);
   expect((await site.goto(`/news/${slug}`))?.status()).toBe(404);
 
   dialog = await editRecord(page, title);
   await field(dialog, "title").fill(updated);
   await field(dialog, "status").selectOption("PUBLISHED");
-  await dialog.locator(".ck-content[contenteditable=true]").fill("Đoạn văn đã chỉnh sửa trong CKEditor.");
+  editor = dialog.getByLabel("Soạn nội dung bài viết", { exact: true });
+  await expect(editor.getByAltText("Ảnh minh họa")).toBeVisible();
+  await expect(editor.locator("video")).toHaveAttribute("src", videoUrl);
+  await editor.press("Control+Home");
+  await page.keyboard.insertText("Cập nhật từ Jodit. ");
   await saveRecord(dialog);
   await site.reload();
   await expect(site.getByRole("heading", { name: updated, exact: true })).toBeVisible();
-  await expect(site.getByText("Đoạn văn đã chỉnh sửa trong CKEditor.", { exact: true })).toBeVisible();
+  await expect(site.getByText(/Cập nhật từ Jodit\./)).toBeVisible();
+  await expect(site.getByAltText("Ảnh minh họa")).toHaveAttribute("src", imageUrl);
+  await expect(site.locator(`video[src="${videoUrl}"]`)).toHaveJSProperty("controls", true);
 
   await page.goto("/admin/data?tab=news-categories");
   dialog = await editRecord(page, category);

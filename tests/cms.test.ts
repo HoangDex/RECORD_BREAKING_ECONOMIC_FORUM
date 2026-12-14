@@ -101,6 +101,11 @@ test("bài viết cho phép lưu nháp, giữ Markdown và đọc HTML đã làm
   );
   assert.match(content, /loading="lazy"/);
   assert.doesNotMatch(content, /script/);
+  const videoUrl = "https://res.cloudinary.com/demo/video/upload/sample.mp4";
+  const media = sanitizeNewsContent(`<video src="${videoUrl}" autoplay onplay="test()"></video><video src="javascript:test()"></video><video src="//example.org/video.mp4"></video>`);
+  assert.match(media, /<video[^>]+sample\.mp4[^>]+controls[^>]+preload="metadata"/);
+  assert.doesNotMatch(media, /autoplay|onplay|javascript|example\.org/);
+  assert.equal(newsEditorHtml(media), media);
   const article = createNewsSchema.parse({
     title: "Tin kiểm thử",
     excerpt: "Tóm tắt bài viết",

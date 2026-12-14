@@ -6,7 +6,7 @@ Phạm vi gồm website giới thiệu thương hiệu và quản trị nội du
 
 - `pnpm test` kiểm tra cấu hình cũ, đổi icon và icon dự phòng, chọn nội dung, HTML và Markdown của bài viết, phiên chờ diễn giả, dữ liệu tài khoản và liên kết tham gia.
 - `pnpm test:smoke` kiểm tra Next.js đã build, PostgreSQL, 7 trang công khai, route kỳ diễn đàn, nhận diện và chặn khách vào CMS. Nếu đặt `SMOKE_BASE_URL`, lệnh gửi các yêu cầu đọc tới bản triển khai.
-- `pnpm test:e2e` đăng nhập CMS qua trình duyệt, xem bản nháp, lưu hoặc xóa rồi mở lại web để đối chiếu. Bộ test có ca kiểm tra từng khối xem trước của 7 trang, cập nhật tiêu đề, xóa CTA và chỉ số, quản lý câu hỏi, dự án, đối tác, phiên và diễn giả, CKEditor, kỳ và hạng mục giải thưởng, đề cử, logo, màu, icon và chân trang.
+- `pnpm test:e2e` đăng nhập CMS qua trình duyệt, xem bản nháp, lưu hoặc xóa rồi mở lại web để đối chiếu. Bộ test có ca kiểm tra từng khối xem trước của 7 trang, cập nhật tiêu đề, xóa CTA và chỉ số, quản lý câu hỏi, dự án, đối tác, phiên và diễn giả, Jodit, kỳ và hạng mục giải thưởng, đề cử, logo, màu, icon và chân trang.
 - Workflow **CMS checks** chạy lint, typecheck, quy tắc CMS, unit test, audit phụ thuộc, migration, build, smoke test và Playwright trên PostgreSQL tạm.
 
 ## Chạy Playwright trên máy
@@ -21,7 +21,6 @@ $env:CMS_E2E_EMAIL = "cms-e2e@example.test"
 $env:CMS_E2E_PASSWORD = [guid]::NewGuid().ToString()
 $env:CMS_ADMIN_EMAIL = $env:CMS_E2E_EMAIL
 $env:CMS_ADMIN_PASSWORD = $env:CMS_E2E_PASSWORD
-$env:NEXT_PUBLIC_CKEDITOR_LICENSE_KEY = "GPL"
 
 pnpm exec prisma migrate deploy
 pnpm db:seed
@@ -31,7 +30,7 @@ pnpm build:release
 pnpm test:e2e
 ```
 
-`GPL` ở đây là cấu hình bật trình soạn thảo trong môi trường thử. Trên bản triển khai, dùng cấu hình giấy phép CKEditor của dự án. Nếu máy đã có Chrome, đặt `CMS_E2E_BROWSER=chrome` để dùng Chrome trên máy. Kết quả lỗi và trace nằm trong `test-results`.
+Nếu máy đã có Chrome, đặt `CMS_E2E_BROWSER=chrome` để dùng Chrome trên máy. Kết quả lỗi và trace nằm trong `test-results`.
 
 ## Giai đoạn 1 – Nghiệm thu trên Preview
 
@@ -42,7 +41,7 @@ pnpm test:e2e
 | CMS-03 | Diễn đàn | Tạo phiên chưa gắn kỳ, thêm vào kỳ, lưu khi chưa có diễn giả, rồi bổ sung diễn giả có ảnh. Kiểm tra hai URL /forum, /forum/2026 và nút kéo về phiên. |
 | CMS-04 | Giải thưởng | Đổi hạng mục, icon, quy chế và danh sách đề cử. Kiểm tra nút tải tệp và hộp chi tiết. |
 | CMS-05 | Dự án | Tạo bản ghi, chỉnh ảnh và phân loại. Chọn hiện hoặc ẩn trong danh sách. Kiểm tra tìm kiếm, lọc và trang chi tiết. |
-| CMS-06 | Tin tức | CKEditor tạo bài nháp, chèn tiêu đề, bảng, ảnh và chú thích. Lưu, mở lại, xuất bản, chọn tin nổi bật rồi lưu trữ. Kiểm tra trang chi tiết, ảnh bìa và bài Markdown cũ. |
+| CMS-06 | Tin tức | Tạo bài nháp bằng Jodit, chèn tiêu đề, bảng, ảnh và video. Lưu, mở lại rồi xuất bản. Kiểm tra ảnh và trình phát video trên trang chi tiết, ảnh bìa và bài Markdown cũ. |
 | CMS-07 | Liên hệ | Bấm từng link Tham gia, kiểm tra lựa chọn tự điền. Gửi dữ liệu thử, đối chiếu mã yêu cầu trong Hộp thư và đánh dấu đã xử lý. |
 | CMS-08 | Nhận diện và icon | Đổi logo, font, màu, icon menu và footer. Kiểm tra preview trước khi lưu và toàn bộ site sau khi tải lại. Thử từ khóa tìm icon tiếng Việt, xóa icon và khôi phục kiểu mặc định. |
 | CMS-09 | Danh mục | Tạo, đọc, sửa và xóa thử tin, dự án, phân loại, tổ chức, diễn giả, phiên, giải thưởng và hạng mục. Thử ảnh sai định dạng, slug trùng, mục đang được dùng và danh sách trống. |
@@ -54,8 +53,8 @@ pnpm test:e2e
 ## Mở rộng kiểm thử tự động
 
 1. Bổ sung quyền Manager ở các biểu mẫu và API, ca tài khoản bị khóa, thao tác bị từ chối khi mục còn được tham chiếu và dữ liệu viết trước khi có CMS.
-2. Bổ sung kiểm tra chi tiết các biến thể nội dung trong bảng, gồm ảnh trong CKEditor, font, modals và thao tác đổi ngôn ngữ.
-3. Kiểm tra upload thật trên Vercel Preview với Cloudinary, từ nút tải ảnh đến ảnh hiển thị sau khi tải lại. Kiểm thử trình duyệt cục bộ dùng đường dẫn ảnh có sẵn trong repo.
+2. Bổ sung kiểm tra chi tiết các biến thể nội dung, gồm bảng trong Jodit, font, modals và thao tác đổi ngôn ngữ.
+3. Kiểm tra tải ảnh và video thật trên Vercel Preview với Cloudinary. Kiểm thử trình duyệt cục bộ mô phỏng phản hồi tải lên và kiểm tra nội dung bài công khai.
 4. Bổ sung mobile và một trình duyệt khác trước khi phát hành.
 
 ## Tiêu chí nghiệm thu

@@ -16,7 +16,6 @@ jobs:
     env:
       DATABASE_URL: postgresql://hef:hef_ci_local@127.0.0.1:5432/hef_ci
       NEXT_TELEMETRY_DISABLED: "1"
-      NEXT_PUBLIC_CKEDITOR_LICENSE_KEY: GPL
     services:
       postgres:
         image: postgres:18
