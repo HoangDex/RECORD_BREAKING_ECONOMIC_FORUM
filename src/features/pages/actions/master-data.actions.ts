@@ -6,6 +6,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidatePublicContent } from "@/lib/public-content-cache";
 import { getCmsUser } from "@/features/auth/services/cms-session";
 import { newsEditorHtml } from "@/features/news/services/news-content";
 import { revalidatePartnerLogos } from "@/features/partner-logos/revalidate-partner-logos";
@@ -49,6 +50,7 @@ import type { ApiResponse } from "@/types";
 
 function revalidateMasterData(reusedPages: string[] = []) {
   try {
+    revalidatePublicContent();
     revalidatePath("/admin/data");
     revalidatePath("/");
     revalidatePath("/projects");

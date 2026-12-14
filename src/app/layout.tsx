@@ -4,7 +4,7 @@ import "./globals.css";
 import { PublicLayoutShell } from "@/components/layout/public-layout-shell";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { siteConfig } from "@/config/site";
-import { siteSettingsService } from "@/features/site-settings/services/site-settings.service";
+import { getPublicSiteSettings } from "@/features/site-settings/services/site-settings.service";
 import { getSiteAppearanceStyle } from "@/features/site-settings/data/site-appearance-style";
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const settings = await siteSettingsService.get();
+  const settings = await getPublicSiteSettings();
 
   return (
     <html

@@ -1,3 +1,4 @@
+import { revalidatePublicContent } from "@/lib/public-content-cache";
 /**
  * LAYER 5B: REST API CONTROLLER (Collection Endpoint)
  * Sử dụng chuẩn hóa Response & Datetime Việt Nam (apiSuccess, apiPaginated, apiValidationError, apiError)
@@ -75,6 +76,7 @@ export async function POST(request: Request) {
     const created = await heritageService.createProject(validation.data);
 
     // 3. Trả về HTTP 201 Created chuẩn
+    revalidatePublicContent();
     return apiSuccess(created, {
       statusCode: 201,
       message: "Tạo dự án kinh tế di sản thành công",

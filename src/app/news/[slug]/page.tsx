@@ -1,13 +1,18 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { newsService, NewsDetailView } from "@/features/news";
+import { NewsDetailView } from "@/features/news/components/news-detail-view";
+import { newsRepository } from "@/features/news/repositories/news.repository";
+import { cachePublicRead } from "@/lib/public-content-cache";
+
+const readArticle = cachePublicRead("news-article", (slug: string) => newsRepository.getArticleBySlug(slug));
+const readArticleSummaries = cachePublicRead("news-summaries", () => newsRepository.getArticleSummaries());
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
-  const articles = await newsService.getAllArticles();
+  const articles = await readArticleSummaries();
   return articles.map((article) => ({
     slug: article.slug,
   }));
@@ -16,7 +21,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const decodedSlug = decodeURIComponent(slug);
-  const article = await newsService.getArticle(decodedSlug);
+  const article = await readArticle(decodedSlug);
   if (!article) return { title: "Không tìm thấy bài viết" };
 
   return {
@@ -33,23 +38,23 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function NewsDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const decodedSlug = decodeURIComponent(slug);
-  const article = await newsService.getArticle(decodedSlug);
+  const [article, allArticles] = await Promise.all([
+    readArticle(decodedSlug),
+    readArticleSummaries(),
+  ]);
   if (!article) notFound();
-
-  const allArticles = await newsService.getAllArticles();
   const currentIndex = allArticles.findIndex(
     (a) => a.slug.toLowerCase() === article.slug.toLowerCase()
   );
   const prevArticle = currentIndex > 0 ? allArticles[currentIndex - 1] : null;
-  const nextArticle = currentIndex < allArticles.length - 1 ? allArticles[currentIndex + 1] : null;
+  const nextArticle = currentIndex >= 0 && currentIndex < allArticles.length - 1 ? allArticles[currentIndex + 1] : null;
 
-  const related = await newsService.getRelatedArticles(article.slug, article.category);
+  const related = await newsRepository.getRelatedArticles(article.slug, article.category, allArticles);
 
   return (
     <NewsDetailView
       article={article}
       relatedArticles={related}
-      allArticles={allArticles}
       prevArticle={prevArticle}
       nextArticle={nextArticle}
     />

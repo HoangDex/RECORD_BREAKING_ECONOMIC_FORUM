@@ -1,3 +1,4 @@
+import { revalidatePublicContent } from "@/lib/public-content-cache";
 /**
  * LAYER 5B: ADMIN API ROUTE HANDLER - PAGES COLLECTION
  * Endpoint quản trị danh sách các trang động của CMS
@@ -33,6 +34,7 @@ export async function POST(request: Request) {
     }
 
     const created = await pageService.createPage(validation.data);
+    revalidatePublicContent();
     return apiSuccess(created, {
       statusCode: 201,
       message: "Tạo trang CMS thành công",

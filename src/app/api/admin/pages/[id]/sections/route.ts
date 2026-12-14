@@ -1,3 +1,4 @@
+import { revalidatePublicContent } from "@/lib/public-content-cache";
 /**
  * LAYER 5C: ADMIN API ROUTE HANDLER - PAGE SECTIONS
  * Quản trị thêm section hoặc sắp xếp lại thứ tự section trong trang
@@ -34,6 +35,7 @@ export async function POST(request: Request, context: RouteContext) {
       return apiError("Không tìm thấy trang để thêm section", 404);
     }
 
+    revalidatePublicContent();
     return apiSuccess(updatedPage, {
       statusCode: 201,
       message: "Thêm section vào trang thành công",
@@ -65,6 +67,7 @@ export async function PUT(request: Request, context: RouteContext) {
       return apiError("Không tìm thấy trang", 404);
     }
 
+    revalidatePublicContent();
     return apiSuccess(updatedPage, {
       message: "Đã cập nhật thứ tự các section thành công",
     });

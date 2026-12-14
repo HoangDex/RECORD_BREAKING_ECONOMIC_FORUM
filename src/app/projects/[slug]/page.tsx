@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { heritageService, HeritageDetail } from "@/features/heritage";
+import { HeritageDetail } from "@/features/heritage";
+import { publicPageData } from "@/features/pages/services/public-page-data.service";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -8,7 +9,7 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const project = await heritageService.getProjectBySlug(slug);
+  const project = await publicPageData.project(slug);
   if (!project) return { title: "Không tìm thấy dự án" };
 
   return {
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ProjectDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const project = await heritageService.getProjectBySlug(slug);
+  const project = await publicPageData.project(slug);
   if (!project) notFound();
 
   return <HeritageDetail project={project} />;

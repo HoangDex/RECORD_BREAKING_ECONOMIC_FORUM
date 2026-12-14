@@ -1,3 +1,4 @@
+import { cachePublicRead, PUBLIC_BRAND_TAG } from "@/lib/public-content-cache";
 import { replaceLegacySiteName } from "@/config/site";
 import { contactFormAnchor, contactRequestHref, getContactRequestType } from "@/features/contact/data/contact-request-types";
 import { defaultSiteSettings } from "../data/default-site-settings";
@@ -7,9 +8,12 @@ import { siteSettingsSchema } from "../schemas/site-settings.schema";
 import type { SiteSettings } from "../types/site-settings.types";
 
 export const siteSettingsService = {
-  async get(): Promise<SiteSettings> {
+  async get(strict = false): Promise<SiteSettings> {
     const parsed = siteSettingsSchema.safeParse(
-      await siteSettingsRepository.get().catch(() => null)
+      await siteSettingsRepository.get().catch((error) => {
+        if (strict) throw error;
+        return null;
+      })
     );
     const settings = parsed.success ? parsed.data : defaultSiteSettings;
     return {
@@ -49,3 +53,9 @@ export const siteSettingsService = {
     await siteSettingsRepository.save(value);
   },
 };
+
+const readCachedSiteSettings = cachePublicRead("site-settings", () => siteSettingsService.get(true), PUBLIC_BRAND_TAG);
+
+export function getPublicSiteSettings() {
+  return readCachedSiteSettings().catch(() => defaultSiteSettings);
+}

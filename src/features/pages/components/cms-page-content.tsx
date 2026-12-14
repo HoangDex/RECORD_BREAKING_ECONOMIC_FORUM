@@ -1,23 +1,15 @@
 import Link from "next/link";
-import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { AboutPageView } from "@/features/about/components/about-page-view";
-import { aboutService } from "@/features/about/services/about.service";
 import { AwardsPageView } from "@/features/awards/components/awards-page-view";
-import { awardsService } from "@/features/awards/services/awards.service";
 import { ContactPageView } from "@/features/contact/components/contact-page-view";
-import { contactService } from "@/features/contact/services/contact.service";
 import { ForumPageView } from "@/features/forum/components/forum-page-view";
-import { forumService } from "@/features/forum/services/forum.service";
 import type { ForumEdition } from "@/features/forum/types/forum-edition.types";
 import { ProjectsHero } from "@/features/heritage/components/projects-hero";
 import { ProjectsDirectoryView } from "@/features/heritage/components/projects-directory-view";
-import { heritageService } from "@/features/heritage/services/heritage.service";
 import { HomePageView } from "@/features/home/components/home-page-view";
-import { homeService } from "@/features/home/services/home.service";
 import { TranslatedText } from "@/features/i18n/client";
 import { NewsPageView } from "@/features/news/components/news-page-view";
-import { newsService } from "@/features/news/services/news.service";
 import { LogoGroupsSection } from "@/features/partner-logos/logo-groups-section";
 import { getVisibleLogoGroups } from "@/features/partner-logos/partner-logo-groups";
 import { getPartnerLogoSettings } from "@/features/partner-logos/partner-logos.service";
@@ -25,13 +17,23 @@ import { publicLinkSchema } from "@/features/site-settings/schemas/site-settings
 import { selectVisibleItems } from "../data/visible-items";
 import type { PageEntity } from "../types/page.types";
 import { PublicPageSections } from "./public-page-sections";
+import {
+  publicPageData,
+  readAboutContent,
+  readAwardContent,
+  readContactContent,
+  readForumContent,
+  readHomeContent,
+  readNewsContent,
+  readProjectList,
+} from "../services/public-page-data.service";
 
 type CmsPageContentProps = { page: PageEntity; previewSection?: string; forumEdition?: ForumEdition };
 
 export function CmsPageContent({ page, previewSection, forumEdition }: CmsPageContentProps) {
   const hasLogoSection = ["home", "about", "forum"].includes(page.slug);
   const partnerLogos = !previewSection || (previewSection === "partners" && hasLogoSection)
-    ? <PublicPartnerLogos pageSlug={page.slug} />
+    ? <PublicPartnerLogos pageSlug={page.slug} preview={Boolean(previewSection)} />
     : null;
 
   const content = <CmsPageView page={page} previewSection={previewSection} forumEdition={forumEdition} partnerLogos={hasLogoSection ? partnerLogos : null} />;
@@ -39,9 +41,8 @@ export function CmsPageContent({ page, previewSection, forumEdition }: CmsPageCo
   return <>{content}{partnerLogos}</>;
 }
 
-async function PublicPartnerLogos({ pageSlug }: { pageSlug: string }) {
-  await connection();
-  const { groups, logos } = await getPartnerLogoSettings();
+async function PublicPartnerLogos({ pageSlug, preview }: { pageSlug: string; preview: boolean }) {
+  const { groups, logos } = await (preview ? getPartnerLogoSettings() : publicPageData.logos());
   return <LogoGroupsSection groups={getVisibleLogoGroups(groups, logos, pageSlug)} anchor={pageSlug === "about" ? "partners" : "doi-tac"} />;
 }
 
@@ -55,26 +56,26 @@ async function CmsPageView({ page, previewSection, forumEdition, partnerLogos }:
     case "home": {
       const awardVisibleIds = page.props.showcase?.awardVisibleIds;
       const [initialData, awards] = await Promise.all([
-        homeService.getHomePageData(page),
-        awardsService.getAwardsPageData(awardVisibleIds == null ? undefined : { categories: { visibleIds: awardVisibleIds } }),
+        (previewSection ? readHomeContent : publicPageData.home)(page),
+        (previewSection ? readAwardContent : publicPageData.awards)(awardVisibleIds == null ? undefined : { categories: { visibleIds: awardVisibleIds } }),
       ]);
       return <HomePageView {...sectionProps} initialData={initialData} awardCategories={awards.categories} partnerLogos={partnerLogos} />;
     }
     case "about": {
-      return <AboutPageView {...sectionProps} banner={page.props.banner} initialData={await aboutService.getAboutPageData(page.props)} partnerLogos={partnerLogos} />;
+      return <AboutPageView {...sectionProps} banner={page.props.banner} initialData={await (previewSection ? readAboutContent : publicPageData.about)(page.props)} partnerLogos={partnerLogos} />;
     }
     case "forum": {
-      const edition = forumEdition ?? await forumService.getActiveEdition(page.props);
+      const edition = forumEdition ?? await (previewSection ? readForumContent : publicPageData.forum)(page.props);
       return <ForumPageView {...sectionProps} edition={edition} partnerLogos={partnerLogos} content={page.props} />;
     }
     case "awards":
-      return <AwardsPageView {...sectionProps} data={await awardsService.getAwardsPageData(page.props)} />;
+      return <AwardsPageView {...sectionProps} data={await (previewSection ? readAwardContent : publicPageData.awards)(page.props)} />;
     case "news":
-      return <NewsPageView {...sectionProps} data={await newsService.getNewsPageData(page.props)} />;
+      return <NewsPageView {...sectionProps} data={await (previewSection ? readNewsContent : publicPageData.news)(page.props)} />;
     case "contact":
-      return <ContactPageView {...sectionProps} data={await contactService.getContactPageData(page.props)} />;
+      return <ContactPageView {...sectionProps} data={await (previewSection ? readContactContent : publicPageData.contact)(page.props)} />;
     case "projects": {
-      const projects = await heritageService.getProjects();
+      const projects = await (previewSection ? readProjectList : publicPageData.projects)();
       const visibleIds = page.props.directory?.visibleIds;
       const cta = page.props.cta;
       const proposal = !cta || cta.isVisible === false

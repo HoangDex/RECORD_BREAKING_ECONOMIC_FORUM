@@ -1,3 +1,4 @@
+import { revalidatePublicContent } from "@/lib/public-content-cache";
 /**
  * LAYER 5B: REST API CONTROLLER - PROJECT CATEGORIES (/api/project-categories)
  * Quản lý bảng `project_categories` (chỉ gồm 2 trường: `id` và `name`).
@@ -35,6 +36,7 @@ export async function POST(request: NextRequest) {
     }
 
     const created = await masterDataService.createProjectCategory(validation.data);
+    revalidatePublicContent();
     return apiSuccess(created, {
       statusCode: 201,
       message: "Tạo phân loại dự án mới thành công",

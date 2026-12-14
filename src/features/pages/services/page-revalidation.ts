@@ -1,4 +1,5 @@
 import { revalidatePath } from "next/cache";
+import { revalidatePublicContent } from "@/lib/public-content-cache";
 
 const relatedPages = new Map([
   ["home", ["/", "/about", "/forum"]],
@@ -8,6 +9,7 @@ const relatedPages = new Map([
 ]);
 
 export function revalidatePageAndPublic(slug: string, pageId?: string) {
+  revalidatePublicContent();
   revalidatePath("/admin/pages");
   if (pageId) revalidatePath(`/admin/pages/${pageId}`);
   revalidatePath(`/${slug}`);

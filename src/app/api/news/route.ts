@@ -1,3 +1,4 @@
+import { revalidatePublicContent } from "@/lib/public-content-cache";
 /**
  * LAYER 5B: REST API CONTROLLER - PAGINATED NEWS ENDPOINT (/api/news)
  * Phục vụ trang Tin tức (/news): Không lưu mảng `ids` trong Page.props,
@@ -59,6 +60,7 @@ export async function POST(request: NextRequest) {
       return apiValidationError(validation.error);
     }
     const created = await masterDataRepository.createNews(validation.data);
+    revalidatePublicContent();
     return apiSuccess(created, {
       statusCode: 201,
       message: "Tạo bài viết tin tức mới thành công",

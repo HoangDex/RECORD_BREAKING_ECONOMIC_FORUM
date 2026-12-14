@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidatePublicContent } from "@/lib/public-content-cache";
 import { getCmsUser } from "@/features/auth/services/cms-session";
 import { HEF_2026_EDITION } from "../data/forum-fallback.data";
 import { forumSessionRepository } from "../repositories/forum-session.repository";
@@ -10,6 +11,7 @@ import {
 } from "../schemas/forum-session.schema";
 
 function revalidateProgram() {
+  revalidatePublicContent();
   revalidatePath("/admin/data");
   revalidatePath("/forum");
   revalidatePath("/forum/[slug]", "page");

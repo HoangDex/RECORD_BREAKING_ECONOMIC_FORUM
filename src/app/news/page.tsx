@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { CmsPageContent } from "@/features/pages/components/cms-page-content";
 import { getPublicPageMetadata, requirePublicPage } from "@/features/pages/services/public-page.service";
 
-export const dynamic = "force-dynamic";
-
 const defaultMetadata: Metadata = {
   title: "Tin tức, Nghiên cứu & Góc nhìn Chuyên gia",
   description:

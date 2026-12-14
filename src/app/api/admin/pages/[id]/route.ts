@@ -1,3 +1,4 @@
+import { revalidatePublicContent } from "@/lib/public-content-cache";
 /**
  * LAYER 5B: ADMIN API ROUTE HANDLER - SINGLE PAGE MANAGEMENT
  * Quản trị chi tiết 1 trang động (Xem, Cập nhật thông tin, Xóa)
@@ -52,6 +53,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       return apiError(`Không tìm thấy trang để cập nhật: ${id}`, 404);
     }
 
+    revalidatePublicContent();
     return apiSuccess(updated, { message: `Cập nhật trang ${updated.name} thành công` });
   } catch (error) {
     return apiError(
@@ -73,6 +75,7 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
       return apiError(`Không tìm thấy trang để xóa: ${id}`, 404);
     }
 
+    revalidatePublicContent();
     return apiSuccess({ deletedId: id }, { message: "Xóa trang thành công" });
   } catch (error) {
     return apiError(

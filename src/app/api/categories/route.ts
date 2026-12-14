@@ -1,3 +1,4 @@
+import { revalidatePublicContent } from "@/lib/public-content-cache";
 /**
  * LAYER 5B: REST API CONTROLLER - NEWS CATEGORIES (/api/categories)
  * Quản lý bảng `categories` (chỉ gồm 2 trường: `id` và `name`).
@@ -35,6 +36,7 @@ export async function POST(request: NextRequest) {
     }
 
     const created = await masterDataService.createCategory(validation.data);
+    revalidatePublicContent();
     return apiSuccess(created, {
       statusCode: 201,
       message: "Tạo chuyên mục mới thành công",

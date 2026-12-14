@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { PUBLIC_BRAND_TAG, revalidatePublicContent } from "@/lib/public-content-cache";
 import { getCmsUser } from "@/features/auth/services/cms-session";
 import type { ApiResponse } from "@/types";
 import { siteSettingsSchema } from "../schemas/site-settings.schema";
@@ -24,6 +25,7 @@ export async function saveSiteSettingsAction(
       error: "Không thể lưu cấu hình vào PostgreSQL. Kiểm tra kết nối và migration.",
     };
   }
+  revalidatePublicContent(PUBLIC_BRAND_TAG);
   revalidatePath("/", "layout");
   return { success: true, data: parsed.data, message: "Đã lưu cấu hình website" };
 }

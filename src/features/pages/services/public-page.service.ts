@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
-import { cache } from "react";
+import { cachePublicRead } from "@/lib/public-content-cache";
 import { replaceLegacySiteName, siteConfig } from "@/config/site";
 import { pageService } from "./page.service";
 
-export const getPublicPage = cache(async (slug: string) => {
-  await connection();
+export const getPublicPage = cachePublicRead("published-page", async (slug: string) => {
   const page = await pageService.getPageBySlug(slug);
   return page?.isPublished ? page : null;
 });

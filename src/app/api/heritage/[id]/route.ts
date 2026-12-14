@@ -1,3 +1,4 @@
+import { revalidatePublicContent } from "@/lib/public-content-cache";
 /**
  * LAYER 5C: REST API CONTROLLER (Single Item Endpoint)
  * Route Handler quản trị chi tiết dự án theo ID/Slug
@@ -38,6 +39,7 @@ export async function DELETE(request: Request, context: RouteContext) {
       return apiError("Không tìm thấy dự án để xóa", 404);
     }
 
+    revalidatePublicContent();
     return apiSuccess({ deleted: true }, { message: "Đã xóa dự án thành công" });
   } catch (error) {
     return apiError(error instanceof Error ? error.message : "Lỗi khi xóa dự án", 500);

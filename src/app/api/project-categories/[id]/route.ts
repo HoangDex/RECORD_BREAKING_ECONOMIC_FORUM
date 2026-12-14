@@ -1,3 +1,4 @@
+import { revalidatePublicContent } from "@/lib/public-content-cache";
 /**
  * LAYER 5B: REST API CONTROLLER - SINGLE PROJECT CATEGORY (/api/project-categories/[id])
  * Cho phép Xem / Sửa (`name`) / Xóa một ProjectCategory theo `id`.
@@ -46,6 +47,7 @@ async function handleUpdate(request: NextRequest, context: RouteContext) {
       return apiError(`Không tìm thấy phân loại dự án với id: ${id}`, 404);
     }
 
+    revalidatePublicContent();
     return apiSuccess(updated, {
       message: "Cập nhật tên phân loại dự án thành công",
     });
@@ -81,6 +83,7 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
     if (!deleted) {
       return apiError(`Không tìm thấy phân loại dự án với id: ${id}`, 404);
     }
+    revalidatePublicContent();
     return apiSuccess({ id }, { message: "Đã xóa phân loại dự án thành công" });
   } catch (error) {
     return apiError(

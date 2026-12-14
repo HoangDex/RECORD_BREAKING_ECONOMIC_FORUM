@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PageHero, pageHeroDescription, pageHeroTitle } from "@/components/common/page-hero";
 import { HefIcon } from "@/components/icons";
 import { siteConfig } from "@/config/site";
-import { aboutService } from "@/features/about";
+import { publicPageData } from "@/features/pages/services/public-page-data.service";
 import { ExecutiveDedicatedView } from "./executive-dedicated-view";
 import { UiText, TranslatedText } from "@/features/i18n/client";
 
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ExecutivePage() {
-  const data = await aboutService.getAboutPageData();
+  const data = await publicPageData.about();
 
   return (
     <div className="w-full">

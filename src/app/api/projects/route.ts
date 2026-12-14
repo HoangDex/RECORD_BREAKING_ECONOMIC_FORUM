@@ -1,3 +1,4 @@
+import { revalidatePublicContent } from "@/lib/public-content-cache";
 /**
  * LAYER 5B: REST API CONTROLLER - PAGINATED PROJECTS ENDPOINT (/api/projects)
  * Phục vụ trang Mô hình & Dự án (/projects): Không lưu mảng `ids` trong Page.props,
@@ -54,6 +55,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const created = await masterDataRepository.createProject(body);
+    revalidatePublicContent();
     return apiSuccess(created, {
       statusCode: 201,
       message: "Tạo dự án kinh tế di sản thành công",

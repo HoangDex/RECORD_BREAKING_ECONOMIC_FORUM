@@ -1,3 +1,4 @@
+import { revalidatePublicContent } from "@/lib/public-content-cache";
 /**
  * LAYER 5: PUBLIC API ROUTE HANDLER - PAGE SECTIONS & PROPS JSON CRUD
  * Hỗ trợ đọc và cập nhật `page.props` (object chứa các section theo key ngắn gọn)
@@ -77,6 +78,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 
     const updatedPage = await pageRepository.updatePropsBySlug(cleanSlug, validation.data, page.updatedAt);
     if (!updatedPage) return apiError("Không tìm thấy trang", 404);
+    revalidatePublicContent();
     return apiSuccess(updatedPage?.props || validation.data, {
       message: `Cập nhật cấu trúc Props của trang ${page.name} thành công`,
     });

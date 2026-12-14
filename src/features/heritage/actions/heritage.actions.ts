@@ -8,6 +8,7 @@
 import { getCmsUser } from "@/features/auth/services/cms-session";
 
 import { revalidatePath } from "next/cache";
+import { revalidatePublicContent } from "@/lib/public-content-cache";
 import { createHeritageSchema, type CreateHeritageInput } from "../schemas/heritage.schema";
 import { heritageService } from "../services/heritage.service";
 import type { ApiResponse } from "@/types";
@@ -34,6 +35,7 @@ export async function createHeritageProjectAction(
     const project = await heritageService.createProject(validation.data);
 
     // 3. Revalidate App Router caches
+    revalidatePublicContent();
     revalidatePath("/heritage");
     revalidatePath("/");
 
@@ -65,6 +67,7 @@ export async function deleteHeritageProjectAction(id: string): Promise<ApiRespon
       return { success: false, error: "Không tìm thấy dự án để xóa" };
     }
 
+    revalidatePublicContent();
     revalidatePath("/heritage");
     return { success: true, message: "Đã xóa dự án thành công" };
   } catch (error) {

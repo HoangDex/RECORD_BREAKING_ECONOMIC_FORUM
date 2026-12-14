@@ -11,6 +11,7 @@ import type {
   INewsRepository,
   NewsCategorySlug,
 } from "../types/news.types";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { PagePropsMap } from "@/features/pages/types/page.types";
 import { pageRepository } from "@/features/pages/repositories/page.repository";
@@ -130,7 +131,7 @@ export class NewsRepository implements INewsRepository {
     categoryIds?: Array<number | string>;
     category?: string;
     search?: string;
-  }): Promise<NewsPaginationData> {
+  }, summaries?: NewsItem[]): Promise<NewsPaginationData> {
     const page = Math.max(1, params?.page || 1);
     const limit = Math.max(1, Math.min(100, params?.limit || 6));
     const categoryIds = (params?.categoryIds || [])
@@ -145,7 +146,7 @@ export class NewsRepository implements INewsRepository {
     const category = params?.category?.trim();
     const search = params?.search?.trim().toLowerCase();
 
-    const allArticles = await this.getAllArticles();
+    const allArticles = summaries ?? await this.getAllArticles();
 
     const filtered = allArticles.filter((article) => {
       if (categoryIds.length > 0) {
@@ -188,7 +189,7 @@ export class NewsRepository implements INewsRepository {
       const { hero, featuredNewsId, filterCategories } = this.extractNewsPageProps(
         props
       );
-      const allArticles = await this.getAllArticles();
+      const allArticles = await this.getArticleSummaries();
       const visibleIds = (props?.filter ?? props?.feed)?.visibleIds;
       const directoryArticles = visibleIds == null ? undefined
         : selectVisibleItems(allArticles, visibleIds, ({ id, slug }) => [id, slug])
@@ -197,7 +198,7 @@ export class NewsRepository implements INewsRepository {
       const featured = this.resolveFeaturedArticle(allArticles, featuredNewsId);
       const latest = allArticles.filter((a) => a.slug !== featured?.slug);
       const topSelection = (props?.featured_news ?? props?.featured)?.visibleIds;
-      const newsPagination = directoryArticles ? undefined : await this.getPaginatedNews({ page: 1, limit: 6 });
+      const newsPagination = directoryArticles ? undefined : await this.getPaginatedNews({ page: 1, limit: 6 }, allArticles);
 
       return {
         hero,
@@ -234,6 +235,57 @@ export class NewsRepository implements INewsRepository {
     }
   }
 
+  private mapArticle(
+    n: Prisma.NewsGetPayload<{ include: { category: true } }> & {
+      contentDetail?: { contentHtml: string; contentJson: unknown } | null;
+    },
+    includeContent = true,
+  ): NewsItem {
+    const mockMatch = MOCK_NEWS_ARTICLES.find(
+      (m) => m.slug.toLowerCase() === n.slug.toLowerCase() || m.id === n.id
+    );
+    return {
+      id: n.id,
+      slug: n.slug,
+      title: n.title,
+      sapo: n.excerpt,
+      content: includeContent
+        ? sanitizeNewsContent(n.contentDetail?.contentHtml ?? mockMatch?.content ?? `## ${n.title}\n\n${n.excerpt}`)
+        : "",
+      contentJson: includeContent
+        ? (n.contentDetail?.contentJson as Record<string, unknown> | undefined) || mockMatch?.contentJson
+        : undefined,
+      coverImage:
+        (n.coverImageUrl ?? mockMatch?.coverImage) ||
+        "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1200&h=630&q=80",
+      categoryId: n.category?.id ?? n.categoryId,
+      category: mockMatch?.category || "nghien-cuu-chinh-sach",
+      categoryName: n.category?.name || "Chính Sách & Nghiên Cứu",
+      author: {
+        name: n.authorName || "Ban Biên Tập HEF",
+        title: n.authorTitle || "Văn phòng Thường trực",
+        organization: "Heritage Economy Forum",
+      },
+      publishedAt: (n.publishedAt || n.createdAt).toISOString(),
+      readingMinutes: n.readingTimeMinutes || 5,
+      tags: mockMatch?.tags || ["Tin tức", n.category?.name || "Diễn đàn"],
+    };
+  }
+
+  async getArticleSummaries(): Promise<NewsItem[]> {
+    const stripBody = (item: NewsItem) => ({ ...item, content: "", contentJson: undefined });
+    try {
+      const results = await prisma.news.findMany({
+        where: { status: "PUBLISHED" },
+        include: { category: true },
+        orderBy: { publishedAt: "desc" },
+      });
+      return results.map((item) => this.mapArticle(item, false));
+    } catch {
+      return MOCK_NEWS_ARTICLES.map(stripBody);
+    }
+  }
+
   async getAllArticles(): Promise<NewsItem[]> {
     try {
       const dbNews = await prisma.news.findMany({
@@ -245,36 +297,7 @@ export class NewsRepository implements INewsRepository {
         orderBy: { publishedAt: "desc" },
       });
 
-      return dbNews.map((n) => {
-        const mockMatch = MOCK_NEWS_ARTICLES.find(
-          (m) => m.slug.toLowerCase() === n.slug.toLowerCase() || m.id === n.id
-        );
-        return {
-          id: n.id,
-          slug: n.slug,
-          title: n.title,
-          sapo: n.excerpt,
-          content:
-            sanitizeNewsContent(n.contentDetail?.contentHtml ?? mockMatch?.content ?? `## ${n.title}\n\n${n.excerpt}`),
-          contentJson:
-            (n.contentDetail?.contentJson as Record<string, unknown> | undefined) ||
-            mockMatch?.contentJson,
-          coverImage:
-            (n.coverImageUrl ?? mockMatch?.coverImage) ||
-            "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1200&h=630&q=80",
-          categoryId: n.category?.id ?? n.categoryId,
-          category: mockMatch?.category || "nghien-cuu-chinh-sach",
-          categoryName: n.category?.name || "Chính Sách & Nghiên Cứu",
-          author: {
-            name: n.authorName || "Ban Biên Tập HEF",
-            title: n.authorTitle || "Văn phòng Thường trực",
-            organization: "Heritage Economy Forum",
-          },
-          publishedAt: (n.publishedAt || n.createdAt).toISOString(),
-          readingMinutes: n.readingTimeMinutes || 5,
-          tags: mockMatch?.tags || ["Tin tức", n.category?.name || "Diễn đàn"],
-        };
-      });
+      return dbNews.map((item) => this.mapArticle(item));
     } catch {
       // Fallback sang in-memory nếu chưa kết nối PostgreSQL
     }
@@ -286,15 +309,28 @@ export class NewsRepository implements INewsRepository {
     if (!slug) return null;
 
     const normalizedSlug = decodeURIComponent(slug).trim().toLowerCase();
-    const all = await this.getAllArticles();
-
-    return all.find(
-      (a) => a.slug.toLowerCase() === normalizedSlug || a.id.toLowerCase() === normalizedSlug
-    ) ?? null;
+    try {
+      const item = await prisma.news.findFirst({
+        where: {
+          status: "PUBLISHED",
+          OR: [
+            { slug: { equals: normalizedSlug, mode: "insensitive" } },
+            { id: { equals: normalizedSlug, mode: "insensitive" } },
+          ],
+        },
+        include: { category: true, contentDetail: true },
+        orderBy: { publishedAt: "desc" },
+      });
+      return item ? this.mapArticle(item) : null;
+    } catch {
+      return MOCK_NEWS_ARTICLES.find(
+        (article) => article.slug.toLowerCase() === normalizedSlug || article.id.toLowerCase() === normalizedSlug,
+      ) ?? null;
+    }
   }
 
-  async getRelatedArticles(currentSlug: string, category: NewsCategorySlug): Promise<NewsItem[]> {
-    const all = await this.getAllArticles();
+  async getRelatedArticles(currentSlug: string, category: NewsCategorySlug, summaries?: NewsItem[]): Promise<NewsItem[]> {
+    const all = summaries ?? await this.getAllArticles();
     const cleanCurrent = decodeURIComponent(currentSlug).trim().toLowerCase();
 
     const sameCategory = all.filter(

@@ -1,3 +1,4 @@
+import { revalidatePublicContent } from "@/lib/public-content-cache";
 /**
  * LAYER 5: PUBLIC API ROUTE HANDLER - PAGE DETAIL BY SLUG
  * Truy xuất chi tiết trang động (Home, About, ...) bao gồm metadata và sections JSON
@@ -141,6 +142,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     // 4. Cập nhật trang
     const updatedPage = await pageService.updatePage(existingPage.id, metaValidation.data);
     if (!updatedPage) return apiError("Không tìm thấy trang", 404);
+    revalidatePublicContent();
     return apiSuccess(updatedPage, {
       message: `Cập nhật trang ${existingPage.name} thành công`,
     });

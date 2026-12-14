@@ -3,8 +3,6 @@ import { siteConfig } from "@/config/site";
 import { CmsPageContent } from "@/features/pages/components/cms-page-content";
 import { getPublicPageMetadata, requirePublicPage } from "@/features/pages/services/public-page.service";
 
-export const dynamic = "force-dynamic";
-
 const defaultMetadata: Metadata = {
   title: "Liên hệ & Tiếp nhận Yêu cầu",
   description:
