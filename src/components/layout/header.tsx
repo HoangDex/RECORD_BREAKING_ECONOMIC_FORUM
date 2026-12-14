@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "@/components/ui/app-link";
 import { HefIcon } from "@/components/icons";
 import { usePathname } from "next/navigation";
-import { Menu, X, Search, Globe, ArrowRight, Loader2 } from "lucide-react";
+import { Menu, X, Globe, ArrowRight, Loader2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { BrandLogo } from "@/components/icons";
 import { cn } from "@/lib/utils";
@@ -74,17 +74,8 @@ export function Header({ settings }: { settings: SiteSettings }) {
           </nav>
         </div>
 
-        {/* Right tools (Search, VI/EN, Đăng ký tham dự) */}
+        {/* VI / EN and registration */}
         <div className="hidden shrink-0 items-center gap-3 sm:flex">
-          {/* Search Trigger */}
-          <Link
-            href="/news"
-            aria-label={t("Tìm kiếm bài viết")}
-            className="p-2 text-muted-foreground hover:text-brand-primary-text hover:bg-brand-accent-light/60 rounded-full transition-colors"
-          >
-            <Search className="w-4 h-4" />
-          </Link>
-
           {/* VI / EN Toggle */}
           <button
             type="button"
@@ -117,18 +108,12 @@ export function Header({ settings }: { settings: SiteSettings }) {
 
         {/* Mobile Hamburger Button */}
         <div className="flex shrink-0 items-center gap-2 lg:hidden">
-          <Link
-            href="/news"
-            aria-label={t("Tìm kiếm bài viết")}
-            className="p-2 text-muted-foreground hover:text-brand-primary-text"
-          >
-            <Search className="w-5 h-5" />
-          </Link>
           <button
             type="button"
             onClick={() => setMobileMenu(mobileMenuOpen ? "closed" : "open")}
             aria-label={t(mobileMenuOpen ? "Đóng menu" : "Mở menu")}
             aria-expanded={mobileMenuOpen}
+            aria-controls={mobileMenu !== "unopened" ? "public-mobile-menu" : undefined}
             className="p-2 text-foreground hover:text-brand-primary-text"
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -138,7 +123,11 @@ export function Header({ settings }: { settings: SiteSettings }) {
 
       {/* Mobile Menu Panel */}
       {mobileMenu !== "unopened" && (
-        <div hidden={!mobileMenuOpen} className="lg:hidden border-b border-brand-header-divider bg-card px-6 py-5 space-y-4 shadow-md animate-in slide-in-from-top-2 duration-200">
+        <div
+          id="public-mobile-menu"
+          hidden={!mobileMenuOpen}
+          className="absolute inset-x-0 top-full z-10 max-h-[calc(100dvh-4rem-1px)] space-y-4 overflow-y-auto overscroll-contain border-b border-brand-header-divider bg-card px-6 py-5 shadow-md sm:max-h-[calc(100dvh-5rem-1px)] lg:hidden motion-safe:animate-in motion-safe:slide-in-from-top-2 motion-safe:duration-200"
+        >
           <nav className="flex flex-col space-y-3 text-sm font-semibold">
             {settings.navigation.map((item) => {
               const isActive =
