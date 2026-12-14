@@ -54,7 +54,7 @@ export const siteSettingsService = {
   },
 };
 
-const readCachedSiteSettings = cachePublicRead("site-settings", () => siteSettingsService.get(true), PUBLIC_BRAND_TAG);
+const readCachedSiteSettings = cachePublicRead("site-settings-v2", () => siteSettingsService.get(true), PUBLIC_BRAND_TAG);
 
 export function getPublicSiteSettings() {
   return readCachedSiteSettings().catch(() => defaultSiteSettings);

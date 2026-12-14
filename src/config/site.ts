@@ -1,6 +1,6 @@
 export const siteConfig = {
   name: "Record Economic Forum",
-  vietnameseName: "Diễn đàn Kinh tế Kỉ lục",
+  vietnameseName: "Diễn đàn Kinh tế Kỷ lục",
   slogan: "Di sản kiến tạo giá trị – Phát triển hướng tương lai",
   description:
     "Kết nối tri thức, nguồn lực và cộng đồng để nhận diện, bảo tồn và phát huy giá trị di sản trong nền kinh tế đương đại.",
@@ -21,11 +21,17 @@ export const siteConfig = {
 
 export type SiteConfig = typeof siteConfig;
 
+export function correctRecordForumSpelling(value: string): string {
+  return value.replace(/kinh tế kỉ lục(?!\p{L})/giu, (phrase) =>
+    phrase.replace(/kỉ/giu, (word) => word === "KỈ" ? "KỶ" : word === "Kỉ" ? "Kỷ" : "kỷ")
+  );
+}
+
 export function replaceLegacySiteName(value: string): string {
   const replaceName = (match: string, name: string) =>
     match === match.toUpperCase() ? name.toUpperCase() : name;
 
-  return value
+  return correctRecordForumSpelling(value)
     .replace(/Diễn đàn Kinh tế Di sản(?: \(HEF\))?/gi, (match) =>
       replaceName(match, siteConfig.vietnameseName)
     )

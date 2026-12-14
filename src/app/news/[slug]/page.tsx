@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { correctRecordForumSpelling } from "@/config/site";
 import { notFound } from "next/navigation";
 import { NewsDetailView } from "@/features/news/components/news-detail-view";
 import { newsRepository } from "@/features/news/repositories/news.repository";
@@ -24,12 +25,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const article = await readArticle(decodedSlug);
   if (!article) return { title: "Không tìm thấy bài viết" };
 
+  const title = correctRecordForumSpelling(article.title);
+  const description = correctRecordForumSpelling(article.sapo);
   return {
-    title: article.title,
-    description: article.sapo,
+    title,
+    description,
     openGraph: {
-      title: article.title,
-      description: article.sapo,
+      title,
+      description,
       images: [article.coverImage],
     },
   };

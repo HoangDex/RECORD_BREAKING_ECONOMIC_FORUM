@@ -1,8 +1,7 @@
 /**
- * Logo nhận diện Diễn đàn Kinh tế Kỉ lục
+ * Logo nhận diện Diễn đàn Kinh tế Kỷ lục
  */
 
-import React from "react";
 import Image from "next/image";
 import Link from "@/components/ui/app-link";
 import { siteConfig } from "@/config/site";
@@ -44,7 +43,17 @@ export function BrandLogo({
   const isDarkBg = variant === "light" || variant === "sidebar";
   const isIconOnly = variant === "icon-only" || !showText;
 
-  const content = (
+  const wordmarkHeights = { sm: "h-10", md: "h-12 sm:h-14", lg: "h-16" };
+  const content = brand?.logoMode === "wordmark" && brand.logoUrl && !isIconOnly ? (
+    <Image
+      src={brand.logoUrl}
+      alt={brand.subtitle}
+      width={320}
+      height={80}
+      unoptimized
+      className={cn("block w-auto max-w-[min(100%,12rem)] object-contain sm:max-w-[min(100%,15rem)] xl:max-w-[min(100%,18rem)]", wordmarkHeights[size], className)}
+    />
+  ) : (
     <div className={cn("inline-flex items-center gap-3 select-none group", className)}>
       {/* Biểu trưng hình họa di sản: Cổng Khuê Văn Các / Mái đình cổ */}
       <div

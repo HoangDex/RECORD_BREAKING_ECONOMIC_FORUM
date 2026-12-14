@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { siteConfig } from "@/config/site";
 import { BrandLogo } from "@/components/icons/brand-logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -142,7 +143,7 @@ export function SiteBrandStyle({
                 Tin tức và hoạt động
               </h3>
               <p className="text-sm leading-relaxed">
-                {brand.slogan || "Cập nhật hoạt động của Diễn đàn Kinh tế Di sản."}
+                {brand.slogan || `Cập nhật hoạt động của ${siteConfig.vietnameseName}.`}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

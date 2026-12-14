@@ -666,6 +666,102 @@ test("xóa hồ sơ đề cử khỏi danh sách và khỏi bản xem trước",
   await site.close();
 });
 
+test("logo có sẵn chữ và thông tin chia sẻ đồng bộ từ CMS ra website", async ({ page, context }) => {
+  const site = await context.newPage();
+  await page.goto("/admin/settings");
+  const brandTab = page.getByRole("tab", { name: "Thương hiệu", exact: true });
+  const metadataTab = page.getByRole("tab", { name: "Thông tin chia sẻ", exact: true });
+  const logoMode = page.getByRole("combobox", { name: "Kiểu logo", exact: true });
+  const logo = page.getByLabel("Logo website", { exact: true });
+  const brandTitle = await page.getByLabel("Tên hiển thị", { exact: true }).inputValue();
+  const brandSubtitle = await page.getByLabel("Tên phụ", { exact: true }).inputValue();
+  const originalLogo = await logo.inputValue();
+  const originalMode = await logoMode.inputValue();
+  const globalTitle = page.getByLabel("Tiêu đề mặc định", { exact: true });
+  const globalDescription = page.getByRole("textbox", { name: "Mô tả mặc định", exact: true });
+  const globalImage = page.getByLabel("Ảnh chia sẻ mặc định", { exact: true });
+  const setupImage = "https://example.test/share-default.jpg";
+  const pageImage = "https://example.test/share-page.jpg";
+  const saveSiteSettings = async () => {
+    await page.getByRole("button", { name: "Lưu cấu hình", exact: true }).click();
+    await expect(page.getByText("Đã lưu thay đổi", { exact: true })).toBeVisible();
+  };
+
+  await metadataTab.click();
+  const originalMeta = [await globalTitle.inputValue(), await globalDescription.inputValue(), await globalImage.inputValue()];
+  try {
+    await brandTab.click();
+    await logoMode.selectOption("wordmark");
+    await logo.fill("/images/partners/vtv.svg");
+    const preview = page.getByRole("complementary", { name: "Xem trước nhận diện" });
+    await expect(preview.getByRole("img", { name: brandSubtitle, exact: true })).toBeVisible();
+
+    await metadataTab.click();
+    await globalTitle.fill("Diễn đàn Kinh tế Kỉ lục kiểm thử");
+    await globalDescription.fill("Mô tả chia sẻ mặc định kiểm thử.");
+    await globalImage.fill(setupImage);
+    await saveSiteSettings();
+
+    await site.goto("/");
+    const banner = site.getByRole("banner");
+    await expect(banner.getByRole("img", { name: brandSubtitle, exact: true })).toBeVisible();
+    await expect(banner.getByText(brandTitle, { exact: true })).toHaveCount(0);
+    await expect(site.getByRole("contentinfo").getByRole("img", { name: brandSubtitle, exact: true })).toBeVisible();
+    await expect(site).toHaveTitle(/Diễn đàn Kinh tế Kỷ lục kiểm thử/);
+    await expect(site.locator('meta[name="description"]')).toHaveAttribute("content", "Mô tả chia sẻ mặc định kiểm thử.");
+    await expect(site.locator('meta[property="og:image"]')).toHaveAttribute("content", setupImage);
+
+    await brandTab.click();
+    await logoMode.selectOption("icon");
+    await saveSiteSettings();
+    await site.reload();
+    await expect(banner.getByText(brandTitle, { exact: true })).toBeVisible();
+    await expect(banner.locator('img[src="/images/partners/vtv.svg"]')).toHaveAttribute("alt", "");
+
+    await page.goto("/admin/pages/contact");
+    await metadataTab.click();
+    const pageTitle = page.getByLabel("Tiêu đề trên tab trình duyệt", { exact: true });
+    const pageDescription = page.getByRole("textbox", { name: "Mô tả tìm kiếm và chia sẻ", exact: true });
+    const image = page.getByLabel("Ảnh khi chia sẻ trang", { exact: true });
+    const canonical = page.getByLabel("Đường dẫn chính của trang", { exact: true });
+    const previous = [await pageTitle.inputValue(), await pageDescription.inputValue(), await image.inputValue(), await canonical.inputValue()];
+    const savePage = async () => {
+      await page.getByRole("button", { name: "Lưu thông tin trang", exact: true }).click();
+      await expect(page.getByText("Đã lưu thông tin trang.", { exact: true })).toBeVisible();
+    };
+
+    try {
+      await pageTitle.fill("Liên hệ kiểm thử");
+      await pageDescription.fill("Mô tả riêng của trang liên hệ.");
+      await image.fill(pageImage);
+      await canonical.fill("https://example.test/lien-he");
+      await savePage();
+
+      await site.goto("/contact");
+      await expect(site).toHaveTitle(/Liên hệ kiểm thử/);
+      await expect(site.locator('meta[property="og:description"]')).toHaveAttribute("content", "Mô tả riêng của trang liên hệ.");
+      await expect(site.locator('meta[property="og:image"]')).toHaveAttribute("content", pageImage);
+      await expect(site.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://example.test/lien-he");
+    } finally {
+      await pageTitle.fill(previous[0]);
+      await pageDescription.fill(previous[1]);
+      await image.fill(previous[2]);
+      await canonical.fill(previous[3]);
+      await savePage();
+    }
+  } finally {
+    await page.goto("/admin/settings");
+    await logoMode.selectOption(originalMode);
+    await logo.fill(originalLogo);
+    await metadataTab.click();
+    await globalTitle.fill(originalMeta[0]);
+    await globalDescription.fill(originalMeta[1]);
+    await globalImage.fill(originalMeta[2]);
+    await saveSiteSettings();
+    await site.close();
+  }
+});
+
 test("đổi logo, đổi màu và thêm rồi xóa liên kết ở chân trang", async ({ page, context }) => {
   const site = await context.newPage();
   await page.goto("/admin/settings");

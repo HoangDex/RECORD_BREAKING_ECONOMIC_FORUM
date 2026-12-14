@@ -166,7 +166,7 @@ export function useUpdatePageMutation(pageId: string) {
     onSuccess: (updatedPage) => {
       queryClient.setQueryData(PAGE_QUERY_KEYS.detail(pageId), updatedPage);
       queryClient.setQueryData(PAGE_QUERY_KEYS.detail(updatedPage.slug), updatedPage);
-      queryClient.invalidateQueries({ queryKey: PAGE_QUERY_KEYS.all });
+      queryClient.invalidateQueries({ queryKey: PAGE_QUERY_KEYS.all, exact: true });
     },
   });
 }

@@ -4,6 +4,8 @@
  */
 
 import { z } from "zod";
+import { correctRecordForumSpelling } from "@/config/site";
+import { brandLogoUrlSchema } from "@/features/site-settings/schemas/site-settings.schema";
 
 export const SECTION_TYPES_ENUM = [
   // Short meaningful section keys
@@ -200,10 +202,10 @@ export const pageSectionSchema = z.object({
 });
 
 export const seoPropsSchema = z.object({
-  metaTitle: z.string().max(100).optional(),
-  metaDescription: z.string().max(300).optional(),
+  metaTitle: z.string().trim().max(100).transform(correctRecordForumSpelling).optional(),
+  metaDescription: z.string().trim().max(300).transform(correctRecordForumSpelling).optional(),
   keywords: z.array(z.string()).optional(),
-  ogImage: z.string().url("Đường dẫn ảnh OG không hợp lệ").optional().or(z.literal("")),
+  ogImage: brandLogoUrlSchema.or(z.url({ protocol: /^http$/ })).optional(),
   canonicalUrl: z.union([z.literal(""), z.url({ protocol: /^https?$/ })]).optional(),
 });
 

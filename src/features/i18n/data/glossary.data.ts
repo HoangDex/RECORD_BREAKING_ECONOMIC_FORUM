@@ -19,6 +19,7 @@ const ORGANIZATION_NAMES: Record<string, string> = {
 
 export const EXACT_VI_TO_EN_GLOSSARY: Record<string, string> = {
   ...ORGANIZATION_NAMES,
+  "Diễn đàn Kinh tế Kỷ lục": "Record Economic Forum",
 
   // Thương hiệu & Tên tổ chức
   "Diễn đàn Kinh tế Di sản": "Heritage Economy Forum",

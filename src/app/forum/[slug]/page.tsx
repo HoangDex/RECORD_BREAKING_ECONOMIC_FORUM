@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: ForumPageProps): Promise<Meta
   if (matched) {
     return {
       title: replaceLegacySiteName(matched.title),
-      description: matched.theme,
+      description: replaceLegacySiteName(matched.theme),
     };
   }
 

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { correctRecordForumSpelling, replaceLegacySiteName } from "../src/config/site";
 import { HefIcon } from "../src/components/icons/hef-icon";
 import {
   createCmsAccountSchema,
@@ -43,9 +44,19 @@ test("nhóm logo được tái sử dụng theo trang, bỏ qua logo đã xóa v
 });
 
 test("cấu hình website cũ nhận bộ nhận diện mặc định và giữ nguyên menu, logo, chân trang", () => {
-  const { appearance, ...legacy } = defaultSiteSettings;
+  const { appearance, brand, ...other } = defaultSiteSettings;
+  const legacy = {
+    navigation: other.navigation,
+    headerCta: other.headerCta,
+    footer: other.footer,
+    brand: { title: brand.title, subtitle: "Diễn đàn Kinh tế Kỉ lục", logoUrl: brand.logoUrl, slogan: brand.slogan },
+  };
   const saved = siteSettingsSchema.parse(legacy);
-  assert.deepEqual(saved, { ...legacy, appearance });
+  assert.deepEqual(saved, { ...legacy, appearance, brand, metadata: other.metadata });
+  assert.equal(correctRecordForumSpelling("DIỄN ĐÀN KINH TẾ KỈ LỤC"), "DIỄN ĐÀN KINH TẾ KỶ LỤC");
+  assert.equal(correctRecordForumSpelling("Kinh Tế Kỉ Lục"), "Kinh Tế Kỷ Lục");
+  assert.equal(replaceLegacySiteName("Diễn đàn Kinh tế Di sản"), "Diễn đàn Kinh tế Kỷ lục");
+  assert.equal(correctRecordForumSpelling("Kỉ niệm ngày thành lập"), "Kỉ niệm ngày thành lập");
   const savedSerifFonts = siteSettingsSchema.parse({
     ...saved,
     appearance: { ...appearance, bodyFont: "georgia", headingFont: "playfair" },

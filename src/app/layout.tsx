@@ -15,15 +15,25 @@ const beVietnamPro = Be_Vietnam_Pro({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: `${siteConfig.vietnameseName} | ${siteConfig.name}`,
-    template: `%s | ${siteConfig.name}`,
-  },
-  applicationName: siteConfig.vietnameseName,
-  description:
-    "Di sản kiến tạo giá trị – Phát triển hướng tương lai. Nền tảng kết nối tri thức, nguồn lực và sáng kiến phát huy giá trị di sản trong nền kinh tế đương đại.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { brand, metadata } = await getPublicSiteSettings();
+  const title = metadata.title || `${siteConfig.vietnameseName} | ${siteConfig.name}`;
+  const description = metadata.description || siteConfig.description;
+  const productionDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
+  return {
+    metadataBase: new URL(productionDomain ? `https://${productionDomain}` : siteConfig.url),
+    title: { default: title, template: `%s | ${siteConfig.name}` },
+    applicationName: brand.subtitle,
+    description,
+    openGraph: {
+      siteName: brand.subtitle,
+      title,
+      description,
+      ...(metadata.shareImage && { images: [metadata.shareImage] }),
+    },
+  };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const settings = await getPublicSiteSettings();

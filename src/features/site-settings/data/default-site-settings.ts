@@ -8,8 +8,10 @@ export const defaultSiteSettings: SiteSettings = {
     title: siteConfig.name.toUpperCase(),
     subtitle: siteConfig.vietnameseName,
     logoUrl: "",
+    logoMode: "icon",
     slogan: siteConfig.slogan,
   },
+  metadata: { title: "", description: "", shareImage: "" },
   navigation: siteConfig.navItems,
   headerCta: { title: "Đăng ký tham dự", href: "/contact?loai=tham-du#contact-form" },
   footer: {

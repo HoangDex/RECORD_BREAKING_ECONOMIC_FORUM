@@ -59,7 +59,8 @@ export async function updatePageAction(
   id: string,
   input: UpdatePageInput
 ): Promise<ApiResponse<PageEntity>> {
-  if ((await getCmsUser())?.role !== "ADMIN") return { success: false, error: "Chỉ Admin có quyền thay đổi cấu trúc trang." };
+  const user = await getCmsUser();
+  if (!user) return { success: false, error: "Vui lòng đăng nhập để cập nhật thông tin trang." };
 
   const validation = updatePageSchema.safeParse(input);
   if (!validation.success) {
@@ -67,6 +68,10 @@ export async function updatePageAction(
       success: false,
       error: validation.error.issues[0]?.message || "Dữ liệu cập nhật không hợp lệ",
     };
+  }
+
+  if (user.role !== "ADMIN" && (!validation.data.seoProps || Object.keys(validation.data).some((field) => field !== "seoProps"))) {
+    return { success: false, error: "Chỉ Admin có quyền thay đổi cấu trúc trang." };
   }
 
   try {

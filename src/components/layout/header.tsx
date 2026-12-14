@@ -46,8 +46,8 @@ export function Header({ settings }: { settings: SiteSettings }) {
     >
       <div className="w-full mx-auto flex h-16 sm:h-20 items-center justify-between px-4 sm:px-8 xl:px-16 2xl:px-24 max-w-[1840px] 2xl:max-w-[1920px]">
         {/* Logo */}
-        <div className="flex items-center gap-4 xl:gap-8">
-          <Link href="/" className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-4 xl:gap-8">
+          <Link href="/" className="flex min-w-0 items-center gap-2">
             <BrandLogo size="md" brand={settings.brand} />
           </Link>
 
@@ -75,7 +75,7 @@ export function Header({ settings }: { settings: SiteSettings }) {
         </div>
 
         {/* Right tools (Search, VI/EN, Đăng ký tham dự) */}
-        <div className="hidden sm:flex items-center gap-3">
+        <div className="hidden shrink-0 items-center gap-3 sm:flex">
           {/* Search Trigger */}
           <Link
             href="/news"
@@ -116,7 +116,7 @@ export function Header({ settings }: { settings: SiteSettings }) {
         </div>
 
         {/* Mobile Hamburger Button */}
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex shrink-0 items-center gap-2 lg:hidden">
           <Link
             href="/news"
             aria-label={t("Tìm kiếm bài viết")}

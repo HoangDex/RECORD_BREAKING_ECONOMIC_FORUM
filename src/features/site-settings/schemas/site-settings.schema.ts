@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { correctRecordForumSpelling } from "@/config/site";
 import { defaultSiteAppearance, hexColorPattern, siteFontKeys } from "../data/site-appearance";
 
 export const publicLinkSchema = z
@@ -15,7 +16,7 @@ export const publicLinkSchema = z
     }
   }, "Dùng đường dẫn nội bộ hoặc URL HTTPS hợp lệ");
 
-const title = z.string().trim().min(1).max(150);
+const title = z.string().trim().min(1).max(150).transform(correctRecordForumSpelling);
 const siteLinkSchema = z.object({ title, href: publicLinkSchema, icon: z.string().max(100).optional() });
 export const brandLogoUrlSchema = z.union([
   z.literal(""),
@@ -42,8 +43,14 @@ export const siteSettingsSchema = z.object({
     title,
     subtitle: title,
     logoUrl: brandLogoUrlSchema,
+    logoMode: z.enum(["icon", "wordmark"]).default("icon"),
     slogan: z.string().trim().max(300),
   }),
+  metadata: z.object({
+    title: z.string().trim().max(100).transform(correctRecordForumSpelling).prefault(""),
+    description: z.string().trim().max(300).transform(correctRecordForumSpelling).prefault(""),
+    shareImage: brandLogoUrlSchema.default(""),
+  }).prefault({}),
   navigation: z.array(siteLinkSchema).max(12),
   headerCta: siteLinkSchema.nullable(),
   footer: z.object({
@@ -55,7 +62,7 @@ export const siteSettingsSchema = z.object({
       .trim()
       .max(40)
       .regex(/^[+0-9(). -]*$/, "Số điện thoại không hợp lệ"),
-    copyright: z.string().trim().max(400),
+    copyright: z.string().trim().max(400).transform(correctRecordForumSpelling),
     groups: z.array(z.object({ title, links: z.array(siteLinkSchema).max(12) })).max(6),
   }),
 });

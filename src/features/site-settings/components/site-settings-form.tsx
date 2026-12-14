@@ -20,16 +20,18 @@ function TextField({
   value,
   onChange,
   type = "text",
+  maxLength,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   type?: "text" | "email" | "tel";
+  maxLength?: number;
 }) {
   return (
     <label className="block min-w-0 space-y-1.5 text-sm font-medium">
       <span>{label}</span>
-      <Input type={type} value={value} onChange={(event) => onChange(event.target.value)} />
+      <Input type={type} maxLength={maxLength} value={value} onChange={(event) => onChange(event.target.value)} />
     </label>
   );
 }
@@ -100,6 +102,9 @@ export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
   const updateBrand = (patch: Partial<SiteSettings["brand"]>) => {
     setSettings((current) => ({ ...current, brand: { ...current.brand, ...patch } }));
   };
+  const updateMetadata = (patch: Partial<SiteSettings["metadata"]>) => {
+    setSettings((current) => ({ ...current, metadata: { ...current.metadata, ...patch } }));
+  };
   const updateFooter = (patch: Partial<SiteSettings["footer"]>) => {
     setSettings((current) => ({ ...current, footer: { ...current.footer, ...patch } }));
   };
@@ -141,6 +146,9 @@ export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
             <Tabs.Tab value="brand" className={tabClass}>
               Thương hiệu
             </Tabs.Tab>
+            <Tabs.Tab value="metadata" className={tabClass}>
+              Thông tin chia sẻ
+            </Tabs.Tab>
             <Tabs.Tab value="navigation" className={tabClass}>
               Menu
             </Tabs.Tab>
@@ -161,6 +169,20 @@ export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
             >
               <section className={panel}>
                 <h2 className={heading}>Logo và tên website</h2>
+                <label className="block space-y-1.5 text-sm font-medium">
+                  <span>Kiểu logo</span>
+                  <select
+                    className="h-10 w-full rounded-lg border border-input bg-card px-2"
+                    value={settings.brand.logoMode}
+                    onChange={(event) => updateBrand({ logoMode: event.target.value === "wordmark" ? "wordmark" : "icon" })}
+                  >
+                    <option value="icon">Ảnh biểu tượng + tên website</option>
+                    <option value="wordmark">Ảnh logo có sẵn chữ</option>
+                  </select>
+                </label>
+                {settings.brand.logoMode === "wordmark" && (
+                  <p className="text-sm text-muted-foreground">Ảnh thay cả biểu tượng và tên hiển thị ở đầu và chân trang. Dùng ảnh ngang đã cắt gọn viền để chữ rõ hơn.</p>
+                )}
                 <div className="grid gap-4 sm:grid-cols-2">
                   <TextField
                     label="Tên hiển thị"
@@ -185,9 +207,33 @@ export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
                     onChange={(slogan) => updateBrand({ slogan })}
                   />
                 </div>
-                <p className="text-sm text-muted-foreground">Để trống để dùng logo HEF.</p>
+                <p className="text-sm text-muted-foreground">Để trống ô ảnh để dùng biểu tượng mặc định.</p>
               </section>
             </SiteBrandStyle>
+          </Tabs.Panel>
+
+          <Tabs.Panel value="metadata" className={panel}>
+            <h2 className={heading}>Thông tin mặc định khi tìm kiếm và chia sẻ</h2>
+            <p className="text-sm text-muted-foreground">Có thể đặt tiêu đề, mô tả và ảnh riêng trong từng trang.</p>
+            <TextField
+              label="Tiêu đề mặc định"
+              value={settings.metadata.title}
+              onChange={(title) => updateMetadata({ title })}
+              maxLength={100}
+            />
+            <label className="block space-y-1.5 text-sm font-medium">
+              <span>Mô tả mặc định</span>
+              <textarea
+                className="w-full rounded-lg border border-input bg-card p-3"
+                rows={3}
+                maxLength={300}
+                value={settings.metadata.description}
+                onChange={(event) => updateMetadata({ description: event.target.value })}
+              />
+            </label>
+            <ImageUploadScope.Provider value={reportUpload}>
+              <ImageField label="Ảnh chia sẻ mặc định" value={settings.metadata.shareImage} onChange={(shareImage) => updateMetadata({ shareImage })} />
+            </ImageUploadScope.Provider>
           </Tabs.Panel>
 
           <Tabs.Panel value="navigation" className={panel}>

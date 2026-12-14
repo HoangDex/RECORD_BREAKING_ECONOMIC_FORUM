@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { correctRecordForumSpelling } from "@/config/site";
 import { notFound } from "next/navigation";
 import { HeritageDetail } from "@/features/heritage";
 import { publicPageData } from "@/features/pages/services/public-page-data.service";
@@ -13,8 +14,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!project) return { title: "Không tìm thấy dự án" };
 
   return {
-    title: `${project.name} | Dự án Kinh tế Di sản`,
-    description: project.description,
+    title: `${correctRecordForumSpelling(project.name)} | Dự án Kinh tế Di sản`,
+    description: correctRecordForumSpelling(project.description),
   };
 }
 
