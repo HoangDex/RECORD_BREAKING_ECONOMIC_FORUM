@@ -37,3 +37,53 @@ test("menu mobile phủ lên hero và giữ nguyên vị trí nội dung", async
   await expect(header.getByRole("navigation").getByRole("link", { name: "Giới thiệu" })).toBeVisible();
   await expect(header.getByRole("link", { name: "Tìm kiếm bài viết", includeHidden: true })).toHaveCount(0);
 });
+
+
+test("đường dẫn mã và slug tin tức cũ chuyển về tiêu đề bài viết", async ({ page }) => {
+  const slug = "hop-bao-khoi-dong-chuoi-toa-dam-kinh-te-sang-tao-tu-di-san-thu-cong-my-nghe";
+  for (const alias of ["news_lat_2", "hop-bao-khoi-dong-toa-dam-thu-cong"]) {
+    await page.goto("/news/" + alias);
+    await expect(page).toHaveURL("/news/" + slug);
+    await expect(page.getByRole("heading", { name: /Họp Báo Khởi Động Chuỗi Tọa Đàm/ })).toBeVisible();
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp("/news/" + slug + "$"));
+  }
+});
+
+test("các bước xét giải thẳng hàng trên màn hình rộng", async ({ page }) => {
+  await page.goto("/awards", { waitUntil: "domcontentloaded" });
+  const steps = page.locator("#quy-trinh ol > li > button");
+  await expect(steps).toHaveCount(7);
+
+  for (const width of [1440, 1024]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => document.fonts.ready);
+
+    const positions = await steps.evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const [number, card] = Array.from(button.children);
+        const [labels, arrow] = Array.from(card.children);
+        const [title, date] = Array.from(labels.children);
+        return {
+          x: number.getBoundingClientRect().x,
+          rows: [number, title, date, arrow].map((element) => element.getBoundingClientRect().top),
+        };
+      })
+    );
+
+    for (const [row, top] of positions[0].rows.entries()) {
+      expect(positions.every((position) => Math.abs(position.rows[row] - top) <= 1)).toBe(true);
+    }
+    const gap = positions[1].x - positions[0].x;
+    expect(gap).toBeGreaterThan(0);
+    expect(
+      positions.every((position, index) => Math.abs(position.x - positions[0].x - index * gap) <= 1)
+    ).toBe(true);
+  }
+
+  await page.setViewportSize({ width: 390, height: 780 });
+  const first = await steps.first().boundingBox();
+  const second = await steps.nth(1).boundingBox();
+  expect(second!.y).toBeGreaterThan(first!.y + first!.height);
+  await steps.first().click();
+  await expect(steps.first()).toHaveAttribute("aria-expanded", "true");
+});

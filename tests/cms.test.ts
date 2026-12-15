@@ -13,9 +13,11 @@ import {
   contactRequestHref,
   findContactRequestOption,
 } from "../src/features/contact/data/contact-request-types";
+import { forumEventDetailsSchema, getForumDates, emptyForumCalendar } from "../src/features/forum/data/forum-event-details";
 import { createForumSessionSchema } from "../src/features/forum/schemas/forum-session.schema";
 import { mapAwardsPropsToPageData } from "../src/features/awards/data/awards-mapper";
 import { ConversionCtaSection } from "../src/features/home/components/conversion-cta-section";
+import { newsSlugFromTitle } from "../src/features/news/data/news-slug";
 import { newsEditorHtml, sanitizeNewsContent } from "../src/features/news/services/news-content";
 import { selectVisibleItems } from "../src/features/pages/data/visible-items";
 import { createNewsSchema } from "../src/features/pages/schemas/master-data.schema";
@@ -52,7 +54,7 @@ test("cấu hình website cũ nhận bộ nhận diện mặc định và giữ 
     brand: { title: brand.title, subtitle: "Diễn đàn Kinh tế Kỉ lục", logoUrl: brand.logoUrl, slogan: brand.slogan },
   };
   const saved = siteSettingsSchema.parse(legacy);
-  assert.deepEqual(saved, { ...legacy, appearance, brand, metadata: other.metadata });
+  assert.deepEqual(saved, { ...legacy, appearance, brand: { ...brand, logoMode: "icon" }, ...other });
   assert.equal(correctRecordForumSpelling("DIỄN ĐÀN KINH TẾ KỈ LỤC"), "DIỄN ĐÀN KINH TẾ KỶ LỤC");
   assert.equal(correctRecordForumSpelling("Kinh Tế Kỉ Lục"), "Kinh Tế Kỷ Lục");
   assert.equal(replaceLegacySiteName("Diễn đàn Kinh tế Di sản"), "Diễn đàn Kinh tế Kỷ lục");
@@ -61,7 +63,7 @@ test("cấu hình website cũ nhận bộ nhận diện mặc định và giữ 
     ...saved,
     appearance: { ...appearance, bodyFont: "georgia", headingFont: "playfair" },
   });
-  assert.deepEqual(savedSerifFonts.appearance, appearance);
+  assert.deepEqual(savedSerifFonts.appearance, { ...appearance, bodyFont: "georgia" });
   const style = Object.entries(
     getSiteAppearanceStyle({ ...appearance, primaryColor: "#203c78", headingFont: "arial" })
   );
@@ -203,4 +205,35 @@ test("liên kết Tham gia chuyển đúng loại yêu cầu trong form", () => 
   assert.equal(contactRequestHref("dien-gia"), "/contact?loai=dien-gia#contact-form");
   const option = "Đăng ký Diễn giả & Gửi Tham luận";
   assert.equal(findContactRequestOption([option, "Liên hệ khác"], "dien-gia"), option);
+});
+
+test("ngày giờ Diễn đàn theo giờ Việt Nam và chặn lịch kết thúc trước lúc bắt đầu", () => {
+  const calendar = forumEventDetailsSchema.parse({
+    ...emptyForumCalendar,
+    startsAt: "2030-11-19T08:30",
+    endsAt: "2030-11-19T17:00",
+  });
+  const dates = getForumDates(calendar);
+  assert.equal(dates.startDateIso, "2030-11-19T08:30:00+07:00");
+  assert.equal(dates.endDateIso, "2030-11-19T17:00:00+07:00");
+  assert.match(dates.datesText, /08:30/);
+  assert.equal(forumEventDetailsSchema.safeParse({ ...calendar, endsAt: "2030-11-19T08:00" }).success, false);
+  assert.equal(forumEventDetailsSchema.safeParse({ ...calendar, startsAt: "2030-02-30T08:30" }).success, false);
+});
+
+test("font thương hiệu yêu cầu tệp WOFF2 và có tên riêng trong bản xem trước", () => {
+  const input = { ...defaultSiteSettings, appearance: { ...defaultSiteSettings.appearance, headingFont: "custom" } };
+  assert.equal(siteSettingsSchema.safeParse(input).success, false);
+  const settings = siteSettingsSchema.parse({ ...input, appearance: { ...input.appearance, customFontUrl: "/brand.woff2" } });
+  assert.match(String(Object.entries(getSiteAppearanceStyle(settings.appearance)).find(([key]) => key === "--site-heading-font")?.[1]), /REF Custom/);
+  assert.match(String(Object.entries(getSiteAppearanceStyle(settings.appearance, true)).find(([key]) => key === "--site-heading-font")?.[1]), /REF Custom Preview/);
+});
+
+
+test("slug tin tức lấy từ tiêu đề tiếng Việt và thêm hậu tố khi trùng", () => {
+  assert.equal(newsSlugFromTitle("Đổi mới & Bảo tồn di sản!"), "doi-moi-bao-ton-di-san");
+  assert.equal(newsSlugFromTitle("Đổi mới & Bảo tồn di sản!", 2), "doi-moi-bao-ton-di-san-2");
+  assert.equal(newsSlugFromTitle("..."), "bai-viet");
+  assert.match(newsSlugFromTitle("Tin ".repeat(100), 5), /^[a-z0-9]+(?:-[a-z0-9]+)*-5$/);
+  assert.ok(newsSlugFromTitle("Tin ".repeat(100), 5).length <= 255);
 });

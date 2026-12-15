@@ -137,8 +137,8 @@ for (const { slug, path, section } of pages) {
 
       if (slug === "home") {
         const pendingSave = Promise.withResolvers<void>();
-        await page.route("**/api/home/hero", async (route) => {
-          if (route.request().method() === "PATCH") await pendingSave.promise;
+        await page.route("**/admin/pages/home", async (route) => {
+          if (route.request().headers()["next-action"] && route.request().postData()?.includes(title)) await pendingSave.promise;
           await route.continue();
         });
         const save = page.getByRole("button", { name: "Lưu thay đổi", exact: true }).click();
@@ -203,23 +203,136 @@ test("xóa toàn bộ nút và chỉ số đầu Trang chủ không làm dữ li
   }
 });
 
-test("ẩn thành viên Hội đồng ở bản xem trước và cả hai trang công khai", async ({ page, context }) => {
-  const person = (await getCatalog(page)).speakers.find(({ id }) => id === "1")!;
-  const preview = await openSection(page, "about", "council");
-  const publicPage = await context.newPage();
+for (const [section, leader, leaderId] of [
+  ["council", "Chủ Tịch Hội Đồng", "1"],
+  ["executive", "Trưởng Ban Điều Hành", "2"],
+] as const) {
+  test(`phân vai nhân sự trên CMS và website: ${section}`, async ({ page, context }) => {
+    const sectionPath = "/api/about/" + section;
+    const original = (await (await page.request.get(sectionPath)).json()).data.props;
+    const personnelEndpoint = "/api/catalog?include=about-personnel";
+    const response = await page.request.get(personnelEndpoint);
+    expect(response.ok(), await response.text()).toBeTruthy();
+    const { data } = await response.json() as { data: Pick<MasterDataOverview, "speakers"> };
+    expect(data).not.toHaveProperty("news");
+    const speakers = data.speakers.slice(0, 3);
+    expect(speakers).toHaveLength(3);
+
+    if (section === "council") {
+      await page.route(/\/api\/catalog\?include=about-personnel$/, (route) =>
+        route.fulfill({ status: 503, json: { error: "Thử lại" } }), { times: 1 });
+    }
+    const site = await context.newPage();
+    const leaderChoice = page.getByRole("combobox", { name: leader, exact: true });
+    const roleName = "Nhóm kiểm thử phân vai";
+    try {
+      await patchSection(page, sectionPath, { personnelRoles: { leaderId, groups: [] } });
+      const preview = await openSection(page, "about", section);
+      if (section === "council") {
+        await expect(page.getByRole("alert").filter({ hasText: "Chưa tải được danh sách nhân sự" })).toBeVisible();
+        await page.getByRole("button", { name: "Thử lại", exact: true }).click();
+      }
+      await expect(leaderChoice).toBeVisible();
+      await expect(page.getByRole("checkbox", { name: "Tự chọn mục hiển thị" })).toHaveCount(0);
+      await leaderChoice.selectOption(leaderId);
+      await page.getByRole("button", { name: "Thêm vai trò", exact: true }).click();
+      await page.getByRole("textbox", { name: /Tên vai trò/ }).last().fill(roleName);
+      const addPerson = page.getByRole("combobox", { name: "Thêm người vào " + roleName, exact: true });
+      await expect(addPerson.locator('option[value="' + leaderId + '"]')).toBeDisabled();
+      for (const person of speakers.filter(({ id }) => id !== leaderId)) {
+        await addPerson.selectOption(person.id);
+        await expect(addPerson.getByRole("option", { name: person.name + " (Đã phân vai)", exact: true })).toBeDisabled();
+      }
+
+      const previewRole = preview.getByRole("heading", { name: roleName, exact: true }).locator("..");
+      const previewLeader = preview.getByRole("heading", { name: leader, exact: true }).locator("..");
+      await expect(previewRole.getByRole("button")).toHaveCount(2);
+      const nextLeader = speakers.find(({ id }) => id !== leaderId)!;
+      const nextLeaderOption = leaderChoice.locator('option[value="' + nextLeader.id + '"]');
+      await expect(nextLeaderOption).toBeDisabled();
+      await page.getByRole("button", { name: "Thêm vai trò", exact: true }).click();
+      const otherRoleName = "Vai trò kiểm tra khóa";
+      await page.getByRole("textbox", { name: /Tên vai trò/ }).last().fill(otherRoleName);
+      const otherRoleOption = page.getByRole("combobox", { name: "Thêm người vào " + otherRoleName, exact: true })
+        .locator('option[value="' + nextLeader.id + '"]');
+      await expect(otherRoleOption).toBeDisabled();
+      await page.getByRole("button", { name: "Bỏ " + nextLeader.name + " khỏi " + roleName, exact: true }).click();
+      await expect(nextLeaderOption).toBeEnabled();
+      await expect(otherRoleOption).toBeEnabled();
+      await leaderChoice.selectOption(nextLeader.id);
+      await expect(otherRoleOption).toBeDisabled();
+      await expect(addPerson.locator('option[value="' + leaderId + '"]')).toBeEnabled();
+      await expect(previewLeader.getByRole("button")).toContainText(nextLeader.name);
+      await expect(previewRole.getByRole("button")).toHaveCount(1);
+
+      await saveSection(page);
+      for (const path of ["/about", "/about/" + section]) {
+        await site.goto(path);
+        const block = site.locator("#" + section);
+        await expect(block.getByRole("heading", { name: leader, exact: true }).locator("..").getByRole("button")).toContainText(nextLeader.name);
+        await expect(block.getByRole("heading", { name: roleName, exact: true }).locator("..").getByRole("button")).toHaveCount(1);
+      }
+
+      await page.getByRole("button", { name: "Xóa vai trò " + roleName, exact: true }).click();
+      await expect(preview.getByRole("heading", { name: roleName, exact: true })).toHaveCount(0);
+      await saveSection(page);
+      await site.reload();
+      await expect(site.locator("#" + section).getByRole("heading", { name: roleName, exact: true })).toHaveCount(0);
+    } finally {
+      await patchSection(page, sectionPath, { personnelRoles: original.personnelRoles ?? null });
+      await site.close();
+    }
+  });
+}
+
+test("cân hàng thẻ nhân sự theo chiều rộng bản xem trước và website", async ({ page, context }) => {
+  const sectionPath = "/api/about/council";
+  const previous = (await (await page.request.get(sectionPath)).json()).data.props;
+  const catalog = (await (await page.request.get("/api/catalog?include=about-personnel")).json()).data;
+  const members: string[] = [...new Set<string>(
+    catalog.personnelDefaults.council.groups.flatMap((group: { memberIds: string[] }) => group.memberIds)
+  )].slice(0, 7);
+  expect(members).toHaveLength(7);
+  const title = "Nhóm kiểm thử cân hàng";
+  const site = await context.newPage();
+
+  async function expectRows(cards: Locator, counts: number[]) {
+    await expect(cards).toHaveCount(counts.reduce((sum, count) => sum + count, 0));
+    await expect.poll(() => cards.evaluateAll((elements) => {
+      const rows = new Map<number, number>();
+      for (const element of elements) {
+        const y = Math.round(element.getBoundingClientRect().top);
+        rows.set(y, (rows.get(y) ?? 0) + 1);
+      }
+      return [...rows.values()];
+    })).toEqual(counts);
+  }
+
   try {
-    await expect(preview.getByText(person.name, { exact: true }).first()).toBeVisible();
-    await page.getByRole("checkbox", { name: "Tự chọn mục hiển thị" }).check();
-    await page.getByRole("checkbox", { name: new RegExp(person.name.replaceAll(".", "\\.")) }).uncheck();
-    await expect(preview.getByText(person.name, { exact: true })).toHaveCount(0);
-    await saveSection(page);
-    for (const path of ["/about", "/about/council"]) {
-      await publicPage.goto(path);
-      await expect(publicPage.locator("#council").getByText(person.name, { exact: true })).toHaveCount(0);
+    for (const [count, rows] of [[4, [2, 2]], [5, [3, 2]], [7, [3, 2, 2]]] as const) {
+      await patchSection(page, sectionPath, {
+        personnelRoles: { leaderId: null, groups: [{ id: "test-balanced-rows", title, memberIds: members.slice(0, count) }] },
+      });
+      await site.setViewportSize({ width: 1440, height: 960 });
+      await site.goto("/about");
+      const cards = site.getByRole("heading", { name: title, exact: true }).locator("..").getByRole("listitem");
+      await expectRows(cards, [...rows]);
+
+      if (count === 5) {
+        await site.setViewportSize({ width: 768, height: 900 });
+        await expectRows(cards, [3, 2]);
+        await site.setViewportSize({ width: 550, height: 844 });
+        await expectRows(cards, [3, 2]);
+        await site.setViewportSize({ width: 390, height: 844 });
+        await expectRows(cards, [1, 1, 1, 1, 1]);
+
+        const preview = await openSection(page, "about", "council");
+        await expectRows(preview.getByRole("heading", { name: title, exact: true }).locator("..").getByRole("listitem"), [3, 2]);
+      }
     }
   } finally {
-    await patchSection(page, "/api/about/council", { visibleIds: null });
-    await publicPage.close();
+    await patchSection(page, sectionPath, { personnelRoles: previous.personnelRoles ?? null });
+    await site.close();
   }
 });
 
@@ -272,6 +385,131 @@ test("thêm và xóa mốc lịch trình Diễn đàn trong bản xem trước v
   await site.reload();
   await expect(site.getByRole("heading", { name: title, exact: true })).toHaveCount(0);
   await site.close();
+});
+
+test("lưu ý và nhãn giá trị đồng bộ trong bản xem trước và trang công khai", async ({ page, context }) => {
+  const site = await context.newPage();
+  const forumPath = "/api/forum/hero";
+  const aboutPath = "/api/about/vision";
+  const bannerPath = "/api/about/banner";
+  const readProps = async (path: string) => {
+    const response = await page.request.get(path);
+    expect(response.ok()).toBeTruthy();
+    return (await response.json()).data.props;
+  };
+  const oldHero = await readProps(forumPath);
+  const oldVision = await readProps(aboutPath);
+  const oldBanner = await readProps(bannerPath);
+  const text = "Lịch tổ chức đang được cập nhật.";
+  const badge = "01. GIÁ TRỊ KIỂM THỬ";
+  try {
+    const forum = await openSection(page, "forum", "hero");
+    const enabled = page.getByRole("checkbox", { name: "Hiển thị dòng lưu ý" });
+    await enabled.check();
+    await page.getByRole("textbox", { name: "Nội dung lưu ý" }).fill(text);
+    await expect(forum.getByText(text, { exact: false })).toBeVisible();
+    await expect(forum.getByRole("list", { name: "Thông tin kỳ diễn đàn" }).locator("svg")).toHaveCount(0);
+    await saveSection(page);
+    await site.goto("/forum");
+    await expect(site.getByText(text, { exact: false })).toBeVisible();
+    await enabled.uncheck();
+    await expect(forum.getByText(text, { exact: false })).toHaveCount(0);
+    await saveSection(page);
+    await site.reload();
+    await expect(site.getByText(text, { exact: false })).toHaveCount(0);
+
+    const about = await openSection(page, "about", "vision");
+    const valueCardNote = page.getByRole("textbox", { name: "Dòng chữ dưới mỗi thẻ giá trị", exact: true });
+    const note = "Chuẩn mực hành động REF";
+    await valueCardNote.fill(note);
+    await expect(about.getByText(note, { exact: true }).first()).toBeAttached();
+    await page.getByRole("textbox", { name: "Nhãn giá trị (ví dụ 01. GIÁ TRỊ)", exact: true }).first().fill(badge);
+    await expect(about.getByText(badge, { exact: true })).toBeVisible();
+    await saveSection(page);
+    await site.goto("/about");
+    await expect(site.getByText(badge, { exact: true })).toBeVisible();
+    await expect(site.locator("#tam-nhin-su-menh")).toBeVisible();
+    const publicNote = site.getByText(note, { exact: true }).first();
+    await expect(publicNote).toBeAttached();
+    await valueCardNote.clear();
+    await expect(about.getByText(note, { exact: true })).toHaveCount(0);
+    await saveSection(page);
+    await site.reload();
+    await expect(publicNote).toHaveCount(0);
+    await expect(site.locator("#tam-nhin-su-menh").getByText("Chuẩn mực HEF", { exact: true })).toHaveCount(0);
+
+    const banner = await openSection(page, "about", "banner");
+    const dateField = page.getByRole("textbox", { name: "Dòng ngày áp dụng", exact: true });
+    const dateText = "Áp dụng từ 15/12/2026";
+    await dateField.fill(dateText);
+    await expect(banner.getByText(dateText, { exact: true })).toBeVisible();
+    await saveSection(page);
+    await site.reload();
+    await expect(site.getByText(dateText, { exact: true })).toBeVisible();
+    await dateField.clear();
+    await expect(banner.getByText(dateText, { exact: true })).toHaveCount(0);
+    await saveSection(page);
+    await site.reload();
+    await expect(site.getByText(dateText, { exact: true })).toHaveCount(0);
+  } finally {
+    await patchSection(page, forumPath, {
+      noticeVisible: oldHero.noticeVisible ?? !oldHero.isDateConfirmed,
+      note: oldHero.note ?? "Mốc ngày 18/11/2026 là kế hoạch công tác được trao đổi gần đây giữa các cơ quan thường trực. Ban Tổ Chức sẽ công bố thông cáo chính thức ngay sau khi hoàn tất thủ tục phê duyệt hành chính.",
+    });
+    await patchSection(page, aboutPath, { cards: oldVision.cards, valueCardNote: oldVision.valueCardNote ?? "Chuẩn mực HEF" });
+    await patchSection(page, bannerPath, { effectiveDateText: oldBanner.effectiveDateText ?? "Áp dụng từ 03/11/2026" });
+    await site.close();
+  }
+});
+
+test("CMS tải tài liệu lên và khách tải tệp từ trang Diễn đàn", async ({ page, context }) => {
+  const site = await context.newPage();
+  const path = "/api/forum/resources";
+  const original = (await (await page.request.get(path)).json()).data.props.cards;
+  const pdf = Buffer.from("%PDF-1.4\nforum fixture\n%%EOF");
+  let cloudUrl: string | undefined;
+  await page.route("https://api.cloudinary.com/v1_1/hef-cms-e2e/raw/upload", async (route) => {
+    const form = route.request().postData() ?? "";
+    const id = form.match(/name="public_id"\r\n\r\n([^\r\n]+)/)?.[1];
+    expect(id).toMatch(/^hef\/documents\/[a-f0-9-]+\.pdf$/);
+    expect(form).toContain('name="signature"');
+    const prefix = "https://res.cloudinary.com/hef-cms-e2e/raw/upload/";
+    cloudUrl = `${prefix}fl_attachment:tai-lieu-kiem-thu/v123/${id}`;
+    await route.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      json: { secure_url: `${prefix}v123/${id}`, public_id: id, resource_type: "raw" },
+    });
+  });
+  await context.route("https://res.cloudinary.com/hef-cms-e2e/raw/upload/**", (route) => route.fulfill({
+    contentType: "application/pdf",
+    headers: { "content-disposition": 'attachment; filename="tai-lieu-kiem-thu.pdf"' },
+    body: pdf,
+  }));
+
+  try {
+    const preview = await openSection(page, "forum", "resources");
+    await page.getByRole("button", { name: "Thêm tài liệu", exact: true }).click();
+    const list = page.getByRole("heading", { name: "Danh sách tài liệu", exact: true }).locator("../..");
+    const card = list.locator("details").last();
+    await card.locator("summary").click();
+    const name = "Tài liệu kiểm thử tải về";
+    await card.getByRole("textbox", { name: "Tiêu đề", exact: true }).fill(name);
+    await card.getByRole("combobox", { name: "Nhóm tài liệu" }).selectOption("tham-luan");
+    await card.locator('input[type="file"]').setInputFiles({ name: "tai-lieu-kiem-thu.pdf", mimeType: "application/pdf", buffer: pdf });
+    await expect(card.getByRole("textbox", { name: "Đường dẫn tải tài liệu" })).toHaveValue(/fl_attachment:tai-lieu-kiem-thu/);
+    await expect(preview.getByRole("link", { name: `Tải về: ${name}` })).toHaveAttribute("href", /fl_attachment/);
+    await saveSection(page);
+    await site.goto("/forum");
+    const library = site.locator("#tai-lieu");
+    await library.getByRole("button", { name: "Tham luận", exact: true }).click();
+    const link = library.getByRole("link", { name: `Tải về: ${name}` });
+    await expect(link).toHaveAttribute("href", cloudUrl!);
+    const [download] = await Promise.all([site.waitForEvent("download"), link.click()]);
+    expect(download.suggestedFilename()).toBe("tai-lieu-kiem-thu.pdf");
+  } finally {
+    await patchSection(page, path, { cards: original });
+    await site.close();
+  }
 });
 
 function catalogDialog(page: Page) {
@@ -374,8 +612,8 @@ test("bài viết Jodit đồng bộ ảnh và video khi xuất bản, chỉnh s
   const updatedCategory = `${category} mới`;
   const title = "Bài viết thử nghiệm Jodit";
   const updated = `${title} đã sửa`;
-  const parentArticle = (await getCatalog(page)).news.find(({ status }) => status === "PUBLISHED")!;
-  const slug = `${parentArticle.slug}-kiem-thu-cms`;
+  const slug = "bai-viet-thu-nghiem-jodit";
+  const updatedSlug = "bai-viet-thu-nghiem-jodit-da-sua";
   const site = await context.newPage();
   const imageUrl = "/images/partners/vtv.png";
   const videoUrl = "https://res.cloudinary.com/hef-cms-e2e/video/upload/hef/news/cms-test.mp4";
@@ -404,7 +642,7 @@ test("bài viết Jodit đồng bộ ảnh và video khi xuất bản, chỉnh s
   await expect(catalogDialog(page)).toHaveCount(0);
   let articleForm = page.getByRole("form", { name: "Thêm bài viết" });
   await field(articleForm, "title").fill(title);
-  await field(articleForm, "slug").fill(slug);
+  await expect(articleForm.getByLabel("Đường dẫn từ tiêu đề")).toHaveValue("/news/" + slug);
   await field(articleForm, "categoryId").selectOption({ label: category });
   await field(articleForm, "excerpt").fill("Tóm tắt từ trình soạn thảo kiểm thử.");
   let editor = articleForm.getByLabel("Soạn nội dung bài viết", { exact: true });
@@ -431,12 +669,24 @@ test("bài viết Jodit đồng bộ ảnh và video khi xuất bản, chỉnh s
     pendingVideo.resolve();
   }
   await expect(editor.locator("video")).toHaveAttribute("src", videoUrl);
+  await articleForm.getByRole("button", { name: "Xem trước bài viết", exact: true }).click();
+  const preview = page.getByRole("dialog", { name: "Xem trước bài viết", exact: true });
+  await expect(preview.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  await expect(preview.getByRole("contentinfo")).toBeVisible();
+  await expect(preview.getByRole("complementary")).toBeVisible();
+  await expect(preview.getByText("Tóm tắt từ trình soạn thảo kiểm thử.", { exact: true })).toBeVisible();
+  await expect(preview.getByText(/Đoạn đầu tiên từ Jodit/)).toBeVisible();
+  await expect(preview.getByAltText("Ảnh minh họa")).toHaveAttribute("src", imageUrl);
+  await expect(preview.locator(`video[src="${videoUrl}"]`)).toHaveJSProperty("controls", true);
+  await preview.getByRole("button", { name: "Đóng bản xem trước" }).click();
+  await expect(editor).toBeVisible();
   await saveNewsRecord(page, articleForm);
   expect((await site.goto(`/news/${slug}`))?.status()).toBe(404);
 
   articleForm = await editNewsRecord(page, title);
   await page.reload();
   await field(articleForm, "title").fill(updated);
+  await expect(articleForm.getByLabel("Đường dẫn từ tiêu đề")).toHaveValue("/news/" + updatedSlug);
   await field(articleForm, "status").selectOption("PUBLISHED");
   editor = articleForm.getByLabel("Soạn nội dung bài viết", { exact: true });
   await expect(editor.getByAltText("Ảnh minh họa")).toBeVisible();
@@ -445,6 +695,7 @@ test("bài viết Jodit đồng bộ ảnh và video khi xuất bản, chỉnh s
   await page.keyboard.insertText("Cập nhật từ Jodit. ");
   await saveNewsRecord(page, articleForm);
   await site.reload();
+  await expect(site).toHaveURL("/news/" + updatedSlug);
   await expect(site.getByRole("heading", { name: updated, exact: true })).toBeVisible();
   await expect(site.getByText(/Cập nhật từ Jodit\./)).toBeVisible();
   await expect(site.getByAltText("Ảnh minh họa")).toHaveAttribute("src", imageUrl);
@@ -654,6 +905,7 @@ test("xóa hồ sơ đề cử khỏi danh sách và khỏi bản xem trước",
   await nominee.getByLabel("Tên cá nhân hoặc tập thể").fill(title);
   await nominee.getByLabel("Hạng mục đề cử").fill("Sáng kiến phát triển");
   await nominee.getByLabel("Thông tin giới thiệu").fill("Giới thiệu hồ sơ đề cử đã biên tập.");
+  await expect(preview.getByText(title, { exact: true })).toBeVisible();
   await saveSection(page);
   const site = await context.newPage();
   await site.goto("/awards");
@@ -674,9 +926,13 @@ test("logo có sẵn chữ và thông tin chia sẻ đồng bộ từ CMS ra web
   const logoMode = page.getByRole("combobox", { name: "Kiểu logo", exact: true });
   const logo = page.getByLabel("Logo website", { exact: true });
   const brandTitle = await page.getByLabel("Tên hiển thị", { exact: true }).inputValue();
-  const brandSubtitle = await page.getByLabel("Tên phụ", { exact: true }).inputValue();
+  const brandSubtitle = await page.getByLabel("Tên tiếng Việt / tên phụ", { exact: true }).inputValue();
   const originalLogo = await logo.inputValue();
   const originalMode = await logoMode.inputValue();
+  const logoScale = page.getByRole("slider", { name: "Kích cỡ logo", exact: true });
+  const compactScale = page.getByRole("slider", { name: "Kích cỡ logo gọn trong CMS", exact: true });
+  const originalCompactScale = (await (await page.request.get("/api/site-settings")).json()).data.brand.compactLogoScale;
+  const originalScale = await logoScale.inputValue();
   const globalTitle = page.getByLabel("Tiêu đề mặc định", { exact: true });
   const globalDescription = page.getByRole("textbox", { name: "Mô tả mặc định", exact: true });
   const globalImage = page.getByLabel("Ảnh chia sẻ mặc định", { exact: true });
@@ -693,8 +949,10 @@ test("logo có sẵn chữ và thông tin chia sẻ đồng bộ từ CMS ra web
     await brandTab.click();
     await logoMode.selectOption("wordmark");
     await logo.fill("/images/partners/vtv.svg");
+    await logoScale.press("End");
+    await compactScale.press("Home");
     const preview = page.getByRole("complementary", { name: "Xem trước nhận diện" });
-    await expect(preview.getByRole("img", { name: brandSubtitle, exact: true })).toBeVisible();
+    await expect(preview.getByRole("img", { name: brandSubtitle, exact: true }).first()).toHaveCSS("scale", "2");
 
     await metadataTab.click();
     await globalTitle.fill("Diễn đàn Kinh tế Kỉ lục kiểm thử");
@@ -704,19 +962,38 @@ test("logo có sẵn chữ và thông tin chia sẻ đồng bộ từ CMS ra web
 
     await site.goto("/");
     const banner = site.getByRole("banner");
-    await expect(banner.getByRole("img", { name: brandSubtitle, exact: true })).toBeVisible();
+    await expect(banner.getByRole("img", { name: brandSubtitle, exact: true })).toHaveCSS("scale", "2");
     await expect(banner.getByText(brandTitle, { exact: true })).toHaveCount(0);
     await expect(site.getByRole("contentinfo").getByRole("img", { name: brandSubtitle, exact: true })).toBeVisible();
     await expect(site).toHaveTitle(/Diễn đàn Kinh tế Kỷ lục kiểm thử/);
     await expect(site.locator('meta[name="description"]')).toHaveAttribute("content", "Mô tả chia sẻ mặc định kiểm thử.");
     await expect(site.locator('meta[property="og:image"]')).toHaveAttribute("content", setupImage);
 
+    await site.goto("/admin/dashboard");
+    const adminBrand = site.getByRole("link", { name: "Tổng quan quản trị", exact: true });
+    await expect(adminBrand.getByText("Quản trị REF")).toBeVisible();
+    const adminLogo = adminBrand.getByRole("img");
+    await expect(adminLogo).toHaveAttribute("src", "/images/partners/vtv.svg");
+    await expect(adminLogo).toHaveCSS("scale", "0.75");
+    await site.goto("/login");
+    const loginLogo = site.getByRole("img", { name: brandSubtitle, exact: true });
+    await expect(loginLogo).toHaveAttribute("src", "/images/partners/vtv.svg");
+    await expect(loginLogo).toHaveCSS("scale", "2");
+    await expect(site.locator('link[rel="icon"]')).toHaveAttribute("href", /favicon\.ico/);
+
     await brandTab.click();
     await logoMode.selectOption("icon");
     await saveSiteSettings();
-    await site.reload();
+    await site.goto("/");
     await expect(banner.getByText(brandTitle, { exact: true })).toBeVisible();
     await expect(banner.locator('img[src="/images/partners/vtv.svg"]')).toHaveAttribute("alt", "");
+
+    await logo.fill("");
+    await saveSiteSettings();
+    await site.goto("/login");
+    await expect(site.locator('img[src="/images/brand/ref-mark.png"]')).toBeVisible();
+    await site.goto("/admin/dashboard");
+    await expect(site.getByRole("link", { name: "Tổng quan quản trị", exact: true }).locator('img[src="/images/brand/ref-mark.png"]')).toBeVisible();
 
     await page.goto("/admin/pages/contact");
     await metadataTab.click();
@@ -752,12 +1029,177 @@ test("logo có sẵn chữ và thông tin chia sẻ đồng bộ từ CMS ra web
   } finally {
     await page.goto("/admin/settings");
     await logoMode.selectOption(originalMode);
+    await logoScale.evaluate((slider: HTMLInputElement, scale) => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(slider, scale);
+      slider.dispatchEvent(new Event("input", { bubbles: true }));
+    }, originalScale);
+    if (originalCompactScale == null) {
+      await page.getByRole("button", { name: "Dùng kích cỡ logo chung", exact: true }).click();
+    } else {
+      await compactScale.evaluate((slider: HTMLInputElement, scale) => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(slider, String(scale));
+        slider.dispatchEvent(new Event("input", { bubbles: true }));
+      }, originalCompactScale);
+    }
     await logo.fill(originalLogo);
     await metadataTab.click();
     await globalTitle.fill(originalMeta[0]);
     await globalDescription.fill(originalMeta[1]);
     await globalImage.fill(originalMeta[2]);
     await saveSiteSettings();
+    await site.close();
+  }
+});
+
+test("nhận diện mới được dùng đồng thời trên website, CMS và đăng nhập", async ({ page, context }) => {
+  const site = await context.newPage();
+  await page.goto("/admin/settings");
+  const shortName = page.getByLabel("Tên viết tắt", { exact: true });
+  const subtitle = page.getByLabel("Tên tiếng Việt / tên phụ", { exact: true });
+  const slogan = page.getByLabel("Khẩu hiệu", { exact: true });
+  const icon = page.getByLabel("Biểu tượng tab và CMS", { exact: true });
+  const bodyFont = page.getByRole("combobox", { name: "Kiểu chữ nội dung", exact: true });
+  const color = page.getByRole("textbox", { name: /mã màu.*chủ đạo/i });
+  const fields = [shortName, subtitle, slogan, icon, bodyFont, color];
+  const original = await Promise.all(fields.map((field) => field.inputValue()));
+  const save = async () => {
+    await page.getByRole("button", { name: "Lưu cấu hình", exact: true }).click();
+    await expect(page.getByText("Đã lưu thay đổi", { exact: true })).toBeVisible();
+  };
+
+  try {
+    await shortName.fill("REF QA");
+    await subtitle.fill("Diễn đàn Kiểm thử đồng bộ");
+    await slogan.fill("Khẩu hiệu kiểm thử nhận diện");
+    await icon.fill("/images/partners/vtv.png");
+    await bodyFont.selectOption("arial");
+    await color.fill("#274e77");
+    const preview = page.getByRole("complementary", { name: "Xem trước nhận diện" });
+    await expect(preview.getByText("Quản trị REF QA", { exact: true })).toBeVisible();
+    await save();
+    await expect(page.getByRole("link", { name: "Tổng quan quản trị" }).getByText("Quản trị REF QA")).toBeVisible();
+
+    for (const path of ["/", "/admin/dashboard", "/login"]) {
+      await site.goto(path);
+      await expect(site.locator('link[rel="icon"]')).toHaveAttribute("href", /vtv\.png$/);
+      await expect.poll(() => site.locator("body").evaluate((body) => getComputedStyle(body).getPropertyValue("--primary").trim())).toBe("#274e77");
+      await expect.poll(() => site.locator("body").evaluate((body) => getComputedStyle(body).fontFamily)).toMatch(/^Arial/i);
+    }
+    await expect(site.getByText("Đăng nhập CMS REF QA", { exact: true })).toBeVisible();
+    await expect(site.getByText("Khẩu hiệu kiểm thử nhận diện", { exact: true })).toBeVisible();
+    await site.goto("/admin/dashboard");
+    await expect(site.getByRole("banner").getByText("Diễn đàn Kiểm thử đồng bộ")).toBeVisible();
+    await expect(site.getByRole("link", { name: "Tổng quan quản trị" }).locator('img[src="/images/partners/vtv.png"]')).toBeVisible();
+    await site.goto("/about/council");
+    await expect(site.getByRole("heading", { name: "Hội đồng Diễn đàn Kiểm thử đồng bộ", exact: true })).toBeVisible();
+    await site.goto("/about/executive");
+    await expect(site.getByRole("heading", { name: "Ban Điều hành Diễn đàn Kiểm thử đồng bộ", exact: true })).toBeVisible();
+    await site.goto("/forum/2026");
+    await expect(site).toHaveTitle(/Kỳ Diễn đàn Kiểm thử đồng bộ 2026/);
+    await site.goto("/admin/inbox");
+    await expect(site.getByRole("heading", { name: "Hộp thư liên hệ" })).toHaveCSS("color", "rgb(39, 78, 119)");
+  } finally {
+    for (const [index, field] of fields.entries()) {
+      if (field === bodyFont) await bodyFont.selectOption(original[index]);
+      else await field.fill(original[index]);
+    }
+    await save();
+    await site.close();
+  }
+});
+
+test("gắn quảng cáo từ danh mục và đồng bộ khi sửa trên nhiều bài", async ({ page, context }) => {
+  const [article, other] = (await getCatalog(page)).news.filter(({ status }) => status === "PUBLISHED");
+  const text = "Quảng cáo kiểm thử dùng chung";
+  const imageUrl = "/images/partners/vtv.png";
+  const site = await context.newPage();
+  const adsPath = "/admin/data?tab=news-ads";
+  const ads = site.getByRole("region", { name: "Quảng cáo", exact: true });
+  const ad = ads.getByRole("link", { name: text, exact: true });
+  const selection = page.getByLabel("Quảng cáo của bài viết");
+  const restoreDefaults: string[] = [];
+  const openEditor = (id: string) => page.goto("/admin/data/news/" + id);
+  const saveArticle = async () => {
+    await page.getByRole("button", { name: "Lưu bài viết", exact: true }).click();
+    await expect(page).toHaveURL("/admin/data?tab=news");
+  };
+
+  try {
+    await page.goto("/admin/data?tab=news");
+    await page.getByRole("link", { name: "Quảng cáo tin tức" }).click();
+    await expect(page).toHaveURL(adsPath);
+    await page.getByRole("button", { name: "Thêm quảng cáo", exact: true }).click();
+    let dialog = catalogDialog(page);
+    await field(dialog, "title").fill(text);
+    await field(dialog, "href").fill("/projects");
+    await field(dialog, "visible").check();
+    await page.route("**/api/admin/media/images", (route) => route.fulfill({ json: { data: { url: imageUrl } } }));
+    const chooser = page.waitForEvent("filechooser");
+    await dialog.getByRole("button", { name: "Thêm ảnh", exact: true }).click();
+    await (await chooser).setFiles({ name: "banner.png", mimeType: "image/png", buffer: Buffer.from("fixture") });
+    await expect(field(dialog, "imageUrl")).toHaveValue(imageUrl);
+    await saveRecord(dialog);
+
+    await site.goto("/news/" + other.slug);
+    await expect(ad).toHaveCount(0);
+
+    for (const item of [article, other]) {
+      await openEditor(item.id);
+      if (await selection.inputValue() === "default") restoreDefaults.push(item.id);
+      await selection.selectOption("selected");
+      await page.getByRole("checkbox", { name: text, exact: true }).check();
+      if (item === article) {
+        await page.getByRole("button", { name: "Xem trước bài viết", exact: true }).click();
+        const preview = page.getByRole("dialog", { name: "Xem trước bài viết" });
+        await expect(preview.getByRole("link", { name: text, exact: true })).toHaveAttribute("href", "/projects");
+        await preview.getByRole("button", { name: "Đóng bản xem trước" }).click();
+      }
+      await saveArticle();
+      await site.goto("/news/" + item.slug);
+      await expect(ad.locator("img")).toHaveAttribute("src", /vtv\.png/);
+      await expect(ad).toHaveAttribute("href", "/projects");
+    }
+
+    await site.goto("/news/" + article.slug);
+    await expect(ads).toHaveCSS("position", "sticky");
+    const heights = await ads.getByRole("link").evaluateAll((links) => links.map((link) => link.getBoundingClientRect().height));
+    await site.locator("article").evaluate((content) => { content.style.minHeight = "4000px"; });
+    expect(await ads.getByRole("link").evaluateAll((links) => links.map((link) => link.getBoundingClientRect().height))).toEqual(heights);
+    const stickyTop = await ads.evaluate((section) => {
+      window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top + 250, behavior: "instant" });
+      return parseFloat(getComputedStyle(section).top);
+    });
+    await expect.poll(() => ads.evaluate((section) => Math.round(section.getBoundingClientRect().top))).toBe(stickyTop);
+
+    await page.goto(adsPath);
+    dialog = await editRecord(page, text);
+    await field(dialog, "href").fill("/awards");
+    await saveRecord(dialog);
+    dialog = await editRecord(page, text);
+    await expect(field(dialog, "visible")).toBeChecked();
+    await expect(field(dialog, "imageUrl")).toHaveValue(imageUrl);
+    await dialog.getByRole("button", { name: "Đóng", exact: true }).click();
+    for (const item of [article, other]) {
+      await site.goto("/news/" + item.slug);
+      await expect(ad).toHaveAttribute("href", "/awards");
+    }
+    await ad.click();
+    await expect(site).toHaveURL("/awards");
+
+    await page.goto(adsPath);
+    await deleteRecord(page, text);
+    for (const item of [article, other]) {
+      await site.goto("/news/" + item.slug);
+      await expect(ad).toHaveCount(0);
+    }
+  } finally {
+    await page.goto(adsPath);
+    if (await page.getByRole("button", { name: "Xóa " + text, exact: true }).count()) await deleteRecord(page, text);
+    for (const id of restoreDefaults) {
+      await openEditor(id);
+      await selection.selectOption("default");
+      await saveArticle();
+    }
     await site.close();
   }
 });
@@ -839,4 +1281,142 @@ test("xóa dự án mẫu đang được chọn hiển thị không đưa lại 
   expect((await site.goto(`/projects/${record.slug}`))?.status()).toBe(404);
   await patchSection(page, "/api/projects/directory", { visibleIds: null });
   await site.close();
+});
+
+﻿
+test("CMS giữ nguyên bảng màu chủ động chọn trùng với bảng màu của phiên bản cũ", async ({ page, context }) => {
+  await page.goto("/admin/settings");
+  const labels = ["Màu chủ đạo", "Màu điểm nhấn", "Nền trang", "Nền thẻ", "Màu chữ"];
+  const colors = ["#3921a4", "#6854c0", "#f9f8ff", "#ffffff", "#211943"];
+  const fields = labels.map((label) => page.getByLabel(`Mã màu · ${label}`, { exact: true }));
+  const original = await Promise.all(fields.map((field) => field.inputValue()));
+  const site = await context.newPage();
+  async function saveColors(values: string[]) {
+    for (const [index, field] of fields.entries()) await field.fill(values[index]);
+    await page.getByRole("button", { name: "Lưu cấu hình", exact: true }).click();
+    await expect(page.getByText("Đã lưu thay đổi", { exact: true })).toBeVisible();
+  }
+
+  try {
+    await saveColors(colors);
+    await page.reload();
+    await expect(fields[0]).toHaveValue(colors[0]);
+    await site.goto("/login");
+    await expect.poll(() => site.locator("body").evaluate((body) => getComputedStyle(body).getPropertyValue("--primary").trim())).toBe(colors[0]);
+  } finally {
+    await saveColors(original);
+    await site.close();
+  }
+});
+
+
+test("gửi yêu cầu ở trang Liên hệ và cập nhật trạng thái trong Hộp thư CMS", async ({ page, context }) => {
+  const site = await context.newPage();
+  const message = `Gửi từ trang Liên hệ - kiểm thử ${Date.now()}`;
+  try {
+    await site.goto("/contact?loai=dien-gia#contact-form");
+    const form = site.locator("#contact-form");
+    const requestType = await form.getByRole("combobox").inputValue();
+    const requiredFields = form.locator('input[required]:not([type="email"])');
+    await requiredFields.nth(0).fill("Người gửi kiểm thử");
+    await requiredFields.nth(1).fill("Đơn vị kiểm thử REF");
+    await requiredFields.nth(2).fill("0900000012");
+    await form.locator('input[type="email"]').fill("sender-e2e@example.test");
+    await form.locator("textarea").fill(message);
+    await form.getByRole("checkbox").check();
+    await form.getByRole("button", { name: "Gửi yêu cầu chính thức" }).click();
+    await expect(site.getByText("Gửi Yêu Cầu Thành Công!", { exact: true })).toBeVisible();
+
+    await page.goto("/admin/inbox");
+    const entry = page.locator("article").filter({ hasText: message });
+    await expect(entry.getByRole("heading", { name: requestType, exact: true })).toBeVisible();
+    await entry.getByRole("button", { name: "Đánh dấu đã xử lý" }).click();
+    await expect(entry.getByText("Đã xử lý", { exact: true })).toBeVisible();
+    await page.reload();
+    await expect(entry.getByText("Đã xử lý", { exact: true })).toBeVisible();
+  } finally {
+    await site.close();
+  }
+});
+
+test("xem trước toàn trang với ảnh nền và nội dung chưa lưu", async ({ page, context }) => {
+  await openSection(page, "projects", "hero");
+  const site = await context.newPage();
+  const title = "Dự án nháp kiểm thử REF";
+  const image = "/images/partners/vtv.png";
+  try {
+    await page.getByLabel("Tiêu đề hiển thị").fill(title);
+    await page.getByRole("textbox", { name: "Ảnh nền", exact: true }).fill(image);
+    await page.getByRole("button", { name: "Toàn trang", exact: true }).click();
+    const preview = page.frameLocator("#cms-section-preview iframe");
+    await expect(preview.getByRole("heading", { name: title, exact: true })).toBeVisible();
+    await expect(preview.getByRole("banner")).toBeVisible();
+    await expect(preview.getByRole("contentinfo")).toBeVisible();
+    await expect(preview.locator("main section img").first()).toHaveAttribute("src", /vtv\.png/);
+    await site.goto("/projects");
+    await expect(site.getByRole("heading", { name: title, exact: true })).toHaveCount(0);
+  } finally {
+    await site.close();
+  }
+});
+
+test("Nhận diện giữ bản nháp khi hai tab lưu cấu hình cùng lúc", async ({ page, context }) => {
+  const other = await context.newPage();
+  const save = (target: Page) => target.getByRole("button", { name: "Lưu cấu hình", exact: true }).click();
+  const slogan = (target: Page) => target.getByLabel("Khẩu hiệu", { exact: true });
+  await page.goto("/admin/settings");
+  await other.goto("/admin/settings");
+  const original = await slogan(page).inputValue();
+  try {
+    await slogan(page).fill("Khẩu hiệu đã lưu trước");
+    await save(page);
+    await expect(page.getByText("Đã lưu thay đổi", { exact: true })).toBeVisible();
+    await slogan(other).fill("Khẩu hiệu từ phiên lưu sau");
+    await save(other);
+    await expect(other.getByText(/Cấu hình đã được lưu ở phiên khác/)).toBeVisible();
+    await expect(slogan(other)).toHaveValue("Khẩu hiệu từ phiên lưu sau");
+    await page.reload();
+    await expect(slogan(page)).toHaveValue("Khẩu hiệu đã lưu trước");
+  } finally {
+    await slogan(page).fill(original);
+    await save(page);
+    await expect(page.getByText("Đã lưu thay đổi", { exact: true })).toBeVisible();
+    await other.close();
+  }
+});
+
+test("lịch từng kỳ Diễn đàn đồng bộ với trang đang chọn và dữ liệu sự kiện", async ({ page, context }) => {
+  const api = "/api/forum/hero";
+  const original = (await (await page.request.get(api)).json()).data.props;
+  const preview = await openSection(page, "forum", "hero");
+  const site = await context.newPage();
+  try {
+    await page.getByRole("textbox", { name: "Năm của kỳ mới", exact: true }).fill("2030");
+    await page.getByRole("button", { name: "Thêm kỳ diễn đàn", exact: true }).click();
+    await page.getByLabel("Bắt đầu (giờ Việt Nam)", { exact: true }).fill("2030-11-19T08:30");
+    await page.getByLabel("Kết thúc (giờ Việt Nam)", { exact: true }).fill("2030-11-19T17:00");
+    await page.getByRole("textbox", { name: "Tên kỳ diễn đàn", exact: true }).fill("Kỳ Diễn đàn kiểm thử 2030");
+    await page.getByRole("textbox", { name: "Tên địa điểm", exact: true }).fill("Trung tâm hội nghị kiểm thử");
+    await page.getByRole("textbox", { name: "Tỉnh hoặc thành phố", exact: true }).fill("Đà Nẵng");
+    await page.getByRole("textbox", { name: "Website đơn vị tổ chức", exact: true }).fill("https://example.test/ref");
+    await page.getByRole("combobox", { name: "Kỳ hiển thị ở trang Diễn đàn" }).selectOption("2030");
+    await expect(preview.getByRole("heading", { name: "Kỳ Diễn đàn kiểm thử 2030" })).toBeVisible();
+    await saveSection(page);
+    for (const path of ["/forum", "/forum/2030"]) {
+      await site.goto(path);
+      await expect(site.getByText(/Trung tâm hội nghị kiểm thử · Đà Nẵng/)).toBeVisible();
+      const event = JSON.parse(await site.locator('script[type="application/ld+json"]').textContent() ?? "{}");
+      expect(event).toMatchObject({
+        startDate: "2030-11-19T08:30:00+07:00",
+        endDate: "2030-11-19T17:00:00+07:00",
+        location: { name: "Trung tâm hội nghị kiểm thử", address: { addressLocality: "Đà Nẵng" } },
+        organizer: { url: "https://example.test/ref" },
+      });
+    }
+    await site.goto("/forum/2026");
+    await expect(site.getByRole("heading", { name: "Kỳ Diễn đàn kiểm thử 2030" })).toHaveCount(0);
+  } finally {
+    await patchSection(page, api, { activeForumYear: original.activeForumYear ?? 2026, forumCalendars: original.forumCalendars ?? {} });
+    await site.close();
+  }
 });
