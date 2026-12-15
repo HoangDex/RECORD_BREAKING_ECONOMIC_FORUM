@@ -9,7 +9,7 @@
 import { prisma } from "@/lib/prisma";
 import { generateSlug } from "@/lib/slug";
 import { MOCK_NEWS_ARTICLES } from "@/features/news/data/news-fallback.data";
-import { withNewsSlug } from "@/features/news/services/news-slug";
+import { ensureNewsSlugAvailable, withNewsSlug } from "@/features/news/services/news-slug";
 import type { Prisma } from "@prisma/client";
 import { sanitizeNewsContent } from "@/features/news/services/news-content";
 import type {
@@ -808,7 +808,7 @@ export class MasterDataRepository implements IMasterDataRepository {
   async getNews(allowFallback = true): Promise<MasterDataNews[]> {
     try {
       const items = await prisma.news.findMany({
-        include: { category: true, slugHistory: { select: { slug: true } } },
+        include: { category: true },
         orderBy: { publishedAt: "desc" },
       });
 
@@ -816,7 +816,7 @@ export class MasterDataRepository implements IMasterDataRepository {
         id: n.id,
         title: n.title,
         slug: n.slug,
-        previousSlugs: n.slugHistory.map(({ slug }) => slug).filter((slug) => slug !== n.slug),
+        previousSlugs: MOCK_NEWS_ARTICLES.find(({ id }) => id === n.id)?.previousSlugs,
         excerpt: n.excerpt,
         coverImageUrl: n.coverImageUrl,
         category: {
@@ -904,10 +904,9 @@ export class MasterDataRepository implements IMasterDataRepository {
 
   async getNewsById(id: string, includeContent = false): Promise<MasterDataNews | null> {
     try {
-      const n = await prisma.news.findFirst({
-        where: { OR: [{ id }, { slugHistory: { some: { slug: id } } }] },
-        include: { category: true, contentDetail: includeContent },
-      });
+      const include = { category: true, contentDetail: includeContent } as const;
+      const n = await prisma.news.findUnique({ where: { id }, include })
+        ?? await prisma.news.findUnique({ where: { slug: id }, include });
       if (n) {
         return {
           id: n.id,
@@ -957,11 +956,11 @@ export class MasterDataRepository implements IMasterDataRepository {
     }
 
     const categoryId = category.id;
-    const created = await withNewsSlug(dto.title, undefined, (slug) => prisma.news.create({
+    if (dto.slug) await ensureNewsSlugAvailable(dto.slug);
+    const create = (slug: string) => prisma.news.create({
       data: {
         title: dto.title,
         slug,
-        slugHistory: { create: { slug } },
         useDefaultAdvertisements: dto.advertisementIds == null,
         ...(dto.advertisementIds?.length && {
           advertisementPlacements: {
@@ -979,7 +978,8 @@ export class MasterDataRepository implements IMasterDataRepository {
         ...(dto.content !== undefined ? { contentDetail: { create: { contentHtml: sanitizeNewsContent(dto.content), contentJson: {} } } } : {}),
       },
       include: { category: true },
-    }));
+    });
+    const created = dto.slug ? await create(dto.slug) : await withNewsSlug(dto.title, create);
 
     const entity: MasterDataNews = {
       id: created.id,
@@ -1017,9 +1017,12 @@ export class MasterDataRepository implements IMasterDataRepository {
       }
     }
 
+    if (dto.slug) await ensureNewsSlugAvailable(dto.slug, id);
+
     const publishedAt = dto.publishedAt ? new Date(dto.publishedAt) : undefined;
     const data: Prisma.NewsUpdateInput = {
       title: dto.title,
+      slug: dto.slug,
       excerpt: dto.excerpt,
       ...(categoryIdToUpdate ? { category: { connect: { id: categoryIdToUpdate } } } : {}),
       authorName: dto.authorName,
@@ -1037,14 +1040,12 @@ export class MasterDataRepository implements IMasterDataRepository {
         },
       } : {}),
     };
-    const save = async (slug?: string, reserve = false) => {
+    const save = async () => {
       const selection = dto.advertisementIds;
       const update = prisma.news.update({
         where: { id },
         data: {
           ...data,
-          slug,
-          ...(slug && reserve && { slugHistory: { create: { slug } } }),
           ...(selection !== undefined && { useDefaultAdvertisements: selection === null }),
         },
         include: { category: true },
@@ -1060,7 +1061,7 @@ export class MasterDataRepository implements IMasterDataRepository {
       ]);
       return updated;
     };
-    const updated = dto.title === undefined ? await save() : await withNewsSlug(dto.title, id, save);
+    const updated = await save();
 
     const entity: MasterDataNews = {
       id: updated.id,

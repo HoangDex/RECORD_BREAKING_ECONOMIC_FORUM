@@ -203,15 +203,14 @@ async function main() {
 
   for (const article of MOCK_NEWS_ARTICLES) {
     const existing = await prisma.news.findFirst({
-      where: { OR: [{ id: article.id }, { slugHistory: { some: { slug: article.legacySlug } } }] },
+      where: { OR: [{ id: article.id }, { slug: { in: [article.slug, article.legacySlug] } }] },
       select: { id: true },
     });
     if (existing) continue;
-    await withNewsSlug(article.title, undefined, (slug) => prisma.news.create({
+    await withNewsSlug(article.title, (slug) => prisma.news.create({
       data: {
         id: article.id,
         slug,
-        slugHistory: { create: [...new Set([slug, article.legacySlug])].map((value) => ({ slug: value })) },
         title: article.title,
         excerpt: article.sapo,
         status: "PUBLISHED",

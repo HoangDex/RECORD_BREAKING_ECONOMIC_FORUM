@@ -128,6 +128,7 @@ export interface MasterDataNews {
 
 export interface CreateNewsDTO {
   advertisementIds?: string[] | null;
+  slug?: string;
   title: string;
   excerpt: string;
   categoryId?: number;

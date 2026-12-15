@@ -642,7 +642,7 @@ test("bài viết Jodit đồng bộ ảnh và video khi xuất bản, chỉnh s
   await expect(catalogDialog(page)).toHaveCount(0);
   let articleForm = page.getByRole("form", { name: "Thêm bài viết" });
   await field(articleForm, "title").fill(title);
-  await expect(articleForm.getByLabel("Đường dẫn từ tiêu đề")).toHaveValue("/news/" + slug);
+  await expect(articleForm.getByLabel("Tên trong đường dẫn")).toHaveValue(slug);
   await field(articleForm, "categoryId").selectOption({ label: category });
   await field(articleForm, "excerpt").fill("Tóm tắt từ trình soạn thảo kiểm thử.");
   let editor = articleForm.getByLabel("Soạn nội dung bài viết", { exact: true });
@@ -686,7 +686,7 @@ test("bài viết Jodit đồng bộ ảnh và video khi xuất bản, chỉnh s
   articleForm = await editNewsRecord(page, title);
   await page.reload();
   await field(articleForm, "title").fill(updated);
-  await expect(articleForm.getByLabel("Đường dẫn từ tiêu đề")).toHaveValue("/news/" + updatedSlug);
+  await expect(articleForm.getByLabel("Tên trong đường dẫn")).toHaveValue(slug);
   await field(articleForm, "status").selectOption("PUBLISHED");
   editor = articleForm.getByLabel("Soạn nội dung bài viết", { exact: true });
   await expect(editor.getByAltText("Ảnh minh họa")).toBeVisible();
@@ -695,11 +695,17 @@ test("bài viết Jodit đồng bộ ảnh và video khi xuất bản, chỉnh s
   await page.keyboard.insertText("Cập nhật từ Jodit. ");
   await saveNewsRecord(page, articleForm);
   await site.reload();
-  await expect(site).toHaveURL("/news/" + updatedSlug);
+  await expect(site).toHaveURL("/news/" + slug);
   await expect(site.getByRole("heading", { name: updated, exact: true })).toBeVisible();
   await expect(site.getByText(/Cập nhật từ Jodit\./)).toBeVisible();
   await expect(site.getByAltText("Ảnh minh họa")).toHaveAttribute("src", imageUrl);
   await expect(site.locator(`video[src="${videoUrl}"]`)).toHaveJSProperty("controls", true);
+
+  articleForm = await editNewsRecord(page, updated);
+  await articleForm.getByLabel("Tên trong đường dẫn").fill(updatedSlug);
+  await saveNewsRecord(page, articleForm);
+  await site.goto("/news/" + updatedSlug);
+  await expect(site.getByRole("heading", { name: updated, exact: true })).toBeVisible();
 
   await page.goto("/admin/data?tab=news-categories");
   dialog = await editRecord(page, category);

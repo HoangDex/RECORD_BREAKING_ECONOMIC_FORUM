@@ -39,14 +39,16 @@ test("menu mobile phủ lên hero và giữ nguyên vị trí nội dung", async
 });
 
 
-test("đường dẫn mã và slug tin tức cũ chuyển về tiêu đề bài viết", async ({ page }) => {
-  const slug = "hop-bao-khoi-dong-chuoi-toa-dam-kinh-te-sang-tao-tu-di-san-thu-cong-my-nghe";
-  for (const alias of ["news_lat_2", "hop-bao-khoi-dong-toa-dam-thu-cong"]) {
-    await page.goto("/news/" + alias);
-    await expect(page).toHaveURL("/news/" + slug);
-    await expect(page.getByRole("heading", { name: /Họp Báo Khởi Động Chuỗi Tọa Đàm/ })).toBeVisible();
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp("/news/" + slug + "$"));
-  }
+test("đường dẫn mã và slug mẫu cũ chuyển về slug đang lưu của bài viết", async ({ page }) => {
+  await page.goto("/news/news_lat_2");
+  await expect(page.getByRole("heading", { name: /Họp Báo Khởi Động Chuỗi Tọa Đàm/ })).toBeVisible();
+  const savedPath = new URL(page.url()).pathname;
+  expect(savedPath).toMatch(/^\/news\/[^/]+$/);
+  expect(savedPath).not.toBe("/news/news_lat_2");
+  await page.goto("/news/hop-bao-khoi-dong-toa-dam-thu-cong");
+  await expect(page).toHaveURL(savedPath);
+  const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
+  expect(new URL(canonical!, page.url()).pathname).toBe(savedPath);
 });
 
 test("các bước xét giải thẳng hàng trên màn hình rộng", async ({ page }) => {

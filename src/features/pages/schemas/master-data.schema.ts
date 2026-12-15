@@ -90,6 +90,7 @@ export const updateOrganizationSchema = createOrganizationSchema.partial().exten
 // ==========================================
 export const createNewsSchema = z.object({
   advertisementIds: advertisementIdsSchema,
+  slug: optionalSlug,
   title: z.string().trim().min(3, "Tiêu đề bài viết tối thiểu 3 ký tự").max(255),
   excerpt: z.string().min(5, "Tóm tắt bài viết tối thiểu 5 ký tự"),
   categoryId: z.coerce.number().int().positive().optional(),

@@ -56,7 +56,9 @@ export function NewsEditorForm({ id, initialSlug, fields, settings, articles, ad
   const fieldsByName = new Map(fields.map((field) => [field.name, field]));
   const initialTitle = String(fieldsByName.get("title")?.value ?? "");
   const [title, setTitle] = useState(initialTitle);
-  const slug = title.trim() === initialTitle && initialSlug ? initialSlug : title.trim() ? newsSlugFromTitle(title) : "";
+  const [customSlug, setCustomSlug] = useState<string>();
+  const suggestedSlug = initialSlug ?? (title.trim() ? newsSlugFromTitle(title) : "");
+  const slug = customSlug?.trim() || suggestedSlug;
   const [usesDefaultAds, setUsesDefaultAds] = useState(initialAdvertisementIds === null);
   const [selectedAds, setSelectedAds] = useState(initialAdvertisementIds ?? []);
   const byAdId = new Map(advertisements.map((ad) => [ad.id, ad]));
@@ -124,6 +126,8 @@ export function NewsEditorForm({ id, initialSlug, fields, settings, articles, ad
     if (pending || uploading) return;
 
     const values: Record<string, unknown> = formValues(fields, new FormData(event.currentTarget), Boolean(id));
+    const requestedSlug = customSlug?.trim();
+    if (requestedSlug && requestedSlug !== initialSlug) values.slug = requestedSlug;
     const advertisementIds = usesDefaultAds ? null : selectedAds;
     if (JSON.stringify(advertisementIds) !== JSON.stringify(initialAdvertisementIds)) {
       values.advertisementIds = advertisementIds;
@@ -221,8 +225,14 @@ export function NewsEditorForm({ id, initialSlug, fields, settings, articles, ad
               <h2 id="news-publication-heading" className="font-semibold text-primary">Xuất bản</h2>
               {renderFields(publicationFields)}
               <label className="grid gap-1.5 text-sm font-medium">
-                Đường dẫn từ tiêu đề
-                <Input readOnly value={slug ? "/news/" + slug : ""} placeholder="Nhập tiêu đề để tạo đường dẫn" />
+                Tên trong đường dẫn
+                <Input
+                  name="slug"
+                  value={customSlug ?? suggestedSlug}
+                  maxLength={255}
+                  placeholder={suggestedSlug || "Nhập tiêu đề để tạo đường dẫn"}
+                  onChange={(event) => setCustomSlug(event.target.value)}
+                />
               </label>
             </section>
             <section aria-labelledby="news-details-heading" className="min-w-0 space-y-3 rounded-xl border border-border bg-card p-4">

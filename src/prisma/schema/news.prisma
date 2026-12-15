@@ -26,7 +26,6 @@ model News {
   readingTimeMinutes Int          @default(5)
   useDefaultAdvertisements Boolean @default(true)
   advertisementPlacements NewsAdvertisementPlacement[]
-  slugHistory        NewsSlug[]
   contentDetail      NewsContent? // Quan hệ 1:1 sang bảng nội dung nặng (CKEditor)
   publishedAt        DateTime?
   createdAt          DateTime     @default(now())
@@ -36,15 +35,6 @@ model News {
   @@index([categoryId])
   @@index([status, publishedAt])
   @@map("news")
-}
-
-model NewsSlug {
-  slug   String @id @db.VarChar(255)
-  newsId String
-  news   News   @relation(fields: [newsId], references: [id], onDelete: Cascade)
-
-  @@index([newsId])
-  @@map("news_slugs")
 }
 
 model NewsContent {

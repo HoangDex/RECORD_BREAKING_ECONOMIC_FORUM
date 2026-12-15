@@ -13,7 +13,6 @@ const cmsTables = [
   "news_advertisement_placements",
   "news_advertisements",
   "news_contents",
-  "news_slugs",
   "organizations",
   "pages",
   "project_categories",

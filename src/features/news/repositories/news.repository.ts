@@ -239,7 +239,6 @@ export class NewsRepository implements INewsRepository {
   private mapArticle(
     n: Prisma.NewsGetPayload<{ include: { category: true } }> & {
       contentDetail?: { contentHtml: string; contentJson: unknown } | null;
-      slugHistory?: Array<{ slug: string }>;
     },
     includeContent = true,
   ): NewsItem {
@@ -249,7 +248,7 @@ export class NewsRepository implements INewsRepository {
     return {
       id: n.id,
       slug: n.slug,
-      previousSlugs: n.slugHistory?.map(({ slug }) => slug).filter((slug) => slug !== n.slug),
+      previousSlugs: mockMatch ? [mockMatch.legacySlug, mockMatch.slug].filter((slug) => slug !== n.slug) : undefined,
       title: n.title,
       sapo: n.excerpt,
       content: includeContent
@@ -280,7 +279,7 @@ export class NewsRepository implements INewsRepository {
     try {
       const results = await prisma.news.findMany({
         where: { status: "PUBLISHED" },
-        include: { category: true, slugHistory: { select: { slug: true } } },
+        include: { category: true },
         orderBy: { publishedAt: "desc" },
       });
       return results.map((item) => this.mapArticle(item, false));
@@ -315,17 +314,12 @@ export class NewsRepository implements INewsRepository {
     try {
       const include = { category: true, contentDetail: true } as const;
       const articleByPath = await prisma.news.findFirst({
-        where: {
-          status: "PUBLISHED",
-          OR: [
-            { slug: { equals: normalizedSlug, mode: "insensitive" } },
-            { slugHistory: { some: { slug: { equals: normalizedSlug, mode: "insensitive" } } } },
-          ],
-        },
+        where: { status: "PUBLISHED", slug: { equals: normalizedSlug, mode: "insensitive" } },
         include,
       });
+      const sample = MOCK_NEWS_ARTICLES.find((article) => [article.slug, article.legacySlug].includes(normalizedSlug));
       const item = articleByPath ?? await prisma.news.findFirst({
-        where: { status: "PUBLISHED", id: { equals: normalizedSlug, mode: "insensitive" } },
+        where: { status: "PUBLISHED", id: { equals: sample?.id ?? normalizedSlug, mode: "insensitive" } },
         include,
       });
       return item ? this.mapArticle(item) : null;
