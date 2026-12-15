@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { siteConfig } from "@/config/site";
+import { SiteCustomFont } from "./site-custom-font";
 import { BrandLogo } from "@/components/icons/brand-logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,6 +46,8 @@ export function SiteBrandStyle({
       (color) => colorContrast(appearance.textColor, color) < 4.5
     );
   const previewLogo = brandLogoUrlSchema.safeParse(brand.logoUrl);
+  const previewIcon = brandLogoUrlSchema.safeParse(brand.iconUrl);
+  const previewBrand = { ...brand, logoUrl: previewLogo.success ? previewLogo.data : "", iconUrl: previewIcon.success ? previewIcon.data : "" };
 
   return (
     <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
@@ -102,6 +104,11 @@ export function SiteBrandStyle({
               Màu chữ và màu nền đang khá gần nhau. Chọn màu khác để dễ đọc hơn.
             </p>
           )}
+          <label className="block space-y-1.5 font-medium">
+            <span>Đường dẫn tệp font WOFF2</span>
+            <Input value={appearance.customFontUrl} placeholder="https://…/brand.woff2" onChange={(event) => onChange({ customFontUrl: event.target.value })} />
+          </label>
+          <p className="text-xs text-muted-foreground">Chọn Font thương hiệu cho tiêu đề hoặc nội dung. Máy chủ tệp font phải cho phép website tải font.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {fontFields.map(({ key, label }) => (
               <label key={key} className="block space-y-1.5 font-medium">
@@ -128,12 +135,13 @@ export function SiteBrandStyle({
       <aside aria-label="Xem trước nhận diện" className="min-w-0 space-y-2 xl:sticky xl:top-3">
         <h2 className="text-sm font-semibold">Xem trước nhận diện</h2>
         <div
-          style={getSiteAppearanceStyle(appearance)}
+          style={getSiteAppearanceStyle(appearance, true)}
           className="preview-viewport-isolated overflow-hidden rounded-xl border border-border bg-background font-sans text-foreground"
         >
+          <SiteCustomFont appearance={appearance} preview />
           <div className="border-b border-border bg-card px-4 py-3">
             <BrandLogo
-              brand={{ ...brand, logoUrl: previewLogo.success ? previewLogo.data : "" }}
+              brand={previewBrand}
               size="sm"
             />
           </div>
@@ -143,7 +151,7 @@ export function SiteBrandStyle({
                 Tin tức và hoạt động
               </h3>
               <p className="text-sm leading-relaxed">
-                {brand.slogan || `Cập nhật hoạt động của ${siteConfig.vietnameseName}.`}
+                {brand.slogan || `Cập nhật hoạt động của ${brand.subtitle}.`}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -151,6 +159,16 @@ export function SiteBrandStyle({
               <span className={buttonVariants({ size: "sm", variant: "secondary" })}>
                 Khám phá dự án
               </span>
+            </div>
+          </div>
+          <div className="grid gap-3 border-t border-border bg-card px-4 py-3 sm:grid-cols-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <BrandLogo variant="icon-only" size="sm" brand={previewBrand} />
+              <span className="min-w-0 text-sm font-semibold text-primary">Quản trị {brand.shortName}</span>
+            </div>
+            <div className="min-w-0 rounded-lg border border-border bg-background p-2 text-center">
+              <BrandLogo size="sm" brand={previewBrand} />
+              <p className="mt-1 text-xs font-medium">Đăng nhập CMS {brand.shortName}</p>
             </div>
           </div>
           <div className="border-t border-border bg-brand-footer px-4 py-3 text-sm">

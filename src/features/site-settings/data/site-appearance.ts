@@ -7,9 +7,11 @@ export const siteFonts = {
   },
   system: { label: "Kiểu chữ hệ điều hành", family: "system-ui, sans-serif" },
   arial: { label: "Arial", family: "Arial, sans-serif" },
+  georgia: { label: "Georgia", family: "Georgia, serif" },
+  custom: { label: "Font thương hiệu (WOFF2)", family: '"REF Custom", var(--font-hef-sans), Arial, sans-serif' },
 };
 
-export const siteFontKeys = ["be-vietnam-pro", "system", "arial"] as const;
+export const siteFontKeys = ["be-vietnam-pro", "system", "arial", "georgia", "custom"] as const;
 export const hexColorPattern = /^#[0-9a-f]{6}$/i;
 
 export const defaultSiteAppearance = {
@@ -20,6 +22,7 @@ export const defaultSiteAppearance = {
   textColor: "#102b43",
   bodyFont: "be-vietnam-pro",
   headingFont: "be-vietnam-pro",
+  customFontUrl: "",
 } as const;
 
 const previousDefaultPalettes = [
@@ -98,3 +101,6 @@ export function updateDefaultPalette(appearance: SiteAppearance): SiteAppearance
     ? { ...defaultSiteAppearance, bodyFont: appearance.bodyFont, headingFont: appearance.headingFont }
     : appearance;
 }
+
+export const defaultLogoScale = 100;
+export const logoScaleRange = { min: 75, max: 200, step: 5 };

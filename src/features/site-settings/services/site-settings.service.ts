@@ -7,25 +7,28 @@ import { siteSettingsRepository } from "../repositories/site-settings.repository
 import { siteSettingsSchema } from "../schemas/site-settings.schema";
 import type { SiteSettings } from "../types/site-settings.types";
 
+const settingsVersion = 1;
+
 export const siteSettingsService = {
-  async get(strict = false): Promise<SiteSettings> {
-    const parsed = siteSettingsSchema.safeParse(
-      await siteSettingsRepository.get().catch((error) => {
-        if (strict) throw error;
-        return null;
-      })
-    );
+  async getSnapshot(strict = true) {
+    const record = await siteSettingsRepository.get().catch((error) => {
+      if (strict) throw error;
+      return null;
+    });
+    const stored = record?.data;
+    const parsed = siteSettingsSchema.safeParse(stored);
     const settings = parsed.success ? parsed.data : defaultSiteSettings;
-    return {
+    const usesLegacyBrand = typeof stored !== "object" || !stored || !("settingsVersion" in stored);
+    const value: SiteSettings = {
       ...settings,
-      appearance: updateDefaultPalette(settings.appearance),
-      brand: {
+      appearance: usesLegacyBrand ? updateDefaultPalette(settings.appearance) : settings.appearance,
+      brand: usesLegacyBrand ? {
         ...settings.brand,
         title: /^heritage economy$/i.test(settings.brand.title)
           ? defaultSiteSettings.brand.title
           : replaceLegacySiteName(settings.brand.title),
         subtitle: replaceLegacySiteName(settings.brand.subtitle),
-      },
+      } : settings.brand,
       footer: {
         ...settings.footer,
         copyright: replaceLegacySiteName(settings.footer.copyright),
@@ -47,14 +50,19 @@ export const siteSettingsService = {
         }),
       },
     };
+    return { settings: value, revision: record?.updatedAt.toISOString() ?? null };
   },
 
-  async save(value: SiteSettings): Promise<void> {
-    await siteSettingsRepository.save(value);
+  async get(strict = false): Promise<SiteSettings> {
+    return (await siteSettingsService.getSnapshot(strict)).settings;
+  },
+
+  async save(value: SiteSettings, revision: string | null) {
+    return siteSettingsRepository.save({ ...value, settingsVersion }, revision);
   },
 };
 
-const readCachedSiteSettings = cachePublicRead("site-settings-v2", () => siteSettingsService.get(true), PUBLIC_BRAND_TAG);
+const readCachedSiteSettings = cachePublicRead("site-settings-v7", () => siteSettingsService.get(true), PUBLIC_BRAND_TAG);
 
 export function getPublicSiteSettings() {
   return readCachedSiteSettings().catch(() => defaultSiteSettings);

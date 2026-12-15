@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   distDir: process.env.CMS_E2E_DIST_DIR === "1" ? ".next-e2e" : ".next",
   async headers() {
     return [{

@@ -1,5 +1,8 @@
 export const siteConfig = {
   name: "Record Economic Forum",
+  shortName: "REF",
+  logoMark: "/images/brand/ref-mark.png",
+  logoWordmark: "/images/brand/ref-logo.webp",
   vietnameseName: "Diễn đàn Kinh tế Kỷ lục",
   slogan: "Di sản kiến tạo giá trị – Phát triển hướng tương lai",
   description:

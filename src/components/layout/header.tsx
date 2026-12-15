@@ -11,8 +11,9 @@ import { cn } from "@/lib/utils";
 import { TranslatedText, useLanguage, useTranslationPending } from "@/features/i18n/client";
 import type { SiteSettings } from "@/features/site-settings/types/site-settings.types";
 
-export function Header({ settings }: { settings: SiteSettings }) {
-  const pathname = usePathname();
+export function Header({ settings, previewPath }: { settings: SiteSettings; previewPath?: string }) {
+  const currentPath = usePathname();
+  const pathname = previewPath ?? currentPath;
   const [mobileMenu, setMobileMenu] = useState<"unopened" | "open" | "closed">("unopened");
   const mobileMenuOpen = mobileMenu === "open";
   const language = useLanguage();

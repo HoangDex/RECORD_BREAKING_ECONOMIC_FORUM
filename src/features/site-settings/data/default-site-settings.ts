@@ -1,14 +1,18 @@
 import { siteConfig } from "@/config/site";
 import type { SiteSettings } from "../types/site-settings.types";
-import { defaultSiteAppearance } from "./site-appearance";
+import { defaultLogoScale, defaultSiteAppearance } from "./site-appearance";
 
 export const defaultSiteSettings: SiteSettings = {
   appearance: defaultSiteAppearance,
   brand: {
     title: siteConfig.name.toUpperCase(),
     subtitle: siteConfig.vietnameseName,
+    shortName: siteConfig.shortName,
+    iconUrl: "",
     logoUrl: "",
-    logoMode: "icon",
+    logoMode: "wordmark",
+    logoScale: defaultLogoScale,
+    compactLogoScale: null,
     slogan: siteConfig.slogan,
   },
   metadata: { title: "", description: "", shareImage: "" },

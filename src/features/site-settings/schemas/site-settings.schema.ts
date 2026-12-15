@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { correctRecordForumSpelling } from "@/config/site";
-import { defaultSiteAppearance, hexColorPattern, siteFontKeys } from "../data/site-appearance";
+import { correctRecordForumSpelling, siteConfig } from "@/config/site";
+import { defaultLogoScale, defaultSiteAppearance, hexColorPattern, logoScaleRange, siteFontKeys } from "../data/site-appearance";
 
 export const publicLinkSchema = z
   .string()
@@ -23,10 +23,8 @@ export const brandLogoUrlSchema = z.union([
   publicLinkSchema.refine((value) => !value.startsWith("#")),
 ]);
 const hexColor = z.string().trim().regex(hexColorPattern, "Chọn màu hoặc nhập mã màu gồm 6 ký tự sau dấu #").toLowerCase();
-const font = z.union([
-  z.enum(siteFontKeys),
-  z.enum(["playfair", "georgia"]).transform(() => defaultSiteAppearance.headingFont),
-]);
+const font = z.union([z.enum(siteFontKeys), z.literal("playfair").transform(() => defaultSiteAppearance.headingFont)]);
+export const customFontUrlSchema = brandLogoUrlSchema.refine((value) => !value || /^[^<>"\s]+\.woff2(?:\?[^<>"\s]*)?$/i.test(value), "Dùng đường dẫn đến tệp WOFF2 qua HTTPS hoặc đường dẫn nội bộ");
 const appearanceSchema = z.object({
   primaryColor: hexColor.default(defaultSiteAppearance.primaryColor),
   accentColor: hexColor.default(defaultSiteAppearance.accentColor),
@@ -35,15 +33,20 @@ const appearanceSchema = z.object({
   textColor: hexColor.default(defaultSiteAppearance.textColor),
   bodyFont: font.default(defaultSiteAppearance.bodyFont),
   headingFont: font.default(defaultSiteAppearance.headingFont),
-});
+  customFontUrl: customFontUrlSchema.default(""),
+}).refine((value) => Boolean(value.customFontUrl) || ![value.bodyFont, value.headingFont].includes("custom"), { path: ["customFontUrl"], message: "Nhập đường dẫn WOFF2 để dùng font thương hiệu." });
 
 export const siteSettingsSchema = z.object({
   appearance: appearanceSchema.default(defaultSiteAppearance),
   brand: z.object({
     title,
     subtitle: title,
+    shortName: z.string().trim().min(1, "Nhập tên viết tắt").max(16).default(siteConfig.shortName),
+    iconUrl: brandLogoUrlSchema.default(""),
     logoUrl: brandLogoUrlSchema,
     logoMode: z.enum(["icon", "wordmark"]).default("icon"),
+    logoScale: z.number().int().min(logoScaleRange.min).max(logoScaleRange.max).default(defaultLogoScale),
+    compactLogoScale: z.number().int().min(logoScaleRange.min).max(logoScaleRange.max).nullish().default(null),
     slogan: z.string().trim().max(300),
   }),
   metadata: z.object({

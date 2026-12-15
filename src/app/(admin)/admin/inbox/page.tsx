@@ -5,7 +5,7 @@ import { contactService } from "@/features/contact/services/contact.service";
 import { FormSubmitButton } from "@/components/ui/form-submit-button";
 import { formatDateTimeVN } from "@/lib/format-date";
 
-export const metadata = { title: "Hộp thư liên hệ | Quản trị HEF" };
+export const metadata = { title: "Hộp thư liên hệ" };
 
 export default async function AdminInboxPage() {
   const user = await getCmsUser();
@@ -15,23 +15,23 @@ export default async function AdminInboxPage() {
   const entries = await contactService.getInbox().catch(() => null);
   return (
     <div className="max-w-5xl space-y-4">
-      <h1 className="font-serif text-2xl font-bold text-[#0D4838] sm:text-3xl">Hộp thư liên hệ</h1>
+      <h1 className="font-serif text-2xl font-bold text-brand-primary-text sm:text-3xl">Hộp thư liên hệ</h1>
       {entries === null && <p role="alert">Chưa tải được hộp thư. Thử tải lại trang.</p>}
       {entries?.length === 0 && <p>Chưa có yêu cầu liên hệ.</p>}
       {entries?.map((entry) => (
         <article
           key={entry.id}
-          className="space-y-3 rounded-xl border border-[#dfd7c8] bg-white p-5"
+          className="space-y-3 rounded-xl border border-border bg-card p-5"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="font-bold text-[#0D4838]">{entry.requestType}</h2>
-              <p className="text-xs text-[#4A5E57]">
+              <h2 className="font-bold text-brand-primary-text">{entry.requestType}</h2>
+              <p className="text-xs text-muted-foreground">
                 {entry.trackingCode} · {formatDateTimeVN(entry.receivedAt)}
               </p>
             </div>
             {entry.processedAt ? (
-              <span className="text-sm text-[#0D4838]">Đã xử lý</span>
+              <span className="text-sm text-brand-primary-text">Đã xử lý</span>
             ) : (
               <form action={markContactProcessedAction}>
                 <input type="hidden" name="id" value={entry.id} />
@@ -45,7 +45,7 @@ export default async function AdminInboxPage() {
             {entry.fullName} · {entry.organization}
             {entry.position ? ` · ${entry.position}` : ""}
           </p>
-          <p className="flex flex-wrap gap-3 text-sm text-[#0D4838]">
+          <p className="flex flex-wrap gap-3 text-sm text-brand-primary-text">
             <a className="underline" href={`mailto:${entry.email}`}>
               {entry.email}
             </a>

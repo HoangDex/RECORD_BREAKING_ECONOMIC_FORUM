@@ -2,7 +2,7 @@ import { getAdminPageNavigation } from "@/features/pages/services/admin-page-nav
 import { PartnerLogoEditor } from "@/features/partner-logos/partner-logo-editor";
 import { getPartnerLogoSettings } from "@/features/partner-logos/partner-logos.service";
 
-export const metadata = { title: "Logo đối tác | Quản trị HEF" };
+export const metadata = { title: "Logo đối tác" };
 
 export default async function AdminPartnerLogosPage() {
   const [settings, pages] = await Promise.all([

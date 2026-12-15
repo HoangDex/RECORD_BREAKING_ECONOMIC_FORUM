@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "@/components/ui/app-link";
 import { useReplaceWithLoading } from "@/components/ui/navigation-loading";
+import { useSiteBrand } from "@/features/site-settings/components/site-brand-provider";
 import { BrandLogo } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { loginAction } from "../actions/auth-actions";
 
 export function LoginForm() {
+  const brand = useSiteBrand();
   const replace = useReplaceWithLoading();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string>();
@@ -34,9 +36,9 @@ export function LoginForm() {
       <CardHeader className="justify-items-center gap-3 text-center">
         <BrandLogo size="lg" />
         <CardTitle className="font-serif text-2xl font-bold text-brand-primary-text">
-          Đăng nhập CMS
+          Đăng nhập CMS{brand?.shortName ? ` ${brand.shortName}` : ""}
         </CardTitle>
-        <CardDescription>Dành cho quản trị viên và biên tập viên.</CardDescription>
+        <CardDescription>{brand?.slogan || "Dành cho quản trị viên và biên tập viên."}</CardDescription>
       </CardHeader>
       <CardContent>
         <form action={submit} className="space-y-4">

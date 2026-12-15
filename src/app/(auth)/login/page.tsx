@@ -1,10 +1,14 @@
-import { siteConfig } from "@/config/site";
+import type { Metadata } from "next";
+import { getPublicSiteSettings } from "@/features/site-settings/services/site-settings.service";
 import { LoginForm } from "@/features/auth";
 
-export const metadata = {
-  title: "Đăng nhập CMS",
-  description: `Đăng nhập để quản lý nội dung ${siteConfig.vietnameseName}`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { brand } = await getPublicSiteSettings();
+  return {
+    title: `Đăng nhập CMS ${brand.shortName}`,
+    description: `Đăng nhập để quản lý nội dung ${brand.subtitle}`,
+  };
+}
 
 export default function LoginPage() {
   return (

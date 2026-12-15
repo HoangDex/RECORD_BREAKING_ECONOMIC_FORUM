@@ -5,8 +5,10 @@ import { PublicLayoutShell } from "@/components/layout/public-layout-shell";
 import { NavigationLoadingProvider } from "@/components/ui/navigation-loading";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { siteConfig } from "@/config/site";
+import { SiteBrandProvider } from "@/features/site-settings/components/site-brand-provider";
 import { getPublicSiteSettings } from "@/features/site-settings/services/site-settings.service";
 import { getSiteAppearanceStyle } from "@/features/site-settings/data/site-appearance-style";
+import { SiteCustomFont } from "@/features/site-settings/components/site-custom-font";
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["vietnamese", "latin"],
@@ -17,13 +19,14 @@ const beVietnamPro = Be_Vietnam_Pro({
 
 export async function generateMetadata(): Promise<Metadata> {
   const { brand, metadata } = await getPublicSiteSettings();
-  const title = metadata.title || `${siteConfig.vietnameseName} | ${siteConfig.name}`;
+  const title = metadata.title || `${brand.subtitle} | ${brand.title}`;
   const description = metadata.description || siteConfig.description;
   const productionDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 
   return {
     metadataBase: new URL(productionDomain ? `https://${productionDomain}` : siteConfig.url),
-    title: { default: title, template: `%s | ${siteConfig.name}` },
+    title: { default: title, template: `%s | ${brand.title}` },
+    icons: { icon: brand.iconUrl || "/favicon.ico" },
     applicationName: brand.subtitle,
     description,
     openGraph: {
@@ -45,9 +48,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       className={`h-full antialiased scroll-smooth ${beVietnamPro.variable}`}
     >
       <body style={getSiteAppearanceStyle(settings.appearance)} className="min-h-full flex flex-col bg-background text-foreground selection:bg-primary selection:text-primary-foreground font-sans">
+        <SiteCustomFont appearance={settings.appearance} />
         <QueryProvider>
           <NavigationLoadingProvider>
-            <PublicLayoutShell settings={settings}>{children}</PublicLayoutShell>
+            <SiteBrandProvider brand={settings.brand}>
+              <PublicLayoutShell settings={settings}>{children}</PublicLayoutShell>
+            </SiteBrandProvider>
           </NavigationLoadingProvider>
         </QueryProvider>
       </body>

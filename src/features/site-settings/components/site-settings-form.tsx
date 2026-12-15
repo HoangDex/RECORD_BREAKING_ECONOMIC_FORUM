@@ -13,6 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { saveSiteSettingsAction } from "../actions/site-settings.actions";
 import type { SiteLink, SiteSettings } from "../types/site-settings.types";
+import { defaultLogoScale, logoScaleRange } from "../data/site-appearance";
 import { SiteBrandStyle } from "./site-brand-style";
 
 function TextField({
@@ -93,9 +94,17 @@ function LinkFields({
   );
 }
 
-export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
+export function SiteSettingsForm({
+  initial,
+  initialRevision,
+}: {
+  initial: SiteSettings;
+  initialRevision: string | null;
+}) {
   const showNavigationLoading = useShowNavigationLoading();
   const [settings, setSettings] = useState(initial);
+  const [revision, setRevision] = useState(initialRevision);
+  const [conflict, setConflict] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error: boolean }>();
   const [pending, startTransition] = useTransition();
   const { uploading, reportUpload } = useImageUploadStatus();
@@ -128,15 +137,35 @@ export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
         if (pending || uploading) return;
         setNotice(undefined);
         startTransition(async () => {
-          const result = await saveSiteSettingsAction(settings);
-          if (result.success && result.data) setSettings(result.data);
-          setNotice({
-            error: !result.success,
-            text: result.success ? "Đã lưu thay đổi" : (result.error ?? "Chưa lưu được thay đổi"),
-          });
+          try {
+            const result = await saveSiteSettingsAction(settings, revision);
+            setConflict(Boolean(result.conflict));
+            if (result.success && result.data) {
+              setSettings(result.data.settings);
+              setRevision(result.data.revision);
+            }
+            setNotice({
+              error: !result.success,
+              text: result.success ? "Đã lưu thay đổi" : (result.error ?? "Chưa lưu được thay đổi"),
+            });
+          } catch {
+            setNotice({ error: true, text: "Chưa lưu được thay đổi. Hãy kiểm tra kết nối và thử lại." });
+          }
         });
       }}
     >
+      {conflict && (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted p-3 text-sm">
+          <Button type="button" size="sm" variant="outline" onClick={() => window.open(window.location.href, "_blank", "noopener")}>
+            Mở cấu hình mới nhất ở tab khác
+          </Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => {
+            if (window.confirm("Tải cấu hình mới nhất và bỏ thay đổi trong biểu mẫu này?")) window.location.reload();
+          }}>
+            Tải lại cấu hình
+          </Button>
+        </div>
+      )}
       <fieldset className="min-w-0" disabled={pending || uploading}>
         <Tabs.Root defaultValue="brand" onValueChange={() => showNavigationLoading?.()} className="space-y-4">
           <Tabs.List
@@ -181,8 +210,46 @@ export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
                   </select>
                 </label>
                 {settings.brand.logoMode === "wordmark" && (
-                  <p className="text-sm text-muted-foreground">Ảnh thay cả biểu tượng và tên hiển thị ở đầu và chân trang. Dùng ảnh ngang đã cắt gọn viền để chữ rõ hơn.</p>
+                  <p className="text-sm text-muted-foreground">Ảnh thay cả khối logo trên website, trang quản trị và đăng nhập.</p>
                 )}
+                <div className="rounded-lg border border-border p-3">
+                  <label className="flex flex-wrap items-center justify-between gap-2 text-sm font-medium">
+                    <span>Kích cỡ logo</span>
+                    <span aria-hidden="true" className="font-semibold text-primary">{settings.brand.logoScale}%</span>
+                    <input
+                      type="range"
+                      min={logoScaleRange.min}
+                      max={logoScaleRange.max}
+                      step={logoScaleRange.step}
+                      value={settings.brand.logoScale}
+                      aria-valuetext={`${settings.brand.logoScale}%`}
+                      onChange={(event) => updateBrand({ logoScale: event.target.valueAsNumber })}
+                      className="w-full accent-primary"
+                    />
+                  </label>
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs text-muted-foreground">Tăng để thu bớt lề trống quanh ảnh. Giảm nếu ảnh bị cắt mép.</p>
+                    <Button type="button" variant="ghost" size="xs" onClick={() => updateBrand({ logoScale: defaultLogoScale })}>Về kích cỡ mặc định</Button>
+                  </div>
+                </div>
+                <div className="rounded-lg border border-border p-3">
+                  <label className="flex flex-wrap items-center justify-between gap-2 text-sm font-medium">
+                    Kích cỡ logo gọn trong CMS
+                    <span aria-hidden="true">{settings.brand.compactLogoScale ?? settings.brand.logoScale}%</span>
+                    <input
+                      type="range"
+                      className="w-full accent-primary"
+                      min={logoScaleRange.min}
+                      max={logoScaleRange.max}
+                      step={logoScaleRange.step}
+                      value={settings.brand.compactLogoScale ?? settings.brand.logoScale}
+                      onChange={(event) => updateBrand({ compactLogoScale: event.target.valueAsNumber })}
+                    />
+                  </label>
+                  <Button type="button" variant="ghost" size="xs" onClick={() => updateBrand({ compactLogoScale: null })}>
+                    Dùng kích cỡ logo chung
+                  </Button>
+                </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <TextField
                     label="Tên hiển thị"
@@ -190,7 +257,7 @@ export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
                     onChange={(title) => updateBrand({ title })}
                   />
                   <TextField
-                    label="Tên phụ"
+                    label="Tên tiếng Việt / tên phụ"
                     value={settings.brand.subtitle}
                     onChange={(subtitle) => updateBrand({ subtitle })}
                   />
@@ -202,12 +269,25 @@ export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
                     />
                   </ImageUploadScope.Provider>
                   <TextField
+                    label="Tên viết tắt"
+                    value={settings.brand.shortName}
+                    maxLength={16}
+                    onChange={(shortName) => updateBrand({ shortName })}
+                  />
+                  <ImageUploadScope.Provider value={reportUpload}>
+                    <ImageField
+                      label="Biểu tượng tab và CMS"
+                      value={settings.brand.iconUrl}
+                      onChange={(iconUrl) => updateBrand({ iconUrl })}
+                    />
+                  </ImageUploadScope.Provider>
+                  <TextField
                     label="Khẩu hiệu"
                     value={settings.brand.slogan}
                     onChange={(slogan) => updateBrand({ slogan })}
                   />
                 </div>
-                <p className="text-sm text-muted-foreground">Để trống ô ảnh để dùng biểu tượng mặc định.</p>
+                <p className="text-sm text-muted-foreground">Để trống ô ảnh để dùng logo REF mặc định theo kiểu đã chọn.</p>
               </section>
             </SiteBrandStyle>
           </Tabs.Panel>

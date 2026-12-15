@@ -4,7 +4,7 @@ import { getCmsUser } from "@/features/auth/services/cms-session";
 import { redirect } from "next/navigation";
 
 export const metadata = {
-  title: "Tổng quan | Quản trị HEF",
+  title: "Tổng quan",
   description: "Theo dõi và biên tập nội dung website Diễn đàn Kinh tế Di sản",
 };
 

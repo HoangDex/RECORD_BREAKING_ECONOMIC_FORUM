@@ -3,7 +3,7 @@ import { CmsAccountsView } from "@/features/auth/components/cms-accounts-view";
 import { cmsAccountsRepository } from "@/features/auth/repositories/cms-accounts.repository";
 import { getCmsUser } from "@/features/auth/services/cms-session";
 
-export const metadata = { title: "Tài khoản | Quản trị HEF" };
+export const metadata = { title: "Tài khoản" };
 
 export default async function AdminAccountsPage() {
   const user = await getCmsUser();

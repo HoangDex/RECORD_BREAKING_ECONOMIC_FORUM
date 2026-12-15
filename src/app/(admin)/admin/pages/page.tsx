@@ -2,8 +2,8 @@ import { redirect } from "next/navigation";
 import { getAdminPageNavigation } from "@/features/pages/services/admin-page-navigation.service";
 
 export const metadata = {
-  title: "Trang | Quản trị HEF",
-  description: "Trung tâm quản trị nội dung website HEF CMS",
+  title: "Trang",
+  description: "Trung tâm quản trị nội dung website REF",
 };
 
 export default async function AdminPagesPage() {

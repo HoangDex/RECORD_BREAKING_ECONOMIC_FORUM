@@ -49,7 +49,7 @@ function readableBrandText(background: string, preferred: string) {
   );
 }
 
-export function getSiteAppearanceStyle(appearance: SiteAppearance): CSSProperties {
+export function getSiteAppearanceStyle(appearance: SiteAppearance, preview = false): CSSProperties {
   const defaults = defaultSiteAppearance;
   const color = (
     key: "primaryColor" | "accentColor" | "backgroundColor" | "surfaceColor" | "textColor"
@@ -114,7 +114,7 @@ export function getSiteAppearanceStyle(appearance: SiteAppearance): CSSPropertie
     "--brand-support-text": mutedText("#405b6c", 0.32),
     "--brand-detail-text": mutedText("#405b6c", 0.33),
     "--brand-caption": mutedText("#405b6c", 0.38),
-    "--site-body-font": siteFonts[appearance.bodyFont].family,
-    "--site-heading-font": siteFonts[appearance.headingFont].family,
+    "--site-body-font": (appearance.bodyFont === "custom" && preview ? '"REF Custom Preview", var(--font-hef-sans), Arial, sans-serif' : siteFonts[appearance.bodyFont].family),
+    "--site-heading-font": (appearance.headingFont === "custom" && preview ? '"REF Custom Preview", var(--font-hef-sans), Arial, sans-serif' : siteFonts[appearance.headingFont].family),
   } as CSSProperties;
 }
