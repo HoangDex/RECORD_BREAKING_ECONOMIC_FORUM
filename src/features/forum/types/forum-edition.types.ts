@@ -44,7 +44,7 @@ export interface ForumTimelineSlot {
 export interface ForumResource {
   id: string;
   title: string;
-  type: "pdf" | "doc" | "video" | "report";
+  type: "pdf" | "doc" | "docx" | "video" | "report";
   fileSize: string;
   downloadUrl: string;
   isRestricted?: boolean;
@@ -71,6 +71,12 @@ export interface ForumEdition {
   isDateConfirmed: boolean; // false nếu là kế hoạch dự kiến chờ xác nhận chính thức
   venueName: string;
   venueAddress: string;
+  locality?: string;
+  showVenueAddress?: boolean;
+  organizerUrl?: string;
+  hasStructuredSchedule?: boolean;
+  notice?: string;
+  noticeVisible?: boolean;
   scaleDescription: string;
   organizer: string;
   status: ForumEditionStatus;

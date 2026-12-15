@@ -4,6 +4,7 @@
  * Category và AwardCategory chỉ gồm 2 trường: `id` và `name`.
  */
 
+import type { AdvertisementCatalogRecord } from "@/features/news/data/news-advertisements";
 import type { ForumSessionRecord } from "@/features/forum/types/forum-session.types";
 
 export interface MasterDataCategory {
@@ -104,6 +105,7 @@ export interface MasterDataNews {
   id: string;
   title: string;
   slug: string;
+  previousSlugs?: string[];
   excerpt: string;
   coverImageUrl?: string | null;
   category: {
@@ -125,8 +127,8 @@ export interface MasterDataNews {
 }
 
 export interface CreateNewsDTO {
+  advertisementIds?: string[] | null;
   title: string;
-  slug?: string;
   excerpt: string;
   categoryId?: number;
   categoryName?: string;
@@ -199,6 +201,7 @@ export interface CreateAwardDTO {
 export type UpdateAwardDTO = Partial<CreateAwardDTO>;
 
 export interface MasterDataOverview {
+  newsAdvertisements?: AdvertisementCatalogRecord[];
   forumSessions?: ForumSessionRecord[];
   forumEditions?: Array<{ id: string; name: string }>;
   projects: MasterDataProject[];

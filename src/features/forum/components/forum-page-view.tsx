@@ -17,8 +17,11 @@ import {
   PublicPageSections,
   type PublicSectionLayout,
 } from "@/features/pages/components/public-page-sections";
+import { replaceLegacySiteName } from "@/config/site";
 import { Compass, Calendar, MapPin, Users, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
+import { defaultForumYear } from "../data/forum-event-details";
+import { defaultForumOverview } from "../data/forum-editor-content";
 import { ForumHero } from "./forum-hero";
 import { ForumOutcomesSection } from "./forum-outcomes-section";
 import { ForumSessionsSection } from "./forum-sessions-section";
@@ -46,28 +49,26 @@ export function ForumPageView({ edition, sections, previewSection, partnerLogos,
   const eventJsonLd = {
     "@context": "https://schema.org",
     "@type": "Event",
-    name: edition.title,
+    name: replaceLegacySiteName(edition.title),
     description: edition.theme,
     startDate: edition.startDateIso,
-    endDate: edition.endDateIso,
-    eventStatus: edition.isDateConfirmed
-      ? "https://schema.org/EventScheduled"
-      : "https://schema.org/EventTentative",
+    endDate: edition.endDateIso || undefined,
+    eventStatus: edition.isDateConfirmed ? "https://schema.org/EventScheduled" : undefined,
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    location: {
+    location: edition.venueName ? {
       "@type": "Place",
       name: edition.venueName,
       address: {
         "@type": "PostalAddress",
-        streetAddress: edition.venueAddress,
-        addressLocality: "Hà Nội",
+        streetAddress: edition.venueAddress || undefined,
+        addressLocality: edition.locality || undefined,
         addressCountry: "VN",
       },
-    },
+    } : undefined,
     organizer: {
       "@type": "Organization",
-      name: edition.organizer,
-      url: "https://hef.vn",
+      name: replaceLegacySiteName(edition.organizer),
+      url: edition.organizerUrl || undefined,
     },
     performer: edition.speakers.map((sp) => ({
       "@type": "Person",
@@ -82,10 +83,12 @@ export function ForumPageView({ edition, sections, previewSection, partnerLogos,
 
   return (
     <div className="space-y-0 pb-16">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd).replace(/</g, "\\u003c") }}
-      />
+      {edition.hasStructuredSchedule && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd).replace(/</g, "\\u003c") }}
+        />
+      )}
       <PublicPageSections
         sections={sections}
         previewSection={previewSection}
@@ -106,14 +109,10 @@ export function ForumPageView({ edition, sections, previewSection, partnerLogos,
                       </span>
                     </div>
                     <h2 className="text-2xl sm:text-4xl font-serif font-bold text-foreground tracking-tight">
-                      <UiText>Không Gian Hội Tụ Tri Thức &amp; Sáng Kiến Di Sản</UiText>
+                      <TranslatedText>{content?.hero?.overviewTitle ?? defaultForumOverview.title}</TranslatedText>
                     </h2>
                     <p className="text-sm sm:text-base text-brand-subtle-text leading-relaxed">
-                      <TranslatedText>
-                        Các kỳ Diễn đàn Kinh tế Di sản là không gian hội tụ những góc nhìn nghiên
-                        cứu, kinh nghiệm thực tiễn và sáng kiến hợp tác nhằm nhận diện các cơ hội,
-                        thách thức và giải pháp phát triển từ nguồn lực di sản.
-                      </TranslatedText>
+                      <TranslatedText>{content?.hero?.overviewDescription ?? defaultForumOverview.description}</TranslatedText>
                     </p>
                   </FadeIn>
 
@@ -153,7 +152,7 @@ export function ForumPageView({ edition, sections, previewSection, partnerLogos,
                           <UiText>Quy Mô</UiText>
                         </span>
                         <p className="text-xs sm:text-sm font-serif font-bold text-foreground">
-                          <TranslatedText>800+ Đại biểu</TranslatedText>
+                          <TranslatedText>{edition.scaleDescription}</TranslatedText>
                         </p>
                       </div>
                     </InteractiveCard>
@@ -176,7 +175,7 @@ export function ForumPageView({ edition, sections, previewSection, partnerLogos,
             </>
           ),
           sessions: <ForumSessionsSection sessions={edition.sessions} content={content?.sessions} />,
-          timeline: <ForumTimelineSection timeline={edition.timeline} content={content?.timeline} />,
+          timeline: <ForumTimelineSection timeline={edition.timeline} content={edition.year === defaultForumYear ? content?.timeline : undefined} />,
           speakers: (
             <ForumSpeakersSection speakers={edition.speakers} sessions={edition.sessions} content={content?.speakers} />
           ),

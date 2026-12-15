@@ -10,6 +10,10 @@ const relatedPages = new Map([
 
 export function revalidatePageAndPublic(slug: string, pageId?: string) {
   revalidatePublicContent();
+  revalidatePagePaths(slug, pageId);
+}
+
+export function revalidatePagePaths(slug: string, pageId?: string) {
   revalidatePath("/admin/pages");
   if (pageId) revalidatePath(`/admin/pages/${pageId}`);
   revalidatePath(`/${slug}`);

@@ -45,88 +45,88 @@ export function NewsSectionForm({ propsData, onChange }: NewsSectionFormProps) {
   return (
     <div className="space-y-4">
       {/* NHÓM 1: TIÊU ĐỀ KHỐI TIN TỨC */}
-      <div className="bg-[#FDFBF7] p-4 rounded-xl border border-[#dfd7c8] space-y-3">
-        <div className="flex items-center gap-2 pb-2 border-b border-[#dfd7c8]/60 text-xs font-bold text-[#0D4838] uppercase tracking-wider">
-          <BookOpen className="w-4 h-4 text-[#C29B57]" />
+      <div className="bg-brand-soft p-4 rounded-xl border border-border space-y-3">
+        <div className="flex items-center gap-2 pb-2 border-b border-border/60 text-xs font-bold text-brand-primary-text uppercase tracking-wider">
+          <BookOpen className="w-4 h-4 text-hef-gold" />
           <span>Nhóm 1: Tiêu Đề Khối Tin Tức</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="text-xs font-bold text-[#292929] block mb-1">Tiêu Đề Khối Tin Tức</label>
+            <label className="text-xs font-bold text-foreground block mb-1">Tiêu Đề Khối Tin Tức</label>
             <Input
               value={String(propsData.title || "")}
               onChange={(e) => onChange("title", e.target.value)}
               placeholder="Tin Tức & Góc Chuyên Gia"
-              className="h-9 text-xs bg-white"
+              className="h-9 text-xs bg-card"
             />
           </div>
           <div>
-            <label className="text-xs font-bold text-[#292929] block mb-1">Đường Dẫn Xem Tất Cả</label>
+            <label className="text-xs font-bold text-foreground block mb-1">Đường Dẫn Xem Tất Cả</label>
             <Input
               value={String(propsData.viewAllLink || "/news")}
               onChange={(e) => onChange("viewAllLink", e.target.value)}
               placeholder="/news"
-              className="h-9 text-xs bg-white"
+              className="h-9 text-xs bg-card"
             />
           </div>
         </div>
 
         <div>
-          <label className="text-xs font-bold text-[#292929] block mb-1">Tiêu Đề Phụ (Subtitle)</label>
+          <label className="text-xs font-bold text-foreground block mb-1">Tiêu Đề Phụ (Subtitle)</label>
           <Input
             value={String(propsData.subtitle || "")}
             onChange={(e) => onChange("subtitle", e.target.value)}
             placeholder="Thông tin hoạt động, nghiên cứu và quan điểm chính sách"
-            className="h-9 text-xs bg-white"
+            className="h-9 text-xs bg-card"
           />
         </div>
       </div>
 
       {/* NHÓM 2: BÀI VIẾT NỔI BẬT LỚN (CỘT TRÁI) */}
-      <div className="bg-[#FDFBF7] p-4 rounded-xl border border-[#dfd7c8] space-y-3">
-        <div className="flex items-center gap-2 pb-2 border-b border-[#dfd7c8]/60 text-xs font-bold text-[#76232D] uppercase tracking-wider">
-          <Star className="w-4 h-4 text-[#C29B57]" />
+      <div className="bg-brand-soft p-4 rounded-xl border border-border space-y-3">
+        <div className="flex items-center gap-2 pb-2 border-b border-border/60 text-xs font-bold text-primary uppercase tracking-wider">
+          <Star className="w-4 h-4 text-hef-gold" />
           <span>Nhóm 2: Bài Viết Tiêu Điểm Lớn (Featured Article - 7 Cột)</span>
         </div>
 
         <div className="space-y-2.5">
           <div>
-            <label className="text-xs font-bold text-[#292929] block mb-1">Tiêu Đề Bài Viết Tiêu Điểm</label>
+            <label className="text-xs font-bold text-foreground block mb-1">Tiêu Đề Bài Viết Tiêu Điểm</label>
             <Input
               value={String(featuredNews.title || "")}
               onChange={(e) => updateFeatured("title", e.target.value)}
               placeholder="Khung Thể Chế Đối Tác Công Tư (PPP)..."
-              className="h-9 text-xs bg-white"
+              className="h-9 text-xs bg-card"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div>
-              <label className="text-[11px] font-bold text-[#292929] block mb-1">Chuyên Mục</label>
+              <label className="text-[11px] font-bold text-foreground block mb-1">Chuyên Mục</label>
               <Input
                 value={String(featuredNews.category || "")}
                 onChange={(e) => updateFeatured("category", e.target.value)}
                 placeholder="Chính Sách & Thể Chế"
-                className="h-8 text-xs bg-white"
+                className="h-8 text-xs bg-card"
               />
             </div>
             <div>
-              <label className="text-[11px] font-bold text-[#292929] block mb-1">Tác Giả / Chuyên Gia</label>
+              <label className="text-[11px] font-bold text-foreground block mb-1">Tác Giả / Chuyên Gia</label>
               <Input
                 value={String(featuredNews.author || "")}
                 onChange={(e) => updateFeatured("author", e.target.value)}
                 placeholder="GS.TS. Trần Quốc Vượng"
-                className="h-8 text-xs bg-white"
+                className="h-8 text-xs bg-card"
               />
             </div>
             <div>
-              <label className="text-[11px] font-bold text-[#292929] block mb-1">Ngày Xuất Bản</label>
+              <label className="text-[11px] font-bold text-foreground block mb-1">Ngày Xuất Bản</label>
               <Input
                 value={String(featuredNews.publishedAt || "")}
                 onChange={(e) => updateFeatured("publishedAt", e.target.value)}
                 placeholder="02/11/2026"
-                className="h-8 text-xs bg-white"
+                className="h-8 text-xs bg-card"
               />
             </div>
           </div>
@@ -136,12 +136,12 @@ export function NewsSectionForm({ propsData, onChange }: NewsSectionFormProps) {
           </div>
 
           <div>
-            <label className="text-xs font-bold text-[#292929] block mb-1">Tóm Tắt Bài Viết</label>
+            <label className="text-xs font-bold text-foreground block mb-1">Tóm Tắt Bài Viết</label>
             <textarea
               rows={2}
               value={String(featuredNews.summary || "")}
               onChange={(e) => updateFeatured("summary", e.target.value)}
-              className="w-full text-xs p-2 rounded-lg border border-[#dfd7c8] bg-white leading-relaxed"
+              className="w-full text-xs p-2 rounded-lg border border-border bg-card leading-relaxed"
               placeholder="Tóm tắt ngắn gọn nội dung tham luận..."
             />
           </div>
@@ -149,10 +149,10 @@ export function NewsSectionForm({ propsData, onChange }: NewsSectionFormProps) {
       </div>
 
       {/* NHÓM 3: BÀI VIẾT MỚI TIẾP THEO (CỘT PHẢI) */}
-      <div className="bg-[#FDFBF7] p-4 rounded-xl border border-[#dfd7c8] space-y-3">
-        <div className="flex items-center justify-between pb-2 border-b border-[#dfd7c8]/60 text-xs font-bold text-[#0D4838] uppercase tracking-wider">
+      <div className="bg-brand-soft p-4 rounded-xl border border-border space-y-3">
+        <div className="flex items-center justify-between pb-2 border-b border-border/60 text-xs font-bold text-brand-primary-text uppercase tracking-wider">
           <div className="flex items-center gap-2">
-            <Newspaper className="w-4 h-4 text-[#C29B57]" />
+            <Newspaper className="w-4 h-4 text-hef-gold" />
             <span>Nhóm 3: Các Bài Viết Tiếp Theo ({latestNews.length} bài)</span>
           </div>
         </div>
@@ -163,18 +163,18 @@ export function NewsSectionForm({ propsData, onChange }: NewsSectionFormProps) {
             return (
               <div
                 key={String(item.id || idx)}
-                className="rounded-xl border border-[#dfd7c8] bg-white overflow-hidden shadow-2xs"
+                className="rounded-xl border border-border bg-card overflow-hidden shadow-2xs"
               >
                 <button
                   type="button"
                   onClick={() => setExpandedNews(isExpanded ? null : idx)}
-                  className="w-full flex items-center justify-between p-3 text-left hover:bg-[#FDFBF7] transition-colors"
+                  className="w-full flex items-center justify-between p-3 text-left hover:bg-brand-soft transition-colors"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-md bg-[#F5EFE5] text-[#76232D] flex items-center justify-center font-bold text-[10px] shrink-0">
+                    <span className="w-5 h-5 rounded-md bg-muted text-primary flex items-center justify-center font-bold text-[10px] shrink-0">
                       {idx + 1}
                     </span>
-                    <span className="font-bold text-xs text-[#292929] line-clamp-1">
+                    <span className="font-bold text-xs text-foreground line-clamp-1">
                       {item.title || `Bài viết ${idx + 1}`}
                     </span>
                   </div>
@@ -186,40 +186,40 @@ export function NewsSectionForm({ propsData, onChange }: NewsSectionFormProps) {
                 </button>
 
                 {isExpanded && (
-                  <div className="p-3 pt-0 border-t border-[#dfd7c8]/60 space-y-2 bg-[#FAF7F2]/40">
+                  <div className="p-3 pt-0 border-t border-border/60 space-y-2 bg-muted/40">
                     <div className="pt-2">
-                      <label className="text-[11px] font-bold text-[#292929] block mb-1">
+                      <label className="text-[11px] font-bold text-foreground block mb-1">
                         Tiêu Đề Bài Viết
                       </label>
                       <Input
                         value={String(item.title || "")}
                         onChange={(e) => updateLatest(idx, "title", e.target.value)}
                         placeholder="Tiêu đề..."
-                        className="h-8 text-xs bg-white"
+                        className="h-8 text-xs bg-card"
                       />
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       <div>
-                        <label className="text-[11px] font-bold text-[#292929] block mb-1">
+                        <label className="text-[11px] font-bold text-foreground block mb-1">
                           Chuyên Mục
                         </label>
                         <Input
                           value={String(item.category || "")}
                           onChange={(e) => updateLatest(idx, "category", e.target.value)}
                           placeholder="Nghiên Cứu & Dữ Liệu"
-                          className="h-8 text-xs bg-white"
+                          className="h-8 text-xs bg-card"
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-[#292929] block mb-1">
+                        <label className="text-[11px] font-bold text-foreground block mb-1">
                           Ngày Xuất Bản
                         </label>
                         <Input
                           value={String(item.publishedAt || "")}
                           onChange={(e) => updateLatest(idx, "publishedAt", e.target.value)}
                           placeholder="30/10/2026"
-                          className="h-8 text-xs bg-white"
+                          className="h-8 text-xs bg-card"
                         />
                       </div>
                       <div>

@@ -4,6 +4,8 @@
  */
 
 import { z } from "zod";
+import { personnelRolesSchema } from "@/features/about/data/personnel-roles";
+import { forumCalendarsSchema, forumEventDetailsSchema, forumYearSchema } from "@/features/forum/data/forum-event-details";
 import { correctRecordForumSpelling } from "@/config/site";
 import { brandLogoUrlSchema } from "@/features/site-settings/schemas/site-settings.schema";
 
@@ -79,6 +81,7 @@ export const statItemSchema = z.object({
 const stringOrNumberIdSchema = z.union([z.string(), z.number()]);
 
 export const cardItemSchema = z.object({
+  category: z.string().optional(),
   id: z.string().optional(),
   badge: z.string().optional(),
   subBadge: z.string().optional(),
@@ -142,6 +145,23 @@ export const processStepItemSchema = z.object({
 
 export const universalSectionPropsSchema = z
   .object({
+    noticeVisible: z.boolean().optional(),
+    forumEvent: forumEventDetailsSchema.optional(),
+    forumCalendars: forumCalendarsSchema.optional(),
+    activeForumYear: forumYearSchema.optional(),
+    isDateConfirmed: z.boolean().optional(),
+    organizer: z.string().optional(),
+    overviewTitle: z.string().optional(),
+    overviewDescription: z.string().optional(),
+    valuesBadge: z.string().optional(),
+    valuesTitle: z.string().optional(),
+    valuesCaption: z.string().optional(),
+    valueCardNote: z.string().optional(),
+    personnelRoles: personnelRolesSchema.nullish(),
+    organizationStatusText: z.string().optional(),
+    effectiveDateText: z.string().optional(),
+    visionDescription: z.string().optional(),
+    missionDescription: z.string().optional(),
     order: z.number().int().optional(),
     id: stringOrNumberIdSchema.optional(),
     badge: z.string().optional(),

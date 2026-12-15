@@ -54,14 +54,14 @@ export function CtaSectionForm({ propsData, onChange }: CtaSectionFormProps) {
   return (
     <div className="space-y-4">
       {/* NHÓM 1: THÔNG ĐIỆP KÊU GỌI HÀNH ĐỘNG */}
-      <div className="bg-[#FDFBF7] p-4 rounded-xl border border-[#dfd7c8] space-y-3">
-        <div className="flex items-center gap-2 pb-2 border-b border-[#dfd7c8]/60 text-xs font-bold text-[#76232D] uppercase tracking-wider">
-          <Sparkles className="w-4 h-4 text-[#C29B57]" />
+      <div className="bg-brand-soft p-4 rounded-xl border border-border space-y-3">
+        <div className="flex items-center gap-2 pb-2 border-b border-border/60 text-xs font-bold text-primary uppercase tracking-wider">
+          <Sparkles className="w-4 h-4 text-hef-gold" />
           <span>Nhóm 1: Thông Điệp Kêu Gọi</span>
         </div>
 
         <div>
-          <label className="text-xs font-bold text-[#292929] block mb-1">
+          <label className="text-xs font-bold text-foreground block mb-1">
             Tiêu Đề Lớn (Headline Kêu Gọi)
           </label>
           <Input
@@ -71,12 +71,12 @@ export function CtaSectionForm({ propsData, onChange }: CtaSectionFormProps) {
               onChange("headline", e.target.value);
             }}
             placeholder="Cùng Kiến Tạo Giá Trị Di Sản"
-            className="h-9 text-xs bg-white"
+            className="h-9 text-xs bg-card"
           />
         </div>
 
         <div>
-          <label className="text-xs font-bold text-[#292929] block mb-1">Đoạn Văn Mô Tả</label>
+          <label className="text-xs font-bold text-foreground block mb-1">Đoạn Văn Mô Tả</label>
           <textarea
             rows={2}
             value={String(propsData.subtitle || propsData.description || "")}
@@ -84,17 +84,17 @@ export function CtaSectionForm({ propsData, onChange }: CtaSectionFormProps) {
               onChange("subtitle", e.target.value);
               onChange("description", e.target.value);
             }}
-            className="w-full text-xs p-2.5 rounded-xl border border-[#dfd7c8] bg-white leading-relaxed"
+            className="w-full text-xs p-2.5 rounded-xl border border-border bg-card leading-relaxed"
             placeholder="Mỗi sáng kiến, tham luận và nguồn lực của quý vị..."
           />
         </div>
       </div>
 
       {/* NHÓM 2: 03 TUYẾN CHUYỂN ĐỔI CHÍNH */}
-      <div className="bg-[#FDFBF7] p-4 rounded-xl border border-[#dfd7c8] space-y-3">
-        <div className="flex items-center justify-between pb-2 border-b border-[#dfd7c8]/60 text-xs font-bold text-[#0D4838] uppercase tracking-wider">
+      <div className="bg-brand-soft p-4 rounded-xl border border-border space-y-3">
+        <div className="flex items-center justify-between pb-2 border-b border-border/60 text-xs font-bold text-brand-primary-text uppercase tracking-wider">
           <div className="flex items-center gap-2">
-            <Handshake className="w-4 h-4 text-[#C29B57]" />
+            <Handshake className="w-4 h-4 text-hef-gold" />
             <span>Nhóm 2: 03 Tuyến Chuyển Đổi Hành Động</span>
           </div>
         </div>
@@ -106,18 +106,18 @@ export function CtaSectionForm({ propsData, onChange }: CtaSectionFormProps) {
             return (
               <div
                 key={idx}
-                className="rounded-xl border border-[#dfd7c8] bg-white overflow-hidden shadow-2xs"
+                className="rounded-xl border border-border bg-card overflow-hidden shadow-2xs"
               >
                 <button
                   type="button"
                   onClick={() => setExpandedCard(isExpanded ? null : idx)}
-                  className="w-full flex items-center justify-between p-3 text-left hover:bg-[#FDFBF7] transition-colors"
+                  className="w-full flex items-center justify-between p-3 text-left hover:bg-brand-soft transition-colors"
                 >
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-md bg-[#0D4838] text-white flex items-center justify-center shrink-0">
-                      <CardIcon className="w-3.5 h-3.5 text-[#C29B57]" />
+                    <div className="w-6 h-6 rounded-md bg-primary text-primary-foreground flex items-center justify-center shrink-0">
+                      <CardIcon className="w-3.5 h-3.5 text-hef-gold" />
                     </div>
-                    <span className="font-bold text-xs text-[#292929] line-clamp-1">
+                    <span className="font-bold text-xs text-foreground line-clamp-1">
                       Tuyến 0{idx + 1}: {card.title || ""}
                     </span>
                   </div>
@@ -129,53 +129,53 @@ export function CtaSectionForm({ propsData, onChange }: CtaSectionFormProps) {
                 </button>
 
                 {isExpanded && (
-                  <div className="p-3 pt-0 border-t border-[#dfd7c8]/60 space-y-2 bg-[#FAF7F2]/40">
+                  <div className="p-3 pt-0 border-t border-border/60 space-y-2 bg-muted/40">
                     <div className="pt-2">
-                      <label className="text-[11px] font-bold text-[#292929] block mb-1">
+                      <label className="text-[11px] font-bold text-foreground block mb-1">
                         Tiêu Đề Thẻ
                       </label>
                       <Input
                         value={String(card.title || "")}
                         onChange={(e) => updateCard(idx, "title", e.target.value)}
                         placeholder="Tiêu đề..."
-                        className="h-8 text-xs bg-white"
+                        className="h-8 text-xs bg-card"
                       />
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div>
-                        <label className="text-[11px] font-bold text-[#292929] block mb-1">
+                        <label className="text-[11px] font-bold text-foreground block mb-1">
                           Nhãn Nút Bấm
                         </label>
                         <Input
                           value={String(card.ctaText || "")}
                           onChange={(e) => updateCard(idx, "ctaText", e.target.value)}
                           placeholder="Đăng ký ngay"
-                          className="h-8 text-xs bg-white"
+                          className="h-8 text-xs bg-card"
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-[#292929] block mb-1">
+                        <label className="text-[11px] font-bold text-foreground block mb-1">
                           Đường Dẫn Nút Bấm
                         </label>
                         <Input
                           value={String(card.ctaLink || "")}
                           onChange={(e) => updateCard(idx, "ctaLink", e.target.value)}
                           placeholder="/contact"
-                          className="h-8 text-xs bg-white"
+                          className="h-8 text-xs bg-card"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-bold text-[#292929] block mb-1">
+                      <label className="text-[11px] font-bold text-foreground block mb-1">
                         Mô Tả Hướng Dẫn
                       </label>
                       <textarea
                         rows={2}
                         value={String(card.description || "")}
                         onChange={(e) => updateCard(idx, "description", e.target.value)}
-                        className="w-full text-xs p-2 rounded-lg border border-[#dfd7c8] bg-white leading-relaxed"
+                        className="w-full text-xs p-2 rounded-lg border border-border bg-card leading-relaxed"
                         placeholder="Mô tả cụ thể hành động..."
                       />
                     </div>

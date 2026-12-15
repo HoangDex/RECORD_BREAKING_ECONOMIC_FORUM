@@ -56,6 +56,7 @@ export class AboutRepository implements IAboutRepository {
             Array.isArray(visionSec.cards)
               ? visionSec.cards.map((c, idx) => ({
                   id: `val_${idx + 1}`,
+                  badge: c.badge,
                   title: c.title || "",
                   description: c.description || "",
                   iconName: c.icon || "ShieldCheck",

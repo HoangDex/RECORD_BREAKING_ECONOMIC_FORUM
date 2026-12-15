@@ -1,47 +1,25 @@
 "use client";
 
-import type { ExecutiveDepartment, Person } from "../types/about.types";
+import { personnelLeadTitles } from "../data/personnel-roles";
+import type { PeopleRoster, Person } from "../types/about.types";
 import { PeopleSection } from "./people-section";
 
 interface ExecutiveSectionProps {
-  head?: Person;
-  advisor?: Person;
-  deputies: Person[];
-  departments: ExecutiveDepartment[];
+  roster: PeopleRoster;
   onOpenPersonModal: (person: Person) => void;
   showFullViewLink?: boolean;
 }
 
-export function ExecutiveSection({
-  head,
-  advisor,
-  deputies,
-  departments,
-  onOpenPersonModal,
-  showFullViewLink = true,
-}: ExecutiveSectionProps) {
-  const staff = departments.flatMap(({ members }) => members);
-
+export function ExecutiveSection({ roster, onOpenPersonModal, showFullViewLink = true }: ExecutiveSectionProps) {
   return (
     <PeopleSection
       id="executive"
       title="Ban Điều Hành"
       className="border-b bg-background/40"
-      lead={head}
-      leadTitle="Trưởng Ban Điều Hành"
-      groups={[
-        { title: "Các Phó Trưởng ban Điều hành", people: deputies },
-        {
-          title: advisor ? "Cố vấn và Nhân sự chuyên trách" : "Nhân sự chuyên trách",
-          people: advisor ? [advisor, ...staff] : staff,
-        },
-      ]}
+      leadTitle={personnelLeadTitles.executive}
+      {...roster}
       onOpenPersonModal={onOpenPersonModal}
-      fullView={
-        showFullViewLink
-          ? { href: "/about/executive", label: "Xem toàn bộ Ban Điều hành" }
-          : undefined
-      }
+      fullView={showFullViewLink ? { href: "/about/executive", label: "Xem toàn bộ Ban Điều hành" } : undefined}
     />
   );
 }

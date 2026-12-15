@@ -9,28 +9,34 @@ import React from "react";
 import { Eye, Target, Compass, Sparkles, CheckCircle2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { HefIcon } from "@/components/icons";
+import { coreValueLabel, visionSectionCopy } from "../data/vision-section-copy";
+import type { UniversalSectionProps } from "@/features/pages/types/page.types";
 import type { VisionMission } from "../types/about.types";
 import { UiText, TranslatedText } from "@/features/i18n/client";
 
 interface VisionMissionSectionProps {
   data: VisionMission;
+  content?: UniversalSectionProps;
 }
 
-export function VisionMissionSection({ data }: VisionMissionSectionProps) {
+export function VisionMissionSection({ data, content }: VisionMissionSectionProps) {
+  const valueCardNote = (content?.valueCardNote ?? visionSectionCopy.valueCardNote).trim();
+
   return (
-    <section id="about" className="py-12 sm:py-16 scroll-mt-28">
+    <section id="tam-nhin-su-menh" className="py-12 sm:py-16 scroll-mt-28">
       <div className="w-full max-w-[1840px] 2xl:max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
         {/* Phần Dẫn Nhập Tôn Chỉ Nền Tảng */}
         <div className="text-center max-w-3xl mx-auto mb-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-accent-light text-brand-on-accent-light text-xs font-semibold uppercase tracking-wider mb-3">
             <Compass className="w-3.5 h-3.5" />
             <span>
-              <UiText>Mục 6.1 • Tôn Chỉ Diễn Đàn</UiText>
+              <TranslatedText>{content?.badge ?? "Mục 6.1 • Tôn Chỉ Diễn Đàn"}</TranslatedText>
             </span>
           </div>
           <h2 className="text-2xl sm:text-4xl font-serif font-bold text-brand-primary-text dark:text-hef-ivory leading-tight">
-            <UiText>Nền Tảng Kết Nối & Kiến Tạo Kinh Tế Di Sản</UiText>
+            <TranslatedText>{content?.title ?? "Nền Tảng Kết Nối & Kiến Tạo Kinh Tế Di Sản"}</TranslatedText>
           </h2>
+          {content?.subtitle && <p className="mt-2 text-sm text-muted-foreground"><TranslatedText>{content.subtitle}</TranslatedText></p>}
           <p className="mt-4 text-base text-foreground/80 leading-relaxed text-justify sm:text-center">
             <TranslatedText>{data.aboutPlatform}</TranslatedText>
           </p>
@@ -59,11 +65,7 @@ export function VisionMissionSection({ data }: VisionMissionSectionProps) {
                 &ldquo;<TranslatedText>{data.vision}</TranslatedText>&rdquo;
               </p>
               <p className="text-sm text-muted-foreground mt-4 leading-relaxed">
-                <TranslatedText>
-                  Khẳng định vị thế Diễn đàn là trung tâm tri thức, đối thoại chính sách và thẩm
-                  định mô hình thực hành kinh tế di sản hàng đầu, kết nối chặt chẽ giữa Việt Nam và
-                  mạng lưới bảo tồn quốc tế.
-                </TranslatedText>
+                <TranslatedText>{content?.visionDescription ?? visionSectionCopy.visionDescription}</TranslatedText>
               </p>
             </CardContent>
           </Card>
@@ -89,11 +91,7 @@ export function VisionMissionSection({ data }: VisionMissionSectionProps) {
                 &ldquo;<TranslatedText>{data.mission}</TranslatedText>&rdquo;
               </p>
               <p className="text-sm text-muted-foreground mt-4 leading-relaxed">
-                <TranslatedText>
-                  Biến tài nguyên di sản thành động lực tăng trưởng bao trùm, đảm bảo sự cân bằng
-                  hài hòa giữa bảo tồn di tích cổ và sinh kế phồn vinh cho cộng đồng người dân bản
-                  địa.
-                </TranslatedText>
+                <TranslatedText>{content?.missionDescription ?? visionSectionCopy.missionDescription}</TranslatedText>
               </p>
             </CardContent>
           </Card>
@@ -104,16 +102,16 @@ export function VisionMissionSection({ data }: VisionMissionSectionProps) {
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-border">
             <div>
               <span className="text-xs font-bold tracking-widest text-hef-gold uppercase">
-                <UiText>Hệ giá trị cốt lõi</UiText>
+                <TranslatedText>{content?.valuesBadge ?? visionSectionCopy.valuesBadge}</TranslatedText>
               </span>
               <h3 className="text-lg sm:text-2xl font-serif font-bold text-brand-primary-text dark:text-hef-ivory">
-                <UiText>5 Giá Trị Định Hình Mọi Hoạt Động Của Diễn Đàn</UiText>
+                <TranslatedText>{content?.valuesTitle ?? visionSectionCopy.valuesTitle}</TranslatedText>
               </h3>
             </div>
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Sparkles className="w-4 h-4 text-hef-gold" />
               <span>
-                <UiText>Chuẩn mực văn hóa & hành động</UiText>
+                <TranslatedText>{content?.valuesCaption ?? visionSectionCopy.valuesCaption}</TranslatedText>
               </span>
             </div>
           </div>
@@ -130,8 +128,7 @@ export function VisionMissionSection({ data }: VisionMissionSectionProps) {
                     <HefIcon name={val.iconName} size="sm" variant="current" />
                   </div>
                   <div className="text-xs font-bold text-hef-gold mb-1">
-                    0{idx + 1}
-                    <UiText>. GIÁ TRỊ</UiText>
+                    <TranslatedText>{coreValueLabel(val.badge, idx)}</TranslatedText>
                   </div>
                   <h4 className="text-base font-bold font-serif text-foreground mb-2">
                     <TranslatedText>{val.title}</TranslatedText>
@@ -140,10 +137,12 @@ export function VisionMissionSection({ data }: VisionMissionSectionProps) {
                     <TranslatedText>{val.description}</TranslatedText>
                   </p>
                 </div>
-                <div className="mt-4 pt-2 border-t border-border/50 flex items-center gap-1 text-[11px] text-brand-primary-text dark:text-hef-gold font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <UiText> Chuẩn mực HEF</UiText>
-                </div>
+                {valueCardNote && (
+                  <div className="mt-4 flex items-center gap-1 border-t border-border/50 pt-2 text-[11px] font-semibold text-brand-primary-text opacity-0 transition-opacity group-hover:opacity-100 dark:text-hef-gold">
+                    <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />
+                    <TranslatedText>{valueCardNote}</TranslatedText>
+                  </div>
+                )}
               </div>
             ))}
           </div>

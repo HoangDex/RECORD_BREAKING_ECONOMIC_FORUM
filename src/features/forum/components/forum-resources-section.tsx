@@ -10,6 +10,7 @@ import { FileText, Download, Sparkles, BookOpen } from "lucide-react";
 import { useShowNavigationLoading } from "@/components/ui/navigation-loading";
 import { Badge } from "@/components/ui/badge";
 import { FadeIn, StaggerContainer, StaggerItem, InteractiveCard } from "@/components/animations";
+import { forumDownloadUrl } from "../data/forum-editor-content";
 import type { ForumResource } from "../types/forum-edition.types";
 import type { UniversalSectionProps } from "@/features/pages/types/page.types";
 import { UiText, TranslatedText } from "@/features/i18n/client";
@@ -102,54 +103,60 @@ export function ForumResourcesSection({ resources, content }: ForumResourcesSect
 
         {/* Danh sách File Tải (Wireframe Mobile & Desktop) */}
         <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          {filteredResources.map((res) => (
-            <StaggerItem key={res.id}>
-              <InteractiveCard className="flex items-center justify-between p-4 bg-card rounded-xl border border-brand-divider shadow-2xs hover:border-hef-jade transition-colors gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="p-2.5 bg-hef-jade/10 rounded-lg text-brand-primary-text shrink-0">
-                    {res.category === "ky-yeu" ? (
-                      <BookOpen className="w-5 h-5 text-hef-gold" />
-                    ) : (
-                      <FileText className="w-5 h-5 text-hef-gold" />
-                    )}
-                  </div>
-                  <div className="space-y-0.5 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <Badge
-                        variant="outline"
-                        className="text-[9px] font-bold uppercase border-hef-gold text-brand-primary-text px-1.5 py-0"
-                      >
-                        {res.type.toUpperCase()}
-                      </Badge>
-                      <span className="text-[11px] text-brand-subtle-text">{res.fileSize}</span>
-                      {res.category === "ky-yeu" && (
-                        <span className="text-[10px] font-mono text-hef-gold font-semibold">
-                          ISBN
-                        </span>
+          {filteredResources.map((res) => {
+            const downloadUrl = forumDownloadUrl(res.downloadUrl);
+            return (
+              <StaggerItem key={res.id}>
+                <InteractiveCard className="flex items-center justify-between p-4 bg-card rounded-xl border border-brand-divider shadow-2xs hover:border-hef-jade transition-colors gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="p-2.5 bg-hef-jade/10 rounded-lg text-brand-primary-text shrink-0">
+                      {res.category === "ky-yeu" ? (
+                        <BookOpen className="w-5 h-5 text-hef-gold" />
+                      ) : (
+                        <FileText className="w-5 h-5 text-hef-gold" />
                       )}
                     </div>
-                    <h3 className="text-xs sm:text-sm font-serif font-bold text-foreground truncate">
-                      <TranslatedText>{res.title}</TranslatedText>
-                    </h3>
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <Badge
+                          variant="outline"
+                          className="text-[9px] font-bold uppercase border-hef-gold text-brand-primary-text px-1.5 py-0"
+                        >
+                          {res.type.toUpperCase()}
+                        </Badge>
+                        <span className="text-[11px] text-brand-subtle-text">{res.fileSize}</span>
+                        {res.category === "ky-yeu" && (
+                          <span className="text-[10px] font-mono text-hef-gold font-semibold">
+                            ISBN
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="text-xs sm:text-sm font-serif font-bold text-foreground truncate">
+                        <TranslatedText>{res.title}</TranslatedText>
+                      </h3>
+                    </div>
                   </div>
-                </div>
 
-                {res.downloadUrl && <div className="shrink-0">
-                  <a
-                    href={res.downloadUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-hef-jade text-brand-primary-text hover:bg-hef-jade hover:text-white transition-colors cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">
-                      <UiText>Tải về</UiText>
-                    </span>
-                  </a>
-                </div>}
-              </InteractiveCard>
-            </StaggerItem>
-          ))}
+                  {downloadUrl ? <div className="shrink-0">
+                    <a
+                      href={downloadUrl}
+                      download={downloadUrl.startsWith("/") ? "" : undefined}
+                      target={downloadUrl.startsWith("/") ? undefined : "_blank"}
+                      rel="noopener noreferrer"
+                      aria-label={`Tải về: ${res.title}`}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-hef-jade text-brand-primary-text hover:bg-hef-jade hover:text-white transition-colors cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">
+                        <UiText>Tải về</UiText>
+                      </span>
+                    </a>
+                  </div> : <span className="shrink-0 text-xs text-muted-foreground"><UiText>Chưa có tệp</UiText></span>}
+                </InteractiveCard>
+              </StaggerItem>
+            );
+          })}
+          {!filteredResources.length && <p className="text-sm text-muted-foreground"><UiText>Chưa có tài liệu trong mục này.</UiText></p>}
         </StaggerContainer>
       </div>
     </section>

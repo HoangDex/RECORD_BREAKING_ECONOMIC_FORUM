@@ -1,20 +1,27 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "@/components/ui/app-link";
 import { PageHero, pageHeroDescription, pageHeroTitle } from "@/components/common/page-hero";
 import { HefIcon } from "@/components/icons";
-import { siteConfig } from "@/config/site";
+import { getPublicSiteSettings } from "@/features/site-settings/services/site-settings.service";
+import { requirePublicPage } from "@/features/pages/services/public-page.service";
 import { publicPageData } from "@/features/pages/services/public-page-data.service";
+import { defaultCouncilTitle } from "@/features/about/data/council-copy";
 import { CouncilDedicatedView } from "./council-dedicated-view";
 import { UiText, TranslatedText } from "@/features/i18n/client";
 
-export const metadata: Metadata = {
-  title: `Hội đồng ${siteConfig.vietnameseName}`,
-  description:
-    `Danh sách Chủ tịch, các Phó Chủ tịch, thành viên Hội đồng và Hội đồng Cố vấn Khoa học ${siteConfig.vietnameseName}.`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { brand } = await getPublicSiteSettings();
+  return {
+    title: `Hội đồng ${brand.subtitle}`,
+    description:
+      `Danh sách Chủ tịch, các Phó Chủ tịch, thành viên Hội đồng và Hội đồng Cố vấn Khoa học ${brand.subtitle}.`,
+  };
+}
 
 export default async function CouncilPage() {
-  const data = await publicPageData.about();
+  const [page, { brand }] = await Promise.all([requirePublicPage("about"), getPublicSiteSettings()]);
+  const data = await publicPageData.about(page.props);
+  const councilTitle = page.props.council?.title?.trim();
 
   return (
     <div className="w-full">
@@ -30,7 +37,7 @@ export default async function CouncilPage() {
           </span>
         </Link>
         <h1 className={pageHeroTitle}>
-          <UiText>{`Hội đồng ${siteConfig.vietnameseName}`}</UiText>
+          <TranslatedText>{councilTitle && councilTitle !== defaultCouncilTitle ? councilTitle : `Hội đồng ${brand.subtitle}`}</TranslatedText>
         </h1>
         <p className={pageHeroDescription}>
           <TranslatedText>
@@ -42,10 +49,8 @@ export default async function CouncilPage() {
 
       {/* Nội dung danh sách tương tác */}
       <CouncilDedicatedView
-        president={data.president}
-        vicePresidents={data.vicePresidents}
-        councilMembers={data.councilMembers}
-        scientificAdvisors={data.scientificAdvisors}
+        title={councilTitle}
+        roster={data.councilRoster}
       />
     </div>
   );

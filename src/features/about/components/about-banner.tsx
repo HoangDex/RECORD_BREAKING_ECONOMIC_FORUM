@@ -8,6 +8,7 @@
 import { PageHero, pageHeroDescription, pageHeroTitle } from "@/components/common/page-hero";
 import { BrandLogo, HefIcon } from "@/components/icons";
 import { replaceLegacySiteName, siteConfig } from "@/config/site";
+import type { UniversalSectionProps } from "@/features/pages/types/page.types";
 import type { AboutTab } from "../hooks/use-about";
 import { UiText, TranslatedText } from "@/features/i18n/client";
 
@@ -15,12 +16,12 @@ interface AboutBannerProps {
   activeTab?: AboutTab;
   onSelectTab?: (tab: AboutTab) => void;
   lastUpdated?: string;
-  content?: { badge?: string; title?: string; description?: string };
+  content?: UniversalSectionProps;
 }
 
 export function AboutBanner({ lastUpdated, content }: AboutBannerProps) {
   return (
-    <PageHero contentClassName="space-y-4">
+    <PageHero image={content?.imageUrl} video={content?.videoUrl} contentClassName="space-y-4">
       <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-accent-light border border-brand-divider text-brand-on-accent-light text-xs font-semibold mb-4 backdrop-blur-xs">
         <HefIcon name="ShieldCheck" size="xs" />
         <span>
@@ -45,15 +46,17 @@ export function AboutBanner({ lastUpdated, content }: AboutBannerProps) {
 
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
-          <BrandLogo size="sm" showSubtitle={false} className="scale-75" />
+          <BrandLogo size="sm" showSubtitle={false} />
           <span>
-            <UiText>Cơ cấu tổ chức chính thức</UiText>
+            <TranslatedText>{content?.organizationStatusText ?? "Cơ cấu tổ chức chính thức"}</TranslatedText>
           </span>
         </span>
-        <span>•</span>
-        <span>
-          <UiText>Áp dụng từ 03/11/2026</UiText>
-        </span>
+        {content?.effectiveDateText !== "" && (
+          <>
+            <span>•</span>
+            <span><TranslatedText>{content?.effectiveDateText ?? "Áp dụng từ 03/11/2026"}</TranslatedText></span>
+          </>
+        )}
         {lastUpdated && (
           <>
             <span>•</span>

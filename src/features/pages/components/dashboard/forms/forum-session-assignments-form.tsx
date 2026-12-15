@@ -27,8 +27,8 @@ export function ForumSessionAssignmentsForm({
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-[#DFD8C8] bg-[#FDFBF7] p-4">
-      <h3 className="text-sm font-bold text-[#0D4838]">Diễn giả của từng phiên</h3>
+    <div className="space-y-3 rounded-xl border border-border bg-brand-soft p-4">
+      <h3 className="text-sm font-bold text-brand-primary-text">Diễn giả của từng phiên</h3>
       <Link href="/admin/data?tab=forum-sessions" className="text-xs font-medium text-primary underline">
         Thêm hoặc sửa phiên trong Danh mục
       </Link>
@@ -48,8 +48,8 @@ export function ForumSessionAssignmentsForm({
         }
 
         return (
-          <details key={session.id} className="rounded-lg border border-[#DFD8C8] bg-white p-3">
-            <summary className="cursor-pointer text-xs font-semibold text-[#0D4838]">
+          <details key={session.id} className="rounded-lg border border-border bg-card p-3">
+            <summary className="cursor-pointer text-xs font-semibold text-brand-primary-text">
               Phiên {session.order} · {session.title} ({new Set(selected).size} diễn giả)
             </summary>
             <ul className="mt-2 max-h-60 space-y-1 overflow-y-auto">

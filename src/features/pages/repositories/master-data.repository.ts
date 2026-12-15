@@ -7,6 +7,10 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { generateSlug } from "@/lib/slug";
+import { MOCK_NEWS_ARTICLES } from "@/features/news/data/news-fallback.data";
+import { withNewsSlug } from "@/features/news/services/news-slug";
+import type { Prisma } from "@prisma/client";
 import { sanitizeNewsContent } from "@/features/news/services/news-content";
 import type {
   MasterDataCategory,
@@ -34,16 +38,6 @@ import type {
 } from "../types/master-data.types";
 import { INITIAL_HERITAGE_PROJECTS } from "@/lib/mock-data";
 import { fallbackHomePageData } from "@/features/home/data/home-fallback.data";
-
-function generateSlug(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
 
 function parseCategoryId(rawId: string | number): number {
   if (typeof rawId === "number") return rawId;
@@ -122,6 +116,7 @@ export class MasterDataRepository implements IMasterDataRepository {
     id: n.id,
     title: n.title,
     slug: n.slug,
+    previousSlugs: MOCK_NEWS_ARTICLES.find(({ id }) => id === n.id)?.previousSlugs,
     excerpt: n.summary,
     coverImageUrl: n.thumbnailUrl,
     category: {
@@ -364,7 +359,7 @@ export class MasterDataRepository implements IMasterDataRepository {
   // ========================================================
   // HELPER: SẮP XẾP KẾT QUẢ THEO ĐÚNG THỨ TỰ MẢNG `ids` TRONG PAGE.PROPS
   // ========================================================
-  private orderByIds<T extends { id: string; slug?: string }>(
+  private orderByIds<T extends { id: string; slug?: string; previousSlugs?: string[] }>(
     items: T[],
     ids: Array<string | number>
   ): T[] {
@@ -375,6 +370,7 @@ export class MasterDataRepository implements IMasterDataRepository {
       if (item.slug) {
         byId.set(item.slug, item);
       }
+      for (const slug of item.previousSlugs ?? []) byId.set(slug, item);
     }
     const ordered: T[] = [];
     for (const rawId of ids) {
@@ -812,7 +808,7 @@ export class MasterDataRepository implements IMasterDataRepository {
   async getNews(allowFallback = true): Promise<MasterDataNews[]> {
     try {
       const items = await prisma.news.findMany({
-        include: { category: true },
+        include: { category: true, slugHistory: { select: { slug: true } } },
         orderBy: { publishedAt: "desc" },
       });
 
@@ -820,6 +816,7 @@ export class MasterDataRepository implements IMasterDataRepository {
         id: n.id,
         title: n.title,
         slug: n.slug,
+        previousSlugs: n.slugHistory.map(({ slug }) => slug).filter((slug) => slug !== n.slug),
         excerpt: n.excerpt,
         coverImageUrl: n.coverImageUrl,
         category: {
@@ -907,8 +904,8 @@ export class MasterDataRepository implements IMasterDataRepository {
 
   async getNewsById(id: string, includeContent = false): Promise<MasterDataNews | null> {
     try {
-      const n = await prisma.news.findUnique({
-        where: { id },
+      const n = await prisma.news.findFirst({
+        where: { OR: [{ id }, { slugHistory: { some: { slug: id } } }] },
         include: { category: true, contentDetail: includeContent },
       });
       if (n) {
@@ -945,7 +942,6 @@ export class MasterDataRepository implements IMasterDataRepository {
   }
 
   async createNews(dto: CreateNewsDTO): Promise<MasterDataNews> {
-    const slug = dto.slug || generateSlug(dto.title);
     let category = dto.categoryId
       ? await prisma.category.findUnique({ where: { id: Number(dto.categoryId) } })
       : await prisma.category.findFirst({
@@ -960,12 +956,20 @@ export class MasterDataRepository implements IMasterDataRepository {
       });
     }
 
-    const created = await prisma.news.create({
+    const categoryId = category.id;
+    const created = await withNewsSlug(dto.title, undefined, (slug) => prisma.news.create({
       data: {
         title: dto.title,
         slug,
+        slugHistory: { create: { slug } },
+        useDefaultAdvertisements: dto.advertisementIds == null,
+        ...(dto.advertisementIds?.length && {
+          advertisementPlacements: {
+            create: dto.advertisementIds.map((id, position) => ({ advertisement: { connect: { id } }, position })),
+          },
+        }),
         excerpt: dto.excerpt,
-        categoryId: category.id,
+        categoryId,
         authorName: dto.authorName,
         authorTitle: dto.authorTitle,
         coverImageUrl: dto.coverImageUrl,
@@ -975,7 +979,7 @@ export class MasterDataRepository implements IMasterDataRepository {
         ...(dto.content !== undefined ? { contentDetail: { create: { contentHtml: sanitizeNewsContent(dto.content), contentJson: {} } } } : {}),
       },
       include: { category: true },
-    });
+    }));
 
     const entity: MasterDataNews = {
       id: created.id,
@@ -1014,30 +1018,49 @@ export class MasterDataRepository implements IMasterDataRepository {
     }
 
     const publishedAt = dto.publishedAt ? new Date(dto.publishedAt) : undefined;
-    const updated = await prisma.news.update({
-      where: { id },
-      data: {
-        title: dto.title,
-        slug: dto.slug,
-        excerpt: dto.excerpt,
-        ...(categoryIdToUpdate ? { categoryId: categoryIdToUpdate } : {}),
-        authorName: dto.authorName,
-        authorTitle: dto.authorTitle,
-        coverImageUrl: dto.coverImageUrl,
-        status: dto.status,
-        readingTimeMinutes: dto.readingTimeMinutes,
-        publishedAt,
-        ...(dto.content !== undefined ? {
-          contentDetail: {
-            upsert: {
-              create: { contentHtml: sanitizeNewsContent(dto.content), contentJson: {} },
-              update: { contentHtml: sanitizeNewsContent(dto.content) },
-            },
+    const data: Prisma.NewsUpdateInput = {
+      title: dto.title,
+      excerpt: dto.excerpt,
+      ...(categoryIdToUpdate ? { category: { connect: { id: categoryIdToUpdate } } } : {}),
+      authorName: dto.authorName,
+      authorTitle: dto.authorTitle,
+      coverImageUrl: dto.coverImageUrl,
+      status: dto.status,
+      readingTimeMinutes: dto.readingTimeMinutes,
+      publishedAt,
+      ...(dto.content !== undefined ? {
+        contentDetail: {
+          upsert: {
+            create: { contentHtml: sanitizeNewsContent(dto.content), contentJson: {} },
+            update: { contentHtml: sanitizeNewsContent(dto.content) },
           },
-        } : {}),
-      },
-      include: { category: true },
-    });
+        },
+      } : {}),
+    };
+    const save = async (slug?: string, reserve = false) => {
+      const selection = dto.advertisementIds;
+      const update = prisma.news.update({
+        where: { id },
+        data: {
+          ...data,
+          slug,
+          ...(slug && reserve && { slugHistory: { create: { slug } } }),
+          ...(selection !== undefined && { useDefaultAdvertisements: selection === null }),
+        },
+        include: { category: true },
+      });
+      if (selection === undefined) return update;
+
+      const [updated] = await prisma.$transaction([
+        update,
+        prisma.newsAdvertisementPlacement.deleteMany({ where: { newsId: id } }),
+        ...(selection?.length ? [prisma.newsAdvertisementPlacement.createMany({
+          data: selection.map((advertisementId, position) => ({ newsId: id, advertisementId, position })),
+        })] : []),
+      ]);
+      return updated;
+    };
+    const updated = dto.title === undefined ? await save() : await withNewsSlug(dto.title, id, save);
 
     const entity: MasterDataNews = {
       id: updated.id,

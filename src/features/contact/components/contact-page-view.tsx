@@ -18,10 +18,11 @@ import { TranslatedText, UiText } from "@/features/i18n/client";
 interface ContactPageViewProps {
   sections?: PublicSectionLayout;
   previewSection?: string;
+  heroImage?: string;
   data: ContactPageData;
 }
 
-export function ContactPageView({ data, sections, previewSection }: ContactPageViewProps) {
+export function ContactPageView({ data, sections, previewSection, heroImage }: ContactPageViewProps) {
   const isVisible = (key: string) => previewSection
     ? previewSection === key
     : sections?.find(({ id }) => id === key)?.isVisible !== false;
@@ -37,7 +38,7 @@ export function ContactPageView({ data, sections, previewSection }: ContactPageV
         previewSection={previewSection}
         blocks={{
           hero: (
-            <PageHero contentClassName="space-y-4">
+            <PageHero image={heroImage} contentClassName="space-y-4">
               {data.badge && (
                 <Badge className="bg-hef-jade text-primary-foreground">
                   <TranslatedText>{data.badge}</TranslatedText>

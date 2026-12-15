@@ -1,20 +1,23 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "@/components/ui/app-link";
 import { PageHero, pageHeroDescription, pageHeroTitle } from "@/components/common/page-hero";
 import { HefIcon } from "@/components/icons";
-import { siteConfig } from "@/config/site";
+import { getPublicSiteSettings } from "@/features/site-settings/services/site-settings.service";
 import { publicPageData } from "@/features/pages/services/public-page-data.service";
 import { ExecutiveDedicatedView } from "./executive-dedicated-view";
 import { UiText, TranslatedText } from "@/features/i18n/client";
 
-export const metadata: Metadata = {
-  title: `Ban Điều hành ${siteConfig.vietnameseName}`,
-  description:
-    "Cơ cấu tổ chức Ban Điều hành, Trưởng ban, các Phó Trưởng ban và 6 nhóm chuyên trách phụ trách triển khai các chương trình Diễn đàn.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { brand } = await getPublicSiteSettings();
+  return {
+    title: `Ban Điều hành ${brand.subtitle}`,
+    description:
+      "Cơ cấu tổ chức Ban Điều hành, Trưởng ban, các Phó Trưởng ban và 6 nhóm chuyên trách phụ trách triển khai các chương trình Diễn đàn.",
+  };
+}
 
 export default async function ExecutivePage() {
-  const data = await publicPageData.about();
+  const [data, { brand }] = await Promise.all([publicPageData.about(), getPublicSiteSettings()]);
 
   return (
     <div className="w-full">
@@ -30,7 +33,7 @@ export default async function ExecutivePage() {
           </span>
         </Link>
         <h1 className={pageHeroTitle}>
-          <UiText>{`Ban Điều hành ${siteConfig.vietnameseName}`}</UiText>
+          <TranslatedText>{`Ban Điều hành ${brand.subtitle}`}</TranslatedText>
         </h1>
         <p className={pageHeroDescription}>
           <TranslatedText>
@@ -42,10 +45,7 @@ export default async function ExecutivePage() {
 
       {/* Nội dung danh sách tương tác */}
       <ExecutiveDedicatedView
-        head={data.executiveHead}
-        advisor={data.executiveAdvisor}
-        deputies={data.executiveDeputies}
-        departments={data.executiveDepartments}
+        roster={data.executiveRoster}
       />
     </div>
   );

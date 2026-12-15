@@ -3,20 +3,16 @@
 import React, { useState } from "react";
 import { CouncilSection } from "@/features/about/components/council-section";
 import { PersonDetailDialog } from "@/features/about/components/person-detail-dialog";
-import type { Person } from "@/features/about/types/about.types";
+import type { PeopleRoster, Person } from "@/features/about/types/about.types";
 
 interface CouncilDedicatedViewProps {
-  president?: Person;
-  vicePresidents: Person[];
-  councilMembers: Person[];
-  scientificAdvisors: Person[];
+  title?: string;
+  roster: PeopleRoster;
 }
 
 export function CouncilDedicatedView({
-  president,
-  vicePresidents,
-  councilMembers,
-  scientificAdvisors,
+  title,
+  roster,
 }: CouncilDedicatedViewProps) {
   const [selectedPerson, setSelectedPerson] = useState<Person | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -34,10 +30,8 @@ export function CouncilDedicatedView({
   return (
     <div className="py-8">
       <CouncilSection
-        president={president}
-        vicePresidents={vicePresidents}
-        councilMembers={councilMembers}
-        scientificAdvisors={scientificAdvisors}
+        title={title}
+        roster={roster}
         onOpenPersonModal={handleOpen}
         showFullViewLink={false}
       />

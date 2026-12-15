@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { pageService, PageContentEditor } from "@/features/pages";
 
 export const metadata = {
-  title: "Sửa nội dung trang | Quản trị HEF",
+  title: "Sửa nội dung trang",
   description: "Quản trị thứ tự, hiển thị và dữ liệu JSON các khối section động",
 };
 

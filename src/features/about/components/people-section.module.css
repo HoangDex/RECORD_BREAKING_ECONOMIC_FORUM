@@ -1,0 +1,41 @@
+.group {
+  container: personnel-list / inline-size;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  max-width: 18rem;
+  margin-inline: auto;
+}
+
+@container personnel-list (width >= 28rem) {
+  .cards {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-width: 55.5rem;
+  }
+
+  .cards > li {
+    grid-column-end: span 2;
+  }
+
+  .cards > li:only-child {
+    grid-column-start: 3;
+  }
+
+  /* Center a final pair, or split the final four cards into two pairs. */
+  .cards > li:nth-child(3n + 1):nth-last-child(2),
+  .cards > li:nth-child(3n + 1):nth-last-child(4),
+  .cards > li:nth-child(3n):nth-last-child(2) {
+    grid-column-start: 2;
+  }
+}
+
+@container personnel-list (28rem <= width < 39rem) {
+  .cards > li > button {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+}

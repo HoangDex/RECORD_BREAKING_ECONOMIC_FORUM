@@ -428,6 +428,8 @@ export const STATIC_VI_TO_EN_DICTIONARY: Record<string, string> = {
   "Đang mở trang…": "Opening page…",
   "Đang tải bài viết…": "Loading articles…",
   "Đang tải dự án…": "Loading projects…",
+  "Chưa có tệp": "No file available yet",
+  "Chưa có tài liệu trong mục này.": "There are no documents in this category yet.",
   "Tìm bài viết": "Find Articles",
   "Video nền: Non nước Di sản": "Background Video: Vietnam’s Heritage",
   "Video giới thiệu": "Introductory video",

@@ -1,11 +1,12 @@
+import { getAdvertisementCatalog } from "@/features/news/repositories/news-advertisements.repository";
 import { masterDataService } from "@/features/pages/services/master-data.service";
 import { MasterDataCatalogView } from "@/features/pages/components/master-data-catalog-view";
 import { catalogTabs, type CatalogTab } from "@/features/pages/components/master-data-catalog-config";
-import { HEF_2026_EDITION } from "@/features/forum/data/forum-fallback.data";
+import { forumEditionRepository } from "@/features/forum/repositories/forum-edition.repository";
 import { forumSessionRepository } from "@/features/forum/repositories/forum-session.repository";
 
 export const metadata = {
-  title: "Danh mục | Quản trị HEF",
+  title: "Danh mục",
   description:
     "Quản trị các thực thể dữ liệu quan hệ dùng chung (Đối tác, Dự án, Tin tức, Diễn giả, Giải thưởng) lưu trong PostgreSQL và tái sử dụng trên toàn bộ 7 trang web.",
 };
@@ -24,10 +25,13 @@ export default async function AdminMasterDataPage({
   const data = await Promise.all([
     masterDataService.getMasterDataOverview(false),
     activeTab === "forum-sessions" ? forumSessionRepository.list() : undefined,
-  ]).then(([overview, forumSessions]) => ({
+    activeTab === "forum-sessions" ? forumEditionRepository.getEditionYears() : [],
+    activeTab === "news-ads" ? getAdvertisementCatalog() : undefined,
+  ]).then(([overview, forumSessions, years, newsAdvertisements]) => ({
     ...overview,
     forumSessions,
-    forumEditions: [{ id: String(HEF_2026_EDITION.year), name: `Kỳ Diễn đàn ${HEF_2026_EDITION.year}` }],
+    newsAdvertisements,
+    forumEditions: years.map((year) => ({ id: String(year), name: "Kỳ Diễn đàn " + year })),
   })).catch((error) => {
     console.error("Không thể tải danh mục quản trị", error);
     return null;

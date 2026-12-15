@@ -16,12 +16,12 @@ export function ProjectsHero({
   content,
   proposal,
 }: {
-  content?: { title?: string; description?: string; badge?: string };
+  content?: { title?: string; description?: string; badge?: string; imageUrl?: string };
   proposal?: ActionItem | null;
 }) {
   const action = proposal === undefined ? defaultProjectProposal : proposal;
   return (
-    <PageHero contentClassName="space-y-5">
+    <PageHero image={content?.imageUrl} contentClassName="space-y-5">
       <div className="flex flex-wrap justify-center gap-2">
         <Badge className="bg-hef-jade px-3 py-1 text-primary-foreground">
           <TranslatedText>{content?.badge || "Cơ Sở Dữ Liệu Thực Tiễn"}</TranslatedText>

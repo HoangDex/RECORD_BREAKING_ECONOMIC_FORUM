@@ -17,10 +17,10 @@ export function SectionDashboardNav({
   onSelectSection,
 }: SectionDashboardNavProps) {
   return (
-    <div className="bg-white p-2.5 rounded-2xl border border-[#dfd7c8] shadow-2xs flex items-center gap-2.5">
+    <div className="bg-card p-2.5 rounded-2xl border border-border shadow-2xs flex items-center gap-2.5">
       {/* Label & Total badge */}
-      <div className="hidden sm:flex items-center gap-2 pl-2 pr-1 shrink-0 text-sm font-bold text-[#0D4838]">
-        <span className="w-2.5 h-2.5 rounded-full bg-[#C29B57]" />
+      <div className="hidden sm:flex items-center gap-2 pl-2 pr-1 shrink-0 text-sm font-bold text-brand-primary-text">
+        <span className="w-2.5 h-2.5 rounded-full bg-accent" />
         <span>Sections ({sections.length}):</span>
       </div>
 
@@ -38,20 +38,20 @@ export function SectionDashboardNav({
               onClick={() => onSelectSection(sec.id)}
               className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap cursor-pointer shrink-0 ${
                 isSelected
-                  ? "bg-[#76232D] text-white shadow-xs ring-1 ring-[#C29B57]"
-                  : "bg-[#FDFBF7] text-[#292929] hover:bg-[#F5EFE5] hover:border-[#C29B57]/50 border border-[#dfd7c8]"
+                  ? "bg-primary text-primary-foreground shadow-xs ring-1 ring-accent"
+                  : "bg-brand-soft text-foreground hover:bg-muted hover:border-accent/50 border border-border"
               }`}
             >
               <span
                 className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-mono font-bold transition-colors ${
                   isSelected
-                    ? "bg-[#C29B57] text-[#132A24]"
-                    : "bg-white text-[#5c554b] border border-[#dfd7c8]"
+                    ? "bg-accent text-accent-foreground"
+                    : "bg-card text-muted-foreground border border-border"
                 }`}
               >
                 {String(idx + 1).padStart(2, "0")}
               </span>
-              <Icon className={`w-4 h-4 ${isSelected ? "text-[#C29B57]" : "text-[#76232D]"}`} />
+              <Icon className={`w-4 h-4 ${isSelected ? "text-hef-gold" : "text-primary"}`} />
               <span className="tracking-tight text-sm font-semibold">{secMeta.shortName}</span>
               {sec.isVisible ? (
                 <span

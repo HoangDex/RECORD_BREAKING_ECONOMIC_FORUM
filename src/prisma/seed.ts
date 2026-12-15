@@ -2,6 +2,7 @@ import { prisma, prismaService } from "./prisma.service";
 import { INITIAL_HERITAGE_PROJECTS } from "../lib/mock-data";
 import { DEFAULT_HEF_PAGES } from "../features/pages/data/default-pages.data";
 import { sectionsToPageProps } from "../features/pages/types/page.types";
+import { withNewsSlug } from "../features/news/services/news-slug";
 import { MOCK_NEWS_ARTICLES } from "../features/news/data/news-fallback.data";
 
 async function main() {
@@ -201,12 +202,16 @@ async function main() {
   }
 
   for (const article of MOCK_NEWS_ARTICLES) {
-    await prisma.news.upsert({
-      where: { slug: article.slug },
-      update: {},
-      create: {
+    const existing = await prisma.news.findFirst({
+      where: { OR: [{ id: article.id }, { slugHistory: { some: { slug: article.legacySlug } } }] },
+      select: { id: true },
+    });
+    if (existing) continue;
+    await withNewsSlug(article.title, undefined, (slug) => prisma.news.create({
+      data: {
         id: article.id,
-        slug: article.slug,
+        slug,
+        slugHistory: { create: [...new Set([slug, article.legacySlug])].map((value) => ({ slug: value })) },
         title: article.title,
         excerpt: article.sapo,
         status: "PUBLISHED",
@@ -223,7 +228,7 @@ async function main() {
           },
         },
       },
-    });
+    }));
   }
   console.log(`Đã khởi tạo ${MOCK_NEWS_ARTICLES.length} bài viết mẫu.`);
 

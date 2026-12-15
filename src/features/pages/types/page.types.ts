@@ -4,6 +4,9 @@
  * sử dụng các trường biến chung (universal props) và mảng `ids` để tham chiếu tới các schema danh mục.
  */
 
+import type { PersonnelRoles } from "@/features/about/data/personnel-roles";
+import type { ForumEventDetails } from "@/features/forum/data/forum-event-details";
+
 export type SectionType =
   // Universal short section keys
   | "hero"
@@ -78,6 +81,7 @@ export interface StatItem {
 
 export interface CardItem {
   id?: string;
+  category?: string;
   badge?: string;
   subBadge?: string;
   title?: string;
@@ -143,6 +147,23 @@ export interface ProcessStepItem {
  * Cấu trúc chuẩn của một Section bên trong `Page.props`
  */
 export interface UniversalSectionProps {
+  noticeVisible?: boolean;
+  forumEvent?: ForumEventDetails;
+  forumCalendars?: Record<string, ForumEventDetails>;
+  activeForumYear?: number;
+  isDateConfirmed?: boolean;
+  organizer?: string;
+  overviewTitle?: string;
+  overviewDescription?: string;
+  valuesBadge?: string;
+  valuesTitle?: string;
+  valuesCaption?: string;
+  valueCardNote?: string;
+  personnelRoles?: PersonnelRoles | null;
+  organizationStatusText?: string;
+  effectiveDateText?: string;
+  visionDescription?: string;
+  missionDescription?: string;
   visibleIds?: string[] | null;
   awardVisibleIds?: string[] | null;
   awardId?: string | null;

@@ -22,7 +22,7 @@ export function RawJsonEditor({ rawJson, jsonError, onChange }: RawJsonEditorPro
         rows={18}
         value={rawJson}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full font-mono text-xs p-3.5 rounded-xl border border-[#dfd7c8] bg-[#1e1e1e] text-[#d4d4d4] focus:outline-hidden focus:ring-2 focus:ring-[#C29B57] leading-relaxed no-scrollbar resize-y"
+        className="w-full font-mono text-xs p-3.5 rounded-xl border border-border bg-muted text-foreground focus:outline-hidden focus:ring-2 focus:ring-accent leading-relaxed no-scrollbar resize-y"
         placeholder='{ "title": "...", "description": "..." }'
       />
 

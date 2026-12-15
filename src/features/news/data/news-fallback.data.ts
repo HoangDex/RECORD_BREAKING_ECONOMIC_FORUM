@@ -4,6 +4,7 @@
  * Đầy đủ 11 bài viết chuyên sâu phục vụ các chuyên mục theo Đề án Mục 09 HEF.
  */
 
+import { newsSlugFromTitle } from "./news-slug";
 import type { NewsCategory, NewsItem } from "../types/news.types";
 
 export const CATEGORIES: NewsCategory[] = [
@@ -39,7 +40,7 @@ export const CATEGORIES: NewsCategory[] = [
   },
 ];
 
-export const MOCK_NEWS_ARTICLES: NewsItem[] = [
+const originalArticles: NewsItem[] = [
   // =========================================================================
   // 5 BÀI VIẾT MASTER DATA TỪ TRANG CHỦ & ĐỀ ÁN TRỌNG TÂM
   // =========================================================================
@@ -458,3 +459,10 @@ Thỏa thuận này đánh dấu bước chuyển mình quan trọng của HEF t
     tags: ["Thông cáo", "Hợp tác đối tác"],
   },
 ];
+
+export const MOCK_NEWS_ARTICLES = originalArticles.map((article) => ({
+  ...article,
+  legacySlug: article.slug,
+  previousSlugs: [article.slug],
+  slug: newsSlugFromTitle(article.title),
+}));

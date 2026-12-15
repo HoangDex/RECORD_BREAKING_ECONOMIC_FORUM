@@ -36,7 +36,7 @@ export function ForumTimelineSection({ timeline, content }: ForumTimelineSection
           </h2>
           <p className="text-sm text-brand-subtle-text max-w-2xl">
             <TranslatedText>
-              {content?.subtitle ?? "Các mốc thời gian làm việc chính thức trong ngày 18/11/2026."}
+              {content?.subtitle ?? "Các mốc thời gian làm việc của kỳ diễn đàn."}
             </TranslatedText>
           </p>
         </div>

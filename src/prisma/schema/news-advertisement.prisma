@@ -1,0 +1,33 @@
+enum NewsAdvertisementLayout {
+  cover
+  split
+  poster
+  callout
+}
+
+model NewsAdvertisement {
+  id         String                  @id @default(cuid())
+  title      String                  @db.VarChar(150)
+  href       String                  @db.Text
+  imageUrl   String                  @db.Text
+  layout     NewsAdvertisementLayout
+  visible    Boolean                 @default(false)
+  isDefault  Boolean                 @default(false)
+  createdAt  DateTime                @default(now())
+  updatedAt  DateTime                @updatedAt
+  placements NewsAdvertisementPlacement[]
+
+  @@map("news_advertisements")
+}
+
+model NewsAdvertisementPlacement {
+  newsId          String
+  advertisementId String
+  position        Int
+  news            News              @relation(fields: [newsId], references: [id], onDelete: Cascade)
+  advertisement   NewsAdvertisement @relation(fields: [advertisementId], references: [id], onDelete: Cascade)
+
+  @@id([newsId, advertisementId])
+  @@index([advertisementId])
+  @@map("news_advertisement_placements")
+}

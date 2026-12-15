@@ -51,16 +51,16 @@ export function SectionDashboardHeader({
   const ActiveIcon = meta.icon;
 
   return (
-    <div className="sticky top-2 z-20 bg-white/95 backdrop-blur-md p-3.5 sm:p-4 rounded-2xl border border-[#dfd7c8] shadow-md flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div className="sticky top-2 z-20 bg-card/95 backdrop-blur-md p-3.5 sm:p-4 rounded-2xl border border-border shadow-md flex flex-col md:flex-row md:items-center justify-between gap-3">
       {/* Thông tin khối hiện tại */}
       <div className="flex items-center gap-3 min-w-0">
-        <div className="w-10 h-10 rounded-xl bg-[#F5EFE5] border border-[#C29B57]/40 flex items-center justify-center text-[#76232D] shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-muted border border-accent/40 flex items-center justify-center text-primary shrink-0">
           <ActiveIcon className="w-5 h-5" />
         </div>
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm font-mono font-bold text-[#C29B57]">Khối #{index + 1}</span>
-            <Badge className="bg-[#76232D] text-white text-xs font-mono">{section.type}</Badge>
+            <span className="text-sm font-mono font-bold text-hef-gold">Khối #{index + 1}</span>
+            <Badge className="bg-primary text-primary-foreground text-xs font-mono">{section.type}</Badge>
             {section.isVisible ? (
               <Badge className="bg-emerald-600 text-white text-xs">Đang hiển thị</Badge>
             ) : (
@@ -69,7 +69,7 @@ export function SectionDashboardHeader({
               </Badge>
             )}
           </div>
-          <h2 className="text-base sm:text-lg font-serif font-bold text-[#292929] truncate mt-0.5">
+          <h2 className="text-base sm:text-lg font-serif font-bold text-foreground truncate mt-0.5">
             {section.title || meta.label}
           </h2>
         </div>
@@ -78,14 +78,14 @@ export function SectionDashboardHeader({
       {/* Quick Actions Bar */}
       <div className="flex items-center gap-2 flex-wrap shrink-0">
         {/* Chuyển tab Visual / JSON */}
-        <div className="flex items-center bg-[#F5EFE5] p-1 rounded-xl border border-[#dfd7c8] text-sm">
+        <div className="flex items-center bg-muted p-1 rounded-xl border border-border text-sm">
           <button
             type="button"
             onClick={() => onSetEditorMode("visual")}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
               editorMode === "visual"
-                ? "bg-white text-[#76232D] shadow-2xs"
-                : "text-[#5c554b] hover:text-[#292929]"
+                ? "bg-card text-primary shadow-2xs"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <Sliders className="w-3.5 h-3.5" />
@@ -96,8 +96,8 @@ export function SectionDashboardHeader({
             onClick={() => onSetEditorMode("json")}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
               editorMode === "json"
-                ? "bg-white text-[#76232D] shadow-2xs"
-                : "text-[#5c554b] hover:text-[#292929]"
+                ? "bg-card text-primary shadow-2xs"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <Code className="w-3.5 h-3.5" />
@@ -113,12 +113,12 @@ export function SectionDashboardHeader({
             onClick={onTogglePreview}
             className={`h-9 text-sm font-semibold rounded-xl cursor-pointer ${
               showPreview
-                ? "border-[#C29B57] text-[#0D4838] bg-[#F5EFE5]"
-                : "border-stone-300 text-stone-600 bg-white"
+                ? "border-accent text-brand-primary-text bg-muted"
+                : "border-stone-300 text-stone-600 bg-card"
             }`}
             title={showPreview ? "Thu gọn màn hình xem trước" : "Mở màn hình xem trước"}
           >
-            <Eye className="w-4 h-4 mr-1.5 text-[#C29B57]" />
+            <Eye className="w-4 h-4 mr-1.5 text-hef-gold" />
             <span className="hidden sm:inline">{showPreview ? "Ẩn Xem Trước" : "Xem Trước"}</span>
           </Button>
         )}
@@ -150,22 +150,22 @@ export function SectionDashboardHeader({
         </Button>
 
         {/* Nút Thứ tự Lên / Xuống */}
-        <div className="flex items-center border border-[#dfd7c8] rounded-xl overflow-hidden bg-[#FDFBF7]">
+        <div className="flex items-center border border-border rounded-xl overflow-hidden bg-brand-soft">
           <button
             type="button"
             onClick={onMoveUp}
             disabled={index === 0 || isPending}
-            className="p-2 hover:bg-[#F5EFE5] text-[#5c554b] hover:text-[#0D4838] transition-colors disabled:opacity-30 cursor-pointer"
+            className="p-2 hover:bg-muted text-muted-foreground hover:text-brand-primary-text transition-colors disabled:opacity-30 cursor-pointer"
             title="Đẩy lên trước"
           >
             <ArrowUp className="w-4 h-4" />
           </button>
-          <div className="w-[1px] h-4 bg-[#dfd7c8]" />
+          <div className="w-[1px] h-4 bg-border" />
           <button
             type="button"
             onClick={onMoveDown}
             disabled={index === totalSections - 1 || isPending}
-            className="p-2 hover:bg-[#F5EFE5] text-[#5c554b] hover:text-[#0D4838] transition-colors disabled:opacity-30 cursor-pointer"
+            className="p-2 hover:bg-muted text-muted-foreground hover:text-brand-primary-text transition-colors disabled:opacity-30 cursor-pointer"
             title="Đẩy xuống dưới"
           >
             <ArrowDown className="w-4 h-4" />
@@ -187,9 +187,9 @@ export function SectionDashboardHeader({
         <Button
           onClick={onSave}
           loading={isPending}
-          className="h-9 text-sm bg-[#0D4838] hover:bg-[#073327] text-white rounded-xl px-4.5 cursor-pointer font-bold shadow-xs hover:shadow-md transition-all ring-1 ring-[#C29B57]/50"
+          className="h-9 text-sm bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl px-4.5 cursor-pointer font-bold shadow-xs hover:shadow-md transition-all ring-1 ring-accent/50"
         >
-          <Save className="w-4 h-4 mr-2 text-[#C29B57]" />
+          <Save className="w-4 h-4 mr-2 text-hef-gold" />
           <span>{isPending ? "Đang lưu..." : "Lưu Thay Đổi"}</span>
         </Button>
       </div>

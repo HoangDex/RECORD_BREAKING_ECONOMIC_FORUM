@@ -5,12 +5,15 @@
 
 "use server";
 
+import { updateTag } from "next/cache";
+import { PUBLIC_CONTENT_TAG } from "@/lib/public-content-cache";
 import { getCmsUser } from "@/features/auth/services/cms-session";
 import {
   createPageSchema,
   updatePageSchema,
   addSectionSchema,
   updateSectionSchema,
+  universalSectionPropsSchema,
   reorderSectionsSchema,
   type CreatePageInput,
   type UpdatePageInput,
@@ -18,9 +21,10 @@ import {
   type UpdateSectionInput,
 } from "../schemas/page.schema";
 import { pageService } from "../services/page.service";
-import { revalidatePageAndPublic } from "../services/page-revalidation";
+import { validateSectionPropsContract } from "../schemas/contracts";
+import { revalidatePageAndPublic, revalidatePagePaths } from "../services/page-revalidation";
 import type { ApiResponse } from "@/types";
-import type { PageEntity } from "../types/page.types";
+import type { PageEntity, UniversalSectionProps } from "../types/page.types";
 
 /**
  * Server Action: Tạo mới một trang web
@@ -124,6 +128,37 @@ export async function addSectionAction(
       success: false,
       error: error instanceof Error ? error.message : "Lỗi khi thêm section",
     };
+  }
+}
+
+export async function saveSectionContentAction(
+  slug: string,
+  sectionId: string,
+  input: unknown
+): Promise<ApiResponse<PageEntity>> {
+  const user = await getCmsUser();
+  if (!user) return { success: false, error: "Vui lòng đăng nhập vào CMS" };
+
+  const contract = validateSectionPropsContract(slug, sectionId, input, true);
+  // The CMS also edits supported fields outside strict public API contracts.
+  const validation = contract.success ? contract : universalSectionPropsSchema.safeParse(input);
+  if (!validation.success) {
+    return { success: false, error: validation.error?.issues[0]?.message || "Dữ liệu cập nhật không hợp lệ" };
+  }
+
+  const changes = validation.data as UniversalSectionProps;
+  if (user.role !== "ADMIN" && (changes.order !== undefined || changes.isVisible !== undefined)) {
+    return { success: false, error: "Chỉ Admin có quyền thay đổi bố cục và trạng thái hiển thị." };
+  }
+
+  try {
+    const page = await pageService.updateSectionByKey(slug, sectionId, changes, true);
+    if (!page) return { success: false, error: "Không tìm thấy trang hoặc phần nội dung" };
+    updateTag(PUBLIC_CONTENT_TAG);
+    revalidatePagePaths(page.slug, page.id);
+    return { success: true, data: page };
+  } catch (error) {
+    return { success: false, error: error instanceof Error ? error.message : "Không thể lưu nội dung." };
   }
 }
 

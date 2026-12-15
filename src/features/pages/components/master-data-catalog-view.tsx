@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { LoadingStatus } from "@/components/ui/loading";
 import { ImageUploadScope, useImageUploadStatus } from "@/features/media/components/image-field";
+import { articleAdsCatalogPath } from "@/features/news/data/news-advertisements";
 import { ContentThumbnail } from "@/features/media/components/content-thumbnail";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -136,10 +137,17 @@ function CatalogPanel({ tab, data }: { tab: CatalogTab; data: MasterDataOverview
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="catalog-title" className="font-serif text-xl font-bold text-primary">{catalogTabs[tab]}</h2>
         {catalog.editorUrl ? (
-          <Link href={catalog.editorUrl} className={buttonVariants({ className: "h-10" })}>
-            <Plus className="size-4" aria-hidden />
-            Thêm {catalog.singular}
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            {tab === "news" && (
+              <Link href={articleAdsCatalogPath} className={buttonVariants({ variant: "outline", className: "h-10" })}>
+                Quảng cáo tin tức
+              </Link>
+            )}
+            <Link href={catalog.editorUrl} className={buttonVariants({ className: "h-10" })}>
+              <Plus className="size-4" aria-hidden />
+              Thêm {catalog.singular}
+            </Link>
+          </div>
         ) : newFields && (
           <Button type="button" className="h-10" disabled={pending} onClick={() => open({ kind: "form", fields: newFields() })}>
             <Plus className="size-4" aria-hidden />

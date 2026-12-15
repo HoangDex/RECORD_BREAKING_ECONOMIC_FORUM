@@ -15,10 +15,11 @@ import type { AwardsPageData } from "../types/awards.types";
 interface AwardsPageViewProps {
   sections?: PublicSectionLayout;
   previewSection?: string;
+  heroImage?: string;
   data: AwardsPageData;
 }
 
-export function AwardsPageView({ data, sections, previewSection }: AwardsPageViewProps) {
+export function AwardsPageView({ data, sections, previewSection, heroImage }: AwardsPageViewProps) {
   return (
     <div className="space-y-0 pb-16">
       <PublicPageSections
@@ -27,6 +28,7 @@ export function AwardsPageView({ data, sections, previewSection }: AwardsPageVie
         blocks={{
           hero: (
             <AwardsHero
+              image={heroImage}
               title={data.title}
               englishTitle={data.englishTitle}
               slogan={data.slogan}

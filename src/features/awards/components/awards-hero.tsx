@@ -10,6 +10,7 @@ import type { AwardActionLink } from "../types/awards.types";
 import { TranslatedText } from "@/features/i18n/client";
 
 interface AwardsHeroProps {
+  image?: string;
   title: string;
   englishTitle: string;
   slogan: string;
@@ -17,7 +18,7 @@ interface AwardsHeroProps {
   actions?: AwardActionLink[];
 }
 
-export function AwardsHero({ title, englishTitle, slogan, philosophy, actions }: AwardsHeroProps) {
+export function AwardsHero({ title, englishTitle, slogan, philosophy, actions, image }: AwardsHeroProps) {
   const primaryAction = actions ? actions[0] : {
     label: "Nộp Hồ Sơ Đề Cử Trực Tuyến",
     href: "/contact?loai=giai-thuong#contact-form",
@@ -28,7 +29,7 @@ export function AwardsHero({ title, englishTitle, slogan, philosophy, actions }:
   };
 
   return (
-    <PageHero contentClassName="space-y-6">
+    <PageHero image={image} contentClassName="space-y-6">
       <div className="space-y-2">
         <h1 className={pageHeroTitle}>
           <TranslatedText>{title}</TranslatedText>

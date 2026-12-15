@@ -113,7 +113,13 @@ function PreviewViewport({ src, mode, changes }: {
 
 export function SectionDashboardPreview({ pageId, sectionId, changes, publicUrl, isVisible, expanded, onExpandedChange }: PreviewProps) {
   const [mode, setMode] = useState<ViewMode>("desktop");
-  const src = `/admin-preview/${encodeURIComponent(pageId)}/${encodeURIComponent(sectionId)}`;
+  const [fullPage, setFullPage] = useState(false);
+  const src = `/admin-preview/${encodeURIComponent(pageId)}/${encodeURIComponent(sectionId)}${fullPage ? "?scope=page" : ""}`;
+  const scopeButton = (
+    <Button type="button" size="sm" variant={fullPage ? "secondary" : "outline"} aria-pressed={fullPage} onClick={() => setFullPage(!fullPage)}>
+      Toàn trang
+    </Button>
+  );
   const modeButtons = (
     <div className="flex gap-1" role="group" aria-label="Kích thước xem trước">
       {(["desktop", "mobile"] as const).map((option) => {
@@ -143,6 +149,7 @@ export function SectionDashboardPreview({ pageId, sectionId, changes, publicUrl,
         <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-t-xl border-b border-border bg-card px-4 py-3">
           <h2 className="text-sm font-semibold text-primary">Xem trước nội dung</h2>
           <div className="flex items-center gap-1">
+            {scopeButton}
             {modeButtons}
             <Dialog.Trigger
               className={buttonVariants({ size: "icon", variant: "ghost" })}
@@ -159,7 +166,7 @@ export function SectionDashboardPreview({ pageId, sectionId, changes, publicUrl,
           </div>
         </div>
         <div className="space-y-2 p-3">
-          {!isVisible && <p className="text-xs text-muted-foreground">Phần này đang ẩn trên website.</p>}
+          {!fullPage && !isVisible && <p className="text-xs text-muted-foreground">Phần này đang ẩn trên website.</p>}
           {!expanded && <PreviewViewport key={src} src={src} mode={mode} changes={changes} />}
         </div>
       </div>
@@ -169,7 +176,8 @@ export function SectionDashboardPreview({ pageId, sectionId, changes, publicUrl,
           <div className="mb-3 flex items-center justify-between gap-2">
             <Dialog.Title className="font-semibold text-primary">Xem trước nội dung</Dialog.Title>
             <div className="flex gap-1">
-              {modeButtons}
+              {scopeButton}
+            {modeButtons}
               <Dialog.Close className={buttonVariants({ size: "icon", variant: "ghost" })} aria-label="Đóng xem trước">
                 <X aria-hidden />
               </Dialog.Close>

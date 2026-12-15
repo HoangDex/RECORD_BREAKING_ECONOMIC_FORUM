@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { replaceLegacySiteName, siteConfig } from "@/config/site";
+import { replaceLegacySiteName } from "@/config/site";
+import { getPublicSiteSettings } from "@/features/site-settings/services/site-settings.service";
 import { publicPageData } from "@/features/pages/services/public-page-data.service";
 import { CmsPageContent } from "@/features/pages/components/cms-page-content";
 import { requirePublicPage } from "@/features/pages/services/public-page.service";
@@ -15,11 +16,11 @@ export async function generateMetadata({ params }: ForumPageProps): Promise<Meta
   // 1. Hỗ trợ theo năm (ví dụ /forum/2026)
   const numYear = parseInt(slug, 10);
   if (!isNaN(numYear) && numYear >= 2000 && numYear <= 2100) {
-    const edition = await publicPageData.edition(numYear);
+    const [edition, { brand }] = await Promise.all([publicPageData.edition(numYear), getPublicSiteSettings()]);
     if (edition) {
       return {
-        title: `Kỳ ${siteConfig.vietnameseName} ${numYear}`,
-        description: `Toàn cảnh chương trình, 04 phiên nghị sự, tham luận và kết quả kỳ ${siteConfig.vietnameseName} năm ${numYear}.`,
+        title: `Kỳ ${brand.subtitle} ${numYear}`,
+        description: `Toàn cảnh chương trình, các phiên nghị sự, tham luận và kết quả kỳ ${brand.subtitle} năm ${numYear}.`,
       };
     }
   }

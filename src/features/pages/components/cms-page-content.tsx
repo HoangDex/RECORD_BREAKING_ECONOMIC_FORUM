@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "@/components/ui/app-link";
 import type { ReactNode } from "react";
 import { AboutPageView } from "@/features/about/components/about-page-view";
@@ -13,7 +14,7 @@ import { NewsPageView } from "@/features/news/components/news-page-view";
 import { LogoGroupsSection } from "@/features/partner-logos/logo-groups-section";
 import { getVisibleLogoGroups } from "@/features/partner-logos/partner-logo-groups";
 import { getPartnerLogoSettings } from "@/features/partner-logos/partner-logos.service";
-import { publicLinkSchema } from "@/features/site-settings/schemas/site-settings.schema";
+import { brandLogoUrlSchema, publicLinkSchema } from "@/features/site-settings/schemas/site-settings.schema";
 import { selectVisibleItems } from "../data/visible-items";
 import type { PageEntity } from "../types/page.types";
 import { PublicPageSections } from "./public-page-sections";
@@ -28,15 +29,15 @@ import {
   readProjectList,
 } from "../services/public-page-data.service";
 
-type CmsPageContentProps = { page: PageEntity; previewSection?: string; forumEdition?: ForumEdition };
+type CmsPageContentProps = { page: PageEntity; previewSection?: string; previewPage?: boolean; forumEdition?: ForumEdition };
 
-export function CmsPageContent({ page, previewSection, forumEdition }: CmsPageContentProps) {
+export function CmsPageContent({ page, previewSection, previewPage, forumEdition }: CmsPageContentProps) {
   const hasLogoSection = ["home", "about", "forum"].includes(page.slug);
   const partnerLogos = !previewSection || (previewSection === "partners" && hasLogoSection)
-    ? <PublicPartnerLogos pageSlug={page.slug} preview={Boolean(previewSection)} />
+    ? <PublicPartnerLogos pageSlug={page.slug} preview={Boolean(previewSection || previewPage)} />
     : null;
 
-  const content = <CmsPageView page={page} previewSection={previewSection} forumEdition={forumEdition} partnerLogos={hasLogoSection ? partnerLogos : null} />;
+  const content = <CmsPageView page={page} previewSection={previewSection} previewPage={previewPage} forumEdition={forumEdition} partnerLogos={hasLogoSection ? partnerLogos : null} />;
   if (hasLogoSection || previewSection) return content;
   return <>{content}{partnerLogos}</>;
 }
@@ -46,7 +47,8 @@ async function PublicPartnerLogos({ pageSlug, preview }: { pageSlug: string; pre
   return <LogoGroupsSection groups={getVisibleLogoGroups(groups, logos, pageSlug)} anchor={pageSlug === "about" ? "partners" : "doi-tac"} />;
 }
 
-async function CmsPageView({ page, previewSection, forumEdition, partnerLogos }: CmsPageContentProps & { partnerLogos: ReactNode }) {
+async function CmsPageView({ page, previewSection, previewPage, forumEdition, partnerLogos }: CmsPageContentProps & { partnerLogos: ReactNode }) {
+  const preview = Boolean(previewSection || previewPage);
   const sectionProps = {
     sections: page.sections.map((section) => section.id === "partners" && partnerLogos ? { ...section, isVisible: true } : section),
     previewSection,
@@ -56,26 +58,26 @@ async function CmsPageView({ page, previewSection, forumEdition, partnerLogos }:
     case "home": {
       const awardVisibleIds = page.props.showcase?.awardVisibleIds;
       const [initialData, awards] = await Promise.all([
-        (previewSection ? readHomeContent : publicPageData.home)(page),
-        (previewSection ? readAwardContent : publicPageData.awards)(awardVisibleIds == null ? undefined : { categories: { visibleIds: awardVisibleIds } }),
+        (preview ? readHomeContent : publicPageData.home)(page),
+        (preview ? readAwardContent : publicPageData.awards)(awardVisibleIds == null ? undefined : { categories: { visibleIds: awardVisibleIds } }),
       ]);
       return <HomePageView {...sectionProps} initialData={initialData} awardCategories={awards.categories} partnerLogos={partnerLogos} />;
     }
     case "about": {
-      return <AboutPageView {...sectionProps} banner={page.props.banner} initialData={await (previewSection ? readAboutContent : publicPageData.about)(page.props)} partnerLogos={partnerLogos} />;
+      return <AboutPageView {...sectionProps} banner={page.props.banner} vision={page.props.vision} councilTitle={page.props.council?.title} initialData={await (preview ? readAboutContent : publicPageData.about)(page.props)} partnerLogos={partnerLogos} />;
     }
     case "forum": {
-      const edition = forumEdition ?? await (previewSection ? readForumContent : publicPageData.forum)(page.props);
+      const edition = forumEdition ?? await (preview ? readForumContent : publicPageData.forum)(page.props);
       return <ForumPageView {...sectionProps} edition={edition} partnerLogos={partnerLogos} content={page.props} />;
     }
     case "awards":
-      return <AwardsPageView {...sectionProps} data={await (previewSection ? readAwardContent : publicPageData.awards)(page.props)} />;
+      return <AwardsPageView {...sectionProps} heroImage={page.props.hero?.imageUrl} data={await (preview ? readAwardContent : publicPageData.awards)(page.props)} />;
     case "news":
-      return <NewsPageView {...sectionProps} data={await (previewSection ? readNewsContent : publicPageData.news)(page.props)} />;
+      return <NewsPageView {...sectionProps} heroImage={page.props.hero?.imageUrl} data={await (preview ? readNewsContent : publicPageData.news)(page.props)} />;
     case "contact":
-      return <ContactPageView {...sectionProps} data={await (previewSection ? readContactContent : publicPageData.contact)(page.props)} />;
+      return <ContactPageView {...sectionProps} heroImage={page.props.hero?.imageUrl} data={await (preview ? readContactContent : publicPageData.contact)(page.props)} />;
     case "projects": {
-      const projects = await (previewSection ? readProjectList : publicPageData.projects)();
+      const projects = await (preview ? readProjectList : publicPageData.projects)();
       const visibleIds = page.props.directory?.visibleIds;
       const cta = page.props.cta;
       const proposal = !cta || cta.isVisible === false
@@ -135,6 +137,9 @@ function CustomPageContent({ page, previewSection }: CmsPageContentProps) {
             )}
             {props.cards?.map((card, index) => (
               <div key={index} className="space-y-1 border-t border-border pt-3">
+                {card.imageUrl && brandLogoUrlSchema.safeParse(card.imageUrl).success && (
+                  <Image src={card.imageUrl} alt={card.imageAlt ?? ""} width={640} height={360} unoptimized className="mb-3 h-auto w-full max-w-xl rounded-lg" />
+                )}
                 <h3 className="font-semibold">
                   <TranslatedText>{card.title}</TranslatedText>
                 </h3>

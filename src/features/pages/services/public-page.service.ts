@@ -31,7 +31,7 @@ export async function getPublicPageMetadata(
     settings.metadata.description || fallback.description || undefined;
   const socialTitle = seo?.metaTitle || homeTitle || fallback.openGraph?.title || page.title;
   const socialDescription = seo?.metaDescription || homeDescription ||
-    fallback.openGraph?.description || description;
+    page.description || fallback.openGraph?.description || description;
   const shareImage = seo?.ogImage || settings.metadata.shareImage;
   return {
     ...fallback,

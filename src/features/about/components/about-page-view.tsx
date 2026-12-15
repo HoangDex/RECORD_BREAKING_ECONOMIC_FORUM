@@ -16,17 +16,20 @@ import { CouncilSection } from "./council-section";
 import { ExecutiveSection } from "./executive-section";
 import { PersonDetailDialog } from "./person-detail-dialog";
 import { useAbout } from "../hooks/use-about";
+import type { UniversalSectionProps } from "@/features/pages/types/page.types";
 import type { AboutPageData } from "../types/about.types";
 
 interface AboutPageViewProps {
   sections?: PublicSectionLayout;
   previewSection?: string;
-  banner?: { badge?: string; title?: string; description?: string };
+  banner?: UniversalSectionProps;
+  vision?: UniversalSectionProps;
+  councilTitle?: string;
   initialData: AboutPageData;
   partnerLogos: ReactNode;
 }
 
-export function AboutPageView({ initialData, partnerLogos, sections, banner, previewSection }: AboutPageViewProps) {
+export function AboutPageView({ initialData, partnerLogos, sections, banner, vision, councilTitle, previewSection }: AboutPageViewProps) {
   const { selectedPerson, isModalOpen, openPersonModal, closePersonModal } = useAbout();
 
   return (
@@ -36,23 +39,18 @@ export function AboutPageView({ initialData, partnerLogos, sections, banner, pre
         previewSection={previewSection}
         blocks={{
           banner: <AboutBanner lastUpdated={initialData.lastUpdated} content={banner} />,
-          vision: <VisionMissionSection data={initialData.visionMission} />,
+          vision: <VisionMissionSection data={initialData.visionMission} content={vision} />,
           council: (
             <CouncilSection
-              president={initialData.president}
-              vicePresidents={initialData.vicePresidents}
-              councilMembers={initialData.councilMembers}
-              scientificAdvisors={initialData.scientificAdvisors}
+              title={councilTitle}
+              roster={initialData.councilRoster}
               onOpenPersonModal={openPersonModal}
               showFullViewLink={true}
             />
           ),
           executive: (
             <ExecutiveSection
-              head={initialData.executiveHead}
-              advisor={initialData.executiveAdvisor}
-              deputies={initialData.executiveDeputies}
-              departments={initialData.executiveDepartments}
+              roster={initialData.executiveRoster}
               onOpenPersonModal={openPersonModal}
               showFullViewLink={true}
             />

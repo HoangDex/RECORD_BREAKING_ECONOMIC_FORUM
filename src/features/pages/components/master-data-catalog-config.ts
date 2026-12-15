@@ -16,6 +16,8 @@ import {
   createProjectSchema, createSpeakerSchema, updateAwardSchema, updateCategorySchema, updateNewsSchema,
   updateOrganizationSchema, updateProjectSchema, updateSpeakerSchema,
 } from "../schemas/master-data.schema";
+import { advertisementLayoutLabels, advertisementLayouts, type AdvertisementCatalogRecord } from "@/features/news/data/news-advertisements";
+import { saveAdvertisementAction, deleteAdvertisementAction } from "@/features/news/actions/news-advertisements.actions";
 import { newsEditorPath } from "@/features/news/data/news-editor-paths";
 import type { MasterDataCategory, MasterDataNews, MasterDataOverview } from "../types/master-data.types";
 
@@ -24,6 +26,7 @@ export const catalogTabs = {
   "project-categories": "Phân loại dự án",
   news: "Bài viết",
   "news-categories": "Chuyên mục tin",
+  "news-ads": "Quảng cáo",
   organizations: "Đối tác",
   speakers: "Diễn giả",
   "forum-sessions": "Phiên diễn đàn",
@@ -140,7 +143,6 @@ const newsStatuses = { DRAFT: "Bản nháp", PUBLISHED: "Đã xuất bản", ARC
 
 export const buildNewsEditorFields = (categories: MasterDataCategory[], item?: MasterDataNews & { editorHtml?: string }): CatalogField[] => [
   field("title", "Tiêu đề", item?.title, { required: true }),
-  field("slug", "Tên trong đường dẫn", item?.slug),
   field("categoryId", "Chuyên mục", item ? String(item.category.id) : "", { type: "select", options: categories, required: true }),
   field("status", "Trạng thái", item?.status ?? "DRAFT", { type: "select", required: true, options: Object.entries(newsStatuses).map(([id, name]) => ({ id, name })) }),
   field("authorName", "Tác giả", item?.authorName),
@@ -236,6 +238,41 @@ export function getCatalog(tab: CatalogTab, data: MasterDataOverview): Catalog {
           };
         }),
         remove: deleteNewsAction,
+      };
+    }
+    case "news-ads": {
+      const fields = (item?: AdvertisementCatalogRecord) => [
+        field("title", "Tiêu đề quảng cáo", item?.title, { required: true }),
+        field("href", "Link mở khi bấm vào quảng cáo", item?.href),
+        field("imageUrl", "Ảnh quảng cáo", item?.imageUrl, { type: "image" }),
+        field("layout", "Kiểu quảng cáo", item?.layout ?? "cover", {
+          type: "select",
+          required: true,
+          options: advertisementLayouts.map((id) => ({ id, name: advertisementLayoutLabels[id] })),
+        }),
+        field("visible", "Hiển thị quảng cáo", item?.visible, { type: "checkbox" }),
+        field("isDefault", "Dùng cho bài viết đang chọn quảng cáo mặc định", item?.isDefault, { type: "checkbox" }),
+      ];
+      return {
+        singular: "quảng cáo",
+        records: (data.newsAdvertisements ?? []).map((item) => ({
+          id: item.id,
+          title: item.title,
+          summary: item.isDefault ? "Quảng cáo mặc định" : "Đã gắn riêng: " + item.articleCount + " bài",
+          status: item.visible ? "Đang hiển thị" : "Đang ẩn",
+          image: { url: item.imageUrl },
+          metadata: [
+            meta("Kiểu quảng cáo", advertisementLayoutLabels[item.layout]),
+            meta("Link đích", item.href),
+            meta("Số bài gắn riêng", item.articleCount),
+            meta("Dùng mặc định", item.isDefault ? "Có" : "Không"),
+            ...timestamps(item),
+          ],
+          fields: () => fields(item),
+        })),
+        newFields: fields,
+        save: saveAdvertisementAction,
+        remove: deleteAdvertisementAction,
       };
     }
     case "news-categories":

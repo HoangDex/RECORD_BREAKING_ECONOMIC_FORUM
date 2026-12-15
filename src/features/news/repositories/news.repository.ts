@@ -120,6 +120,7 @@ export class NewsRepository implements INewsRepository {
       (a) =>
         a.id.toLowerCase() === normalizedId ||
         a.slug.toLowerCase() === normalizedId ||
+        a.previousSlugs?.some((slug) => slug.toLowerCase() === normalizedId) ||
         (normalizedId === "news_1" && (a.id === "news_feat_1" || a.id === "news-1"))
     );
     return matched || allArticles.find((a) => a.isFeatured) || allArticles[0] || null;
@@ -192,7 +193,7 @@ export class NewsRepository implements INewsRepository {
       const allArticles = await this.getArticleSummaries();
       const visibleIds = (props?.filter ?? props?.feed)?.visibleIds;
       const directoryArticles = visibleIds == null ? undefined
-        : selectVisibleItems(allArticles, visibleIds, ({ id, slug }) => [id, slug])
+        : selectVisibleItems(allArticles, visibleIds, ({ id, slug, previousSlugs }) => [id, slug, ...(previousSlugs ?? [])])
           .map((article) => ({ ...article, content: "", contentJson: undefined }));
 
       const featured = this.resolveFeaturedArticle(allArticles, featuredNewsId);
@@ -204,7 +205,7 @@ export class NewsRepository implements INewsRepository {
         hero,
         featuredNewsId,
         featuredArticle: featured,
-        topSideArticles: topSelection == null ? latest.slice(0, 5) : selectVisibleItems(latest, topSelection, ({ id, slug }) => [id, slug]),
+        topSideArticles: topSelection == null ? latest.slice(0, 5) : selectVisibleItems(latest, topSelection, ({ id, slug, previousSlugs }) => [id, slug, ...(previousSlugs ?? [])]),
         latestArticles: latest,
         categories: CATEGORIES,
         filterCategories,
@@ -238,15 +239,17 @@ export class NewsRepository implements INewsRepository {
   private mapArticle(
     n: Prisma.NewsGetPayload<{ include: { category: true } }> & {
       contentDetail?: { contentHtml: string; contentJson: unknown } | null;
+      slugHistory?: Array<{ slug: string }>;
     },
     includeContent = true,
   ): NewsItem {
     const mockMatch = MOCK_NEWS_ARTICLES.find(
-      (m) => m.slug.toLowerCase() === n.slug.toLowerCase() || m.id === n.id
+      (m) => [m.slug, m.legacySlug].includes(n.slug.toLowerCase()) || m.id === n.id
     );
     return {
       id: n.id,
       slug: n.slug,
+      previousSlugs: n.slugHistory?.map(({ slug }) => slug).filter((slug) => slug !== n.slug),
       title: n.title,
       sapo: n.excerpt,
       content: includeContent
@@ -277,7 +280,7 @@ export class NewsRepository implements INewsRepository {
     try {
       const results = await prisma.news.findMany({
         where: { status: "PUBLISHED" },
-        include: { category: true },
+        include: { category: true, slugHistory: { select: { slug: true } } },
         orderBy: { publishedAt: "desc" },
       });
       return results.map((item) => this.mapArticle(item, false));
@@ -308,23 +311,27 @@ export class NewsRepository implements INewsRepository {
   async getArticleBySlug(slug: string): Promise<NewsItem | null> {
     if (!slug) return null;
 
-    const normalizedSlug = decodeURIComponent(slug).trim().toLowerCase();
+    const normalizedSlug = slug.trim().toLowerCase();
     try {
-      const item = await prisma.news.findFirst({
+      const include = { category: true, contentDetail: true } as const;
+      const articleByPath = await prisma.news.findFirst({
         where: {
           status: "PUBLISHED",
           OR: [
             { slug: { equals: normalizedSlug, mode: "insensitive" } },
-            { id: { equals: normalizedSlug, mode: "insensitive" } },
+            { slugHistory: { some: { slug: { equals: normalizedSlug, mode: "insensitive" } } } },
           ],
         },
-        include: { category: true, contentDetail: true },
-        orderBy: { publishedAt: "desc" },
+        include,
+      });
+      const item = articleByPath ?? await prisma.news.findFirst({
+        where: { status: "PUBLISHED", id: { equals: normalizedSlug, mode: "insensitive" } },
+        include,
       });
       return item ? this.mapArticle(item) : null;
     } catch {
       return MOCK_NEWS_ARTICLES.find(
-        (article) => article.slug.toLowerCase() === normalizedSlug || article.id.toLowerCase() === normalizedSlug,
+        (article) => [article.slug, article.id, article.legacySlug].some((path) => path.toLowerCase() === normalizedSlug),
       ) ?? null;
     }
   }

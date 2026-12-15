@@ -1,12 +1,13 @@
 import { Metadata } from "next";
 import { correctRecordForumSpelling } from "@/config/site";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { NewsDetailView } from "@/features/news/components/news-detail-view";
 import { newsRepository } from "@/features/news/repositories/news.repository";
+import { readArticleAdvertisements } from "@/features/news/repositories/news-advertisements.repository";
 import { cachePublicRead } from "@/lib/public-content-cache";
 
-const readArticle = cachePublicRead("news-article", (slug: string) => newsRepository.getArticleBySlug(slug));
-const readArticleSummaries = cachePublicRead("news-summaries", () => newsRepository.getArticleSummaries());
+const readArticle = cachePublicRead("news-article-title-slug", (slug: string) => newsRepository.getArticleBySlug(slug));
+const readArticleSummaries = cachePublicRead("news-summaries-title-slug", () => newsRepository.getArticleSummaries());
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -21,8 +22,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const decodedSlug = decodeURIComponent(slug);
-  const article = await readArticle(decodedSlug);
+  const article = await readArticle(slug);
   if (!article) return { title: "Không tìm thấy bài viết" };
 
   const title = correctRecordForumSpelling(article.title);
@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title,
     description,
+    alternates: { canonical: "/news/" + article.slug },
     openGraph: {
       title,
       description,
@@ -40,12 +41,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function NewsDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const decodedSlug = decodeURIComponent(slug);
-  const [article, allArticles] = await Promise.all([
-    readArticle(decodedSlug),
-    readArticleSummaries(),
-  ]);
+  const article = await readArticle(slug);
   if (!article) notFound();
+  if (slug !== article.slug) redirect("/news/" + article.slug);
+
+  const [allArticles, promotions] = await Promise.all([
+    readArticleSummaries(),
+    readArticleAdvertisements(article.id).catch(() => []),
+  ]);
   const currentIndex = allArticles.findIndex(
     (a) => a.slug.toLowerCase() === article.slug.toLowerCase()
   );
@@ -57,6 +60,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
   return (
     <NewsDetailView
       article={article}
+      promotions={promotions}
       relatedArticles={related}
       prevArticle={prevArticle}
       nextArticle={nextArticle}

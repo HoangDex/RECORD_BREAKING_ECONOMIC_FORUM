@@ -1,3 +1,6 @@
+import { Header } from "@/components/layout/header";
+import { Footer } from "@/components/layout/footer";
+import { getPublicSiteSettings } from "@/features/site-settings/services/site-settings.service";
 import { notFound } from "next/navigation";
 import { getCmsUser } from "@/features/auth/services/cms-session";
 import { CmsPageContent } from "@/features/pages/components/cms-page-content";
@@ -6,8 +9,10 @@ import { pageService } from "@/features/pages/services/page.service";
 
 export default async function SectionPreviewPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string; section: string }>;
+  searchParams: Promise<{ scope?: string }>;
 }) {
   if (!(await getCmsUser())) notFound();
 
@@ -15,11 +20,18 @@ export default async function SectionPreviewPage({
   const page = await pageService.getPageById(id);
   if (!page?.sections.some(({ id }) => id === section)) notFound();
 
+  const fullPage = (await searchParams).scope === "page";
+  const settings = fullPage ? await getPublicSiteSettings() : undefined;
+  const previewPath = page.slug === "home" || page.slug === "trang-chu" ? "/" : "/" + page.slug;
+
   return (
     <SectionPreviewDocument
       pageId={page.id}
       sectionId={section}
-      initialContent={<CmsPageContent page={page} previewSection={section} />}
+      fullPage={fullPage}
+      header={settings && <Header settings={settings} previewPath={previewPath} />}
+      footer={settings && <Footer settings={settings} />}
+      initialContent={<CmsPageContent page={page} previewSection={fullPage ? undefined : section} previewPage={fullPage} />}
     />
   );
 }

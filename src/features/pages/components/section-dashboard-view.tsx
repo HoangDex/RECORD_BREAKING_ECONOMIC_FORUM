@@ -8,8 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ImageUploadScope, useImageUploadStatus } from "@/features/media/components/image-field";
 import { useShowNavigationLoading } from "@/components/ui/navigation-loading";
 import { Input } from "@/components/ui/input";
-import type { StandardApiResponse } from "@/lib/api-response";
-import { updateSectionAction } from "../actions/page.actions";
+import { saveSectionContentAction } from "../actions/page.actions";
 import { PAGE_QUERY_KEYS } from "../hooks/use-page-sections-query";
 import type { PageEntity, PageSection } from "../types/page.types";
 import { SectionDashboardPreview, SectionFormDispatcher } from "./dashboard";
@@ -82,7 +81,7 @@ function SectionEditor({
   const managedLogos = section.id === "partners" && ["home", "about", "forum"].includes(page.slug);
   const fixedAboutHeading = page.slug === "about" && ["council", "executive"].includes(section.id);
   const showTitle = !managedLogos && !chooseArticle && !projectDirectory && !projectProposal && !fixedAboutHeading && (Object.hasOwn(propsData, "title") || !!savedTitle);
-  const showSubtitle = showTitle && (Object.hasOwn(propsData, "subtitle") || !!section.subtitle);
+  const showSubtitle = showTitle && !(page.slug === "about" && section.id === "banner") && (Object.hasOwn(propsData, "subtitle") || !!section.subtitle);
 
   useEffect(() => {
     const editor = editorRef.current;
@@ -106,21 +105,9 @@ function SectionEditor({
     setIsSaving(true);
     setFeedback(undefined);
     try {
-      const response = await fetch(`/api/${page.slug}/${section.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(changes),
-      });
-      const result: StandardApiResponse<{ updatedPage: PageEntity }> = await response.json();
-      let updated = result.data?.updatedPage;
-
-      if (response.status === 400 || response.status === 422) {
-        // A saved section can use fields outside its public API contract.
-        const fallback = await updateSectionAction(page.id, section.id, { props: changes });
-        if (!fallback.success) throw new Error(fallback.error || "Không thể lưu nội dung.");
-        updated = fallback.data;
-      }
-      if (!updated) throw new Error(result.error || "Không thể lưu nội dung.");
+      const result = await saveSectionContentAction(page.slug, section.id, changes);
+      if (!result.success || !result.data) throw new Error(result.error || "Không thể lưu nội dung.");
+      const updated = result.data;
 
       queryClient.setQueryData(PAGE_QUERY_KEYS.detail(page.id), updated);
       queryClient.setQueryData(PAGE_QUERY_KEYS.detail(updated.slug), updated);
@@ -163,7 +150,7 @@ function SectionEditor({
           </Button>
           {!managedLogos && <Button type="button" onClick={saveSection} loading={isSaving || uploading} disabled={!isDirty} className="h-10">
             <Save className="size-4" aria-hidden />
-            {uploading ? "Đang tải ảnh…" : isSaving ? "Đang lưu…" : page.isPublished ? "Lưu thay đổi" : "Lưu bản nháp"}
+            {uploading ? "Đang tải tệp…" : isSaving ? "Đang lưu…" : page.isPublished ? "Lưu thay đổi" : "Lưu bản nháp"}
           </Button>}
         </div>
         {feedback && (

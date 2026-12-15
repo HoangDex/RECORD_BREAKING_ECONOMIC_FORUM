@@ -95,6 +95,7 @@ export interface PartnerOrganization {
  */
 export interface CoreValue {
   id: string;
+  badge?: string;
   title: string;
   description: string;
   iconName: string;
@@ -110,7 +111,14 @@ export interface VisionMission {
 /**
  * Dữ liệu tổng hợp toàn bộ trang Giới thiệu (About Page Data)
  */
+export type PeopleRoster = {
+  lead?: Person;
+  groups: { id: string; title: string; people: Person[] }[];
+};
+
 export interface AboutPageData {
+  councilRoster: PeopleRoster;
+  executiveRoster: PeopleRoster;
   visionMission: VisionMission;
   president?: Person;
   vicePresidents: Person[];

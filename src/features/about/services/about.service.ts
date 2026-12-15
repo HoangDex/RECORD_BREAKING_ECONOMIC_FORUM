@@ -5,6 +5,8 @@
 
 import type { PagePropsMap } from "@/features/pages/types/page.types";
 import { pageRepository } from "@/features/pages/repositories/page.repository";
+import { masterDataRepository } from "@/features/pages/repositories/master-data.repository";
+import { resolvePeopleRoster } from "../data/resolve-people-roster";
 import { aboutRepository } from "../repositories/about.repository";
 import type {
   IAboutService,
@@ -18,11 +20,14 @@ import type {
 export class AboutService implements IAboutService {
   async getAboutPageData(override?: PagePropsMap): Promise<AboutPageData> {
     const props = override ?? (await pageRepository.findBySlug("about"))?.props;
-    const [visionMission, councilGroup, executiveGroup, partners] = await Promise.all([
+    const councilRoles = props?.council?.personnelRoles;
+    const executiveRoles = props?.executive?.personnelRoles;
+    const [visionMission, councilGroup, executiveGroup, partners, catalog] = await Promise.all([
       aboutRepository.getVisionMission(props),
       this.getCouncilMembersGrouped(props),
       this.getExecutiveBoardGrouped(props),
       aboutRepository.getPartners(),
+      councilRoles || executiveRoles ? masterDataRepository.getSpeakers() : [],
     ]);
 
     // Đảm bảo Chủ tịch luôn tồn tại hoặc có fallback mặc định
@@ -62,13 +67,35 @@ export class AboutService implements IAboutService {
       updatedAt: "03/11/2026 09:00:00",
     };
 
+    const president = councilGroup.president ?? (props?.council?.visibleIds == null ? defaultPresident : undefined);
+    const executiveHead = executiveGroup.head ?? (props?.executive?.visibleIds == null ? defaultHead : undefined);
+    const staff = executiveGroup.departments.flatMap(({ members }) => members);
+    const councilRoster = councilRoles ? resolvePeopleRoster(councilRoles, "council", catalog) : {
+      lead: president,
+      groups: [
+        { id: "vice-president", title: "Các Phó Chủ tịch Hội đồng", people: councilGroup.vicePresidents },
+        { id: "council-members", title: "Các Ủy viên Hội đồng", people: councilGroup.councilMembers },
+        { id: "council-advisors", title: "Cố vấn Hội đồng", people: councilGroup.scientificAdvisors },
+      ],
+    };
+    const executiveRoster = executiveRoles ? resolvePeopleRoster(executiveRoles, "executive", catalog) : {
+      lead: executiveHead,
+      groups: [
+        { id: "deputy-head", title: "Các Phó Trưởng ban Điều hành", people: executiveGroup.deputies },
+        { id: "executive-advisors", title: "Cố vấn Ban Điều hành", people: executiveGroup.advisor ? [executiveGroup.advisor] : [] },
+        { id: "executive-staff", title: "Nhân sự chuyên trách", people: staff },
+      ],
+    };
+
     return {
       visionMission,
-      president: councilGroup.president ?? (props?.council?.visibleIds == null ? defaultPresident : undefined),
+      councilRoster,
+      executiveRoster,
+      president,
       vicePresidents: councilGroup.vicePresidents,
       councilMembers: councilGroup.councilMembers,
       scientificAdvisors: councilGroup.scientificAdvisors,
-      executiveHead: executiveGroup.head ?? (props?.executive?.visibleIds == null ? defaultHead : undefined),
+      executiveHead,
       executiveAdvisor: executiveGroup.advisor || undefined,
       executiveDeputies: executiveGroup.deputies,
       executiveDepartments: executiveGroup.departments,

@@ -3,20 +3,14 @@
 import React, { useState } from "react";
 import { ExecutiveSection } from "@/features/about/components/executive-section";
 import { PersonDetailDialog } from "@/features/about/components/person-detail-dialog";
-import type { Person, ExecutiveDepartment } from "@/features/about/types/about.types";
+import type { PeopleRoster, Person } from "@/features/about/types/about.types";
 
 interface ExecutiveDedicatedViewProps {
-  head?: Person;
-  advisor?: Person;
-  deputies: Person[];
-  departments: ExecutiveDepartment[];
+  roster: PeopleRoster;
 }
 
 export function ExecutiveDedicatedView({
-  head,
-  advisor,
-  deputies,
-  departments,
+  roster,
 }: ExecutiveDedicatedViewProps) {
   const [selectedPerson, setSelectedPerson] = useState<Person | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -34,10 +28,7 @@ export function ExecutiveDedicatedView({
   return (
     <div className="py-8">
       <ExecutiveSection
-        head={head}
-        advisor={advisor}
-        deputies={deputies}
-        departments={departments}
+        roster={roster}
         onOpenPersonModal={handleOpen}
         showFullViewLink={false}
       />

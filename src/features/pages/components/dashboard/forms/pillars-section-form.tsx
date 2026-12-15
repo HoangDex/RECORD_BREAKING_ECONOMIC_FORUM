@@ -47,15 +47,15 @@ export function PillarsSectionForm({ propsData, onChange }: PillarsSectionFormPr
   return (
     <div className="space-y-4">
       {/* NHÓM 1: ĐỊNH HƯỚNG & GIỚI THIỆU NHANH (CỘT TRÁI WEB UI) */}
-      <div className="bg-[#FDFBF7] p-4 rounded-xl border border-[#dfd7c8] space-y-3">
-        <div className="flex items-center gap-2 pb-2 border-b border-[#dfd7c8]/60 text-xs font-bold text-[#0D4838] uppercase tracking-wider">
-          <MessageSquare className="w-4 h-4 text-[#C29B57]" />
+      <div className="bg-brand-soft p-4 rounded-xl border border-border space-y-3">
+        <div className="flex items-center gap-2 pb-2 border-b border-border/60 text-xs font-bold text-brand-primary-text uppercase tracking-wider">
+          <MessageSquare className="w-4 h-4 text-hef-gold" />
           <span>Nhóm 1: Định Hướng & Giới Thiệu Nhanh (Cột Trái 40%)</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="text-xs font-bold text-[#292929] block mb-1">
+            <label className="text-xs font-bold text-foreground block mb-1">
               Dòng chữ nhỏ phía trên tiêu đề
             </label>
             <Input
@@ -64,11 +64,11 @@ export function PillarsSectionForm({ propsData, onChange }: PillarsSectionFormPr
                 onChange("quickIntro", { ...quickIntro, badge: e.target.value })
               }
               placeholder="Định Vị Diễn Đàn"
-              className="h-9 text-xs bg-white"
+              className="h-9 text-xs bg-card"
             />
           </div>
           <div>
-            <label className="text-xs font-bold text-[#292929] block mb-1">
+            <label className="text-xs font-bold text-foreground block mb-1">
               Tiêu Đề Định Hướng (H2)
             </label>
             <Input
@@ -77,13 +77,13 @@ export function PillarsSectionForm({ propsData, onChange }: PillarsSectionFormPr
                 onChange("quickIntro", { ...quickIntro, title: e.target.value })
               }
               placeholder="Không Gian Đối Thoại & Chuyển Hóa Nguồn Lực Di Sản"
-              className="h-9 text-xs bg-white"
+              className="h-9 text-xs bg-card"
             />
           </div>
         </div>
 
         <div>
-          <label className="text-xs font-bold text-[#292929] block mb-1">
+          <label className="text-xs font-bold text-foreground block mb-1">
             Đoạn Văn Giới Thiệu Nhanh (Content Paragraph)
           </label>
           <textarea
@@ -92,13 +92,13 @@ export function PillarsSectionForm({ propsData, onChange }: PillarsSectionFormPr
             onChange={(e) =>
               onChange("quickIntro", { ...quickIntro, content: e.target.value })
             }
-            className="w-full text-xs p-2.5 rounded-xl border border-[#dfd7c8] bg-white leading-relaxed"
+            className="w-full text-xs p-2.5 rounded-xl border border-border bg-card leading-relaxed"
             placeholder="Diễn đàn Kinh tế Di sản là không gian đối thoại liên ngành..."
           />
         </div>
 
         <div>
-          <label className="text-xs font-bold text-[#292929] block mb-1">
+          <label className="text-xs font-bold text-foreground block mb-1">
             Thông Điệp Trích Dẫn Viền Vàng (Sub Content Quote)
           </label>
           <Input
@@ -107,13 +107,13 @@ export function PillarsSectionForm({ propsData, onChange }: PillarsSectionFormPr
               onChange("quickIntro", { ...quickIntro, subContent: e.target.value })
             }
             placeholder="Lấy di sản làm nguồn lực sáng tạo, lấy cộng đồng làm chủ thể..."
-            className="h-9 text-xs bg-white"
+            className="h-9 text-xs bg-card"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           <div>
-            <label className="text-xs font-bold text-[#292929] block mb-1">
+            <label className="text-xs font-bold text-foreground block mb-1">
               Chữ trên nút Tìm hiểu
             </label>
             <Input
@@ -122,11 +122,11 @@ export function PillarsSectionForm({ propsData, onChange }: PillarsSectionFormPr
                 onChange("quickIntro", { ...quickIntro, actionLabel: e.target.value })
               }
               placeholder="Tìm hiểu tôn chỉ & cơ cấu tổ chức"
-              className="h-9 text-xs bg-white"
+              className="h-9 text-xs bg-card"
             />
           </div>
           <div>
-            <label className="text-xs font-bold text-[#292929] block mb-1">
+            <label className="text-xs font-bold text-foreground block mb-1">
               Đường dẫn khi bấm nút
             </label>
             <Input
@@ -135,17 +135,17 @@ export function PillarsSectionForm({ propsData, onChange }: PillarsSectionFormPr
                 onChange("quickIntro", { ...quickIntro, actionHref: e.target.value })
               }
               placeholder="/about"
-              className="h-9 text-xs bg-white"
+              className="h-9 text-xs bg-card"
             />
           </div>
         </div>
       </div>
 
       {/* NHÓM 2: 05 TRỤ CỘT CHIẾN LƯỢC (CỘT PHẢI WEB UI) */}
-      <div className="bg-[#FDFBF7] p-4 rounded-xl border border-[#dfd7c8] space-y-3">
-        <div className="flex items-center justify-between pb-2 border-b border-[#dfd7c8]/60">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#76232D] uppercase tracking-wider">
-            <ListOrdered className="w-4 h-4 text-[#C29B57]" />
+      <div className="bg-brand-soft p-4 rounded-xl border border-border space-y-3">
+        <div className="flex items-center justify-between pb-2 border-b border-border/60">
+          <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider">
+            <ListOrdered className="w-4 h-4 text-hef-gold" />
             <span>Nhóm 2: 05 Trụ Cột Chiến Lược ({pillars.length} trụ cột)</span>
           </div>
         </div>
@@ -156,21 +156,21 @@ export function PillarsSectionForm({ propsData, onChange }: PillarsSectionFormPr
             return (
               <div
                 key={String(pil.id || idx)}
-                className="rounded-xl border border-[#dfd7c8] bg-white overflow-hidden shadow-2xs"
+                className="rounded-xl border border-border bg-card overflow-hidden shadow-2xs"
               >
                 <button
                   type="button"
                   onClick={() => setExpandedPillar(isExpanded ? null : idx)}
-                  className="w-full flex items-center justify-between p-3 text-left hover:bg-[#FDFBF7] transition-colors"
+                  className="w-full flex items-center justify-between p-3 text-left hover:bg-brand-soft transition-colors"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-md bg-[#0D4838] text-white flex items-center justify-center font-mono font-bold text-[10px] shrink-0">
+                    <span className="w-6 h-6 rounded-md bg-primary text-primary-foreground flex items-center justify-center font-mono font-bold text-[10px] shrink-0">
                       {pil.orderNumber || `0${idx + 1}`}
                     </span>
-                    <span className="font-bold text-xs text-[#292929]">
+                    <span className="font-bold text-xs text-foreground">
                       {pil.title || `Trụ cột ${idx + 1}`}
                     </span>
-                    <span className="text-[11px] text-[#C29B57] font-semibold hidden sm:inline">
+                    <span className="text-[11px] text-hef-gold font-semibold hidden sm:inline">
                       • {pil.subtitle || ""}
                     </span>
                   </div>
@@ -182,52 +182,52 @@ export function PillarsSectionForm({ propsData, onChange }: PillarsSectionFormPr
                 </button>
 
                 {isExpanded && (
-                  <div className="p-3 pt-0 border-t border-[#dfd7c8]/60 space-y-2.5 bg-[#FAF7F2]/40">
+                  <div className="p-3 pt-0 border-t border-border/60 space-y-2.5 bg-muted/40">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
                       <div>
-                        <label className="text-[11px] font-bold text-[#292929] block mb-1">
+                        <label className="text-[11px] font-bold text-foreground block mb-1">
                           Số Thứ Tự
                         </label>
                         <Input
                           value={String(pil.orderNumber || "")}
                           onChange={(e) => updatePillar(idx, "orderNumber", e.target.value)}
                           placeholder={`0${idx + 1}`}
-                          className="h-8 text-xs bg-white"
+                          className="h-8 text-xs bg-card"
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-[#292929] block mb-1">
+                        <label className="text-[11px] font-bold text-foreground block mb-1">
                           Tên Trụ Cột
                         </label>
                         <Input
                           value={String(pil.title || "")}
                           onChange={(e) => updatePillar(idx, "title", e.target.value)}
                           placeholder="Tên trụ cột"
-                          className="h-8 text-xs bg-white"
+                          className="h-8 text-xs bg-card"
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-[#292929] block mb-1">
+                        <label className="text-[11px] font-bold text-foreground block mb-1">
                           Tiêu Đề Phụ (Subtitle)
                         </label>
                         <Input
                           value={String(pil.subtitle || "")}
                           onChange={(e) => updatePillar(idx, "subtitle", e.target.value)}
                           placeholder="Khảo sát & Dữ liệu"
-                          className="h-8 text-xs bg-white"
+                          className="h-8 text-xs bg-card"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-bold text-[#292929] block mb-1">
+                      <label className="text-[11px] font-bold text-foreground block mb-1">
                         Mô Tả Chi Tiết Nhiệm Vụ Trụ Cột
                       </label>
                       <textarea
                         rows={2}
                         value={String(pil.description || "")}
                         onChange={(e) => updatePillar(idx, "description", e.target.value)}
-                        className="w-full text-xs p-2 rounded-lg border border-[#dfd7c8] bg-white leading-relaxed"
+                        className="w-full text-xs p-2 rounded-lg border border-border bg-card leading-relaxed"
                         placeholder="Mô tả cụ thể định hướng hoạt động..."
                       />
                     </div>

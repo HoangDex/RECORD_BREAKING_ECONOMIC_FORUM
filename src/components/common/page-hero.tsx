@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { imagePreviewSource } from "@/features/media/image-preview-source";
 import { cn } from "@/lib/utils";
 
 const defaultImage = "/videos/ninh-binh-intro.webp";
@@ -26,6 +27,7 @@ export function PageHero({
   className,
   contentClassName,
 }: PageHeroProps) {
+  const imageSrc = imagePreviewSource(image ?? "");
   return (
     <section
       className={cn(
@@ -37,14 +39,14 @@ export function PageHero({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 bg-[url('/videos/ninh-binh-intro.webp')] bg-cover bg-center print:hidden"
       >
-        {image && image !== defaultImage && (
+        {imageSrc && imageSrc !== defaultImage && (
           <Image
-            src={image}
+            src={imageSrc}
             alt=""
             fill
             sizes="100vw"
             fetchPriority="high"
-            unoptimized={!image.startsWith("/")}
+            unoptimized={!imageSrc.startsWith("/")}
             className="object-cover"
           />
         )}
@@ -55,7 +57,7 @@ export function PageHero({
             muted
             playsInline
             preload="metadata"
-            poster={image || defaultImage}
+            poster={imageSrc || defaultImage}
             className="absolute inset-0 size-full object-cover motion-reduce:hidden"
           >
             <source src={video} />

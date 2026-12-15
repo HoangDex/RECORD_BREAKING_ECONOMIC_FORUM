@@ -6,14 +6,13 @@ import { ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { UiText, TranslatedText, usePersonNames } from "@/features/i18n/client";
 import { cn } from "@/lib/utils";
-import type { Person } from "../types/about.types";
+import type { PeopleRoster, Person } from "../types/about.types";
+import styles from "./people-section.module.css";
 
-interface PeopleSectionProps {
+interface PeopleSectionProps extends PeopleRoster {
   id: string;
   title: string;
-  lead?: Person;
   leadTitle: string;
-  groups: { title: string; people: Person[] }[];
   onOpenPersonModal: (person: Person) => void;
   fullView?: { href: string; label: string };
   className: string;
@@ -76,7 +75,7 @@ export function PeopleSection({
       <div className="mx-auto w-full max-w-[1840px] space-y-6 px-4 sm:px-8 lg:px-12 xl:px-16 2xl:max-w-[1920px] 2xl:px-24">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-brand-divider pb-4">
           <h2 className="font-serif text-2xl font-bold text-brand-primary-text sm:text-4xl">
-            <UiText>{title}</UiText>
+            <TranslatedText>{title}</TranslatedText>
           </h2>
           {fullView && (
             <Link
@@ -101,14 +100,14 @@ export function PeopleSection({
           </div>}
           {groups
             .filter(({ people }) => people.length > 0)
-            .map(({ title, people }) => (
-              <div key={title} className="space-y-3">
+            .map(({ id, title, people }) => (
+              <div key={id} className={cn("space-y-3", styles.group)}>
                 <h3 className="text-center text-sm font-semibold text-brand-primary-text">
-                  <UiText>{title}</UiText>
+                  <TranslatedText>{title}</TranslatedText>
                 </h3>
-                <ul className="flex flex-wrap justify-center gap-3">
+                <ul className={styles.cards}>
                   {people.map((person) => (
-                    <li key={person.id} className="w-full min-w-0 max-w-72 sm:w-64 xl:w-68">
+                    <li key={person.id} className="min-w-0">
                       <PersonCard person={person} onOpen={onOpenPersonModal} />
                     </li>
                   ))}

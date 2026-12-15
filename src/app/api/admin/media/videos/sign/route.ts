@@ -1,6 +1,6 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { cmsApiAccess } from "@/features/auth/services/cms-session";
-import { getCloudinaryCredentials } from "@/features/media/cloudinary";
+import { cloudinaryUploadFields, getCloudinaryCredentials } from "@/features/media/cloudinary";
 import {
   isVideoFormat,
   videoFormats,
@@ -33,26 +33,18 @@ export async function POST(request: Request) {
 
   const credentials = getCloudinaryCredentials();
   if (!credentials) return apiError("Chưa kết nối kho video Cloudinary cho website.", 503);
-  const { cloud, key, secret } = credentials;
+  const { cloud } = credentials;
 
-  const signedFields = {
+  const fields = cloudinaryUploadFields(credentials, {
     allowed_formats: videoFormats[details.type],
     overwrite: "false",
     public_id: `hef/news/${randomUUID()}`,
-    timestamp: String(Math.floor(Date.now() / 1000)),
-  };
-  const toSign = Object.entries(signedFields)
-    .sort(([left], [right]) => left.localeCompare(right))
-    .map(([name, value]) => `${name}=${value}`)
-    .join("&");
-  const signature = createHash("sha256")
-    .update(toSign + secret)
-    .digest("hex");
+  });
   return apiSuccess<VideoUploadAuthorization>(
     {
       uploadUrl: `https://api.cloudinary.com/v1_1/${cloud}/video/upload`,
       deliveryPrefix: `https://res.cloudinary.com/${cloud}/video/upload/`,
-      fields: { ...signedFields, api_key: key, signature },
+      fields,
     },
     { headers: { "Cache-Control": "no-store" } }
   );

@@ -5,6 +5,7 @@
  */
 
 import { z } from "zod";
+import { advertisementIdsSchema } from "@/features/news/schemas/news-advertisements.schema";
 
 const optionalSlug = z.string().trim().max(255)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Tên trong đường dẫn chỉ gồm chữ thường, số và dấu gạch nối")
@@ -88,8 +89,8 @@ export const updateOrganizationSchema = createOrganizationSchema.partial().exten
 // 3. TIN TỨC & BÀI VIẾT (NEWS)
 // ==========================================
 export const createNewsSchema = z.object({
-  title: z.string().min(3, "Tiêu đề bài viết tối thiểu 3 ký tự").max(255),
-  slug: optionalSlug,
+  advertisementIds: advertisementIdsSchema,
+  title: z.string().trim().min(3, "Tiêu đề bài viết tối thiểu 3 ký tự").max(255),
   excerpt: z.string().min(5, "Tóm tắt bài viết tối thiểu 5 ký tự"),
   categoryId: z.coerce.number().int().positive().optional(),
   categoryName: z.string().default("Thời sự Di sản"),

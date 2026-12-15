@@ -126,7 +126,7 @@ export class HomeRepository implements IHomeRepository {
           : masterDataRepository.getProjectsByIds(projectIds),
         manualNews
           ? masterDataRepository.getNews().then((items) => ({
-              items: selectVisibleItems(items.filter(({ status }) => status === "PUBLISHED"), newsSec.visibleIds, ({ id, slug }) => [id, slug]),
+              items: selectVisibleItems(items.filter(({ status }) => status === "PUBLISHED"), newsSec.visibleIds, ({ id, slug, previousSlugs }) => [id, slug, ...(previousSlugs ?? [])]),
               isFallback: false,
             }))
           : masterDataRepository.getPublishedNewsFeed(newsIds, LATEST_NEWS_COUNT + 1),

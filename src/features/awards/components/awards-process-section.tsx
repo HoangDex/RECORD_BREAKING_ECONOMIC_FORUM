@@ -39,13 +39,13 @@ export function AwardsProcessSection({ title, description, steps }: AwardsProces
         </header>
 
         <div className="space-y-4 rounded-2xl border border-brand-divider bg-brand-soft p-4 sm:p-6">
-          <ol className="grid gap-3 lg:flex lg:gap-0">
+          <ol className="grid gap-3 lg:auto-cols-fr lg:grid-flow-col lg:grid-rows-[repeat(4,auto)] lg:gap-x-0 lg:gap-y-1">
             {orderedSteps.map((step) => {
               const isActive = step.step === activeStep;
               const mobilePanelId = `${uid}-step-${step.step}-detail`;
 
               return (
-                <li key={step.step} className="group relative min-w-0 lg:flex-1">
+                <li key={step.step} className="group relative min-w-0 lg:row-span-4 lg:grid lg:grid-rows-subgrid">
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute -bottom-8 left-5 top-5 w-px bg-hef-gold group-last:hidden lg:-right-1/2 lg:bottom-auto lg:left-1/2 lg:h-px lg:w-auto"
@@ -63,11 +63,11 @@ export function AwardsProcessSection({ title, description, steps }: AwardsProces
                     aria-controls={isActive ? `${mobilePanelId} ${desktopPanelId}` : undefined}
                     disabled={!step.description}
                     onClick={() => setActiveStep(isActive ? null : step.step)}
-                    className="relative flex w-full cursor-pointer items-start gap-3 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-hef-jade focus-visible:outline-none disabled:cursor-default lg:flex-col lg:items-center lg:gap-2 lg:px-1.5 lg:text-center"
+                    className="relative flex w-full cursor-pointer items-start gap-3 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-hef-jade focus-visible:outline-none disabled:cursor-default lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:justify-items-center lg:gap-1 lg:px-1.5 lg:text-center"
                   >
                     <span
                       className={cn(
-                        "flex size-10 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold transition-colors",
+                        "flex size-10 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold transition-colors lg:row-start-1 lg:mb-1.5",
                         isActive
                           ? "border-hef-gold bg-brand-accent-light text-foreground"
                           : "border-hef-jade bg-hef-jade text-primary-foreground"
@@ -77,18 +77,18 @@ export function AwardsProcessSection({ title, description, steps }: AwardsProces
                     </span>
                     <span
                       className={cn(
-                        "flex min-h-10 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border px-3 py-2 lg:min-h-0 lg:w-full lg:flex-col lg:justify-start lg:border-0 lg:px-1 lg:py-1",
+                        "flex min-h-10 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border px-3 py-2 lg:row-span-3 lg:row-start-2 lg:grid lg:min-h-0 lg:w-full lg:grid-rows-subgrid lg:justify-items-center lg:gap-1 lg:border-0 lg:px-1 lg:py-0",
                         isActive
                           ? "border-hef-gold/50 bg-hef-ivory"
                           : "border-transparent hover:bg-hef-ivory"
                       )}
                     >
-                      <span className="min-w-0 space-y-1">
-                        <span className="block text-sm leading-snug font-bold wrap-break-word text-foreground">
+                      <span className="min-w-0 space-y-1 lg:contents lg:space-y-0">
+                        <span className="block text-sm leading-snug font-bold wrap-break-word text-foreground lg:row-start-1 lg:self-start">
                           <TranslatedText>{step.title}</TranslatedText>
                         </span>
                         {step.timeframe && (
-                          <span className="block text-xs leading-snug wrap-break-word text-brand-subtle-text">
+                          <span className="block text-xs leading-snug wrap-break-word text-brand-subtle-text lg:row-start-2 lg:self-start">
                             <TranslatedText>{step.timeframe}</TranslatedText>
                           </span>
                         )}
@@ -98,7 +98,7 @@ export function AwardsProcessSection({ title, description, steps }: AwardsProces
                           name="ChevronDown"
                           size="xs"
                           variant="jade"
-                          className={cn("shrink-0 transition-transform", isActive && "rotate-180")}
+                          className={cn("shrink-0 transition-transform lg:row-start-3 lg:self-start", isActive && "rotate-180")}
                           aria-hidden="true"
                         />
                       )}

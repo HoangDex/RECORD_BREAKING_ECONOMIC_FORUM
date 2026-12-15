@@ -5,6 +5,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { getCmsUser } from "@/features/auth/services/cms-session";
 import { buildNewsEditorFields } from "@/features/pages/components/master-data-catalog-config";
 import { masterDataRepository } from "@/features/pages/repositories/master-data.repository";
+import { getPublicSiteSettings } from "@/features/site-settings/services/site-settings.service";
+import { getAdvertisementCatalog, getArticleAdvertisementIds } from "../repositories/news-advertisements.repository";
+import { newsRepository } from "../repositories/news.repository";
 import { newsCatalogPath } from "../data/news-editor-paths";
 import { newsEditorHtml } from "../services/news-content";
 import { NewsEditorForm } from "./news-editor-form";
@@ -15,6 +18,10 @@ export async function NewsEditorScreen({ id }: { id?: string }) {
   const result = await Promise.all([
     masterDataRepository.getCategories(false),
     id ? masterDataRepository.getNewsById(id, true) : Promise.resolve(null),
+    getPublicSiteSettings(),
+    newsRepository.getArticleSummaries().catch(() => []),
+    getAdvertisementCatalog(),
+    id ? getArticleAdvertisementIds(id) : null,
   ]).catch(() => null);
 
   if (!result) {
@@ -31,11 +38,22 @@ export async function NewsEditorScreen({ id }: { id?: string }) {
     );
   }
 
-  const [categories, article] = result;
+  const [categories, article, settings, articles, advertisements, advertisementIds] = result;
   if (id && !article) notFound();
   const fields = buildNewsEditorFields(
     categories,
     article ? { ...article, editorHtml: newsEditorHtml(article.content ?? "") } : undefined,
   );
-  return <NewsEditorForm key={id ?? "new"} id={id} fields={fields} />;
+  return (
+    <NewsEditorForm
+      key={id ?? "new"}
+      id={id}
+      initialSlug={article?.slug}
+      fields={fields}
+      settings={settings}
+      articles={articles}
+      advertisements={advertisements}
+      initialAdvertisementIds={advertisementIds}
+    />
+  );
 }

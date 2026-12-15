@@ -27,6 +27,7 @@ export interface NewsAuthor {
 export interface NewsItem {
   id: string;
   slug: string;
+  previousSlugs?: string[];
   title: string;
   sapo: string;
   content: string; // Nội dung bài báo HTML

@@ -7,7 +7,7 @@ import { universalSectionPropsSchema } from "../schemas/page.schema";
 import { pageService } from "../services/page.service";
 import { pagePropsToSections, type UniversalSectionProps } from "../types/page.types";
 
-export async function renderSectionPreview(pageId: string, sectionId: string, changes: unknown) {
+export async function renderSectionPreview(pageId: string, sectionId: string, changes: unknown, fullPage = false) {
   if (!(await getCmsUser())) return { error: "Vui lòng đăng nhập lại để xem trước." };
 
   const page = await pageService.getPageById(pageId);
@@ -25,5 +25,5 @@ export async function renderSectionPreview(pageId: string, sectionId: string, ch
   const props = { ...page.props, [sectionId]: { ...page.props[sectionId], ...patch } };
   const updated = { ...page, props, sections: pagePropsToSections(props) };
 
-  return { content: await CmsPageContent({ page: updated, previewSection: sectionId }) };
+  return { content: await CmsPageContent({ page: updated, previewSection: fullPage ? undefined : sectionId, previewPage: fullPage }) };
 }

@@ -1,9 +1,14 @@
 "use client";
 
+import { defaultCouncilTitle } from "@/features/about/data/council-copy";
+import { PersonnelRolesForm } from "./personnel-roles-form";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import Link from "@/components/ui/app-link";
 import { MOCK_AWARDS_DATA } from "@/features/awards/data/awards-fallback.data";
-import { fallbackPersons } from "@/features/about/data/about-fallback.data";
+import { coreValueLabel, visionSectionCopy } from "@/features/about/data/vision-section-copy";
+import { defaultForumYear, emptyForumCalendar, forumCalendarYears, forumYearSchema, type ForumEventDetails } from "@/features/forum/data/forum-event-details";
+import { defaultForumNotice, defaultForumOverview, forumHeroActions, forumResourceCategories, forumResourceCategory } from "@/features/forum/data/forum-editor-content";
+import { DocumentField } from "@/features/media/components/document-field";
 import { HEF_2026_EDITION } from "@/features/forum/data/forum-fallback.data";
 import { getForumSessionAssignments } from "@/features/forum/data/forum-program";
 import { ContentThumbnail } from "@/features/media/components/content-thumbnail";
@@ -47,7 +52,6 @@ interface CatalogOption {
   label: string;
   detail?: string;
   aliases?: string[];
-  rosterMember?: boolean;
   image?: { url?: string | null; contain?: boolean };
 }
 
@@ -153,7 +157,7 @@ function catalogChoices(catalog: MasterDataOverview | null, key: string, page: s
         label: item.title,
         detail: item.categoryName,
         image: { url: item.coverImageUrl },
-        aliases: item.id === "news_feat_1" ? [item.slug, "news_1", "news-1"] : [item.slug],
+        aliases: item.id === "news_feat_1" ? [item.slug, ...(item.previousSlugs ?? []), "news_1", "news-1"] : [item.slug, ...(item.previousSlugs ?? [])],
       }));
     case "showcase":
       return catalog.projects.map((item) => ({
@@ -168,22 +172,6 @@ function catalogChoices(catalog: MasterDataOverview | null, key: string, page: s
         id: item.id, label: item.name, detail: item.categoryLabel,
         image: { url: item.logoUrl, contain: true },
       }));
-    case "council":
-    case "executive": {
-      const persons = fallbackPersons.filter((person) => person.isApproved && (key === "council" ? person.councilRole : person.executiveRole));
-      return [
-        ...catalog.speakers.map((item) => {
-          const person = persons.find(({ fullName }) => fullName.toLocaleLowerCase("vi") === item.name.toLocaleLowerCase("vi"));
-          return {
-            id: item.id, label: item.name, detail: item.title, image: { url: item.avatarUrl },
-            aliases: person ? [item.slug, person.id, `spk_${item.id}`] : [item.slug, `spk_${item.id}`],
-            rosterMember: Boolean(person),
-          };
-        }),
-        ...persons.filter(({ fullName }) => !catalog.speakers.some(({ name }) => name.toLocaleLowerCase("vi") === fullName.toLocaleLowerCase("vi")))
-          .map((item) => ({ id: item.id, label: item.fullName, detail: item.positionTitle, image: { url: item.avatarUrl }, rosterMember: true })),
-      ];
-    }
     case "speakers": {
       const profiles = catalog.speakers.map((item) => ({
         id: item.id, label: item.name, detail: item.title, image: { url: item.avatarUrl }, aliases: [item.slug, `spk_${item.id}`],
@@ -292,9 +280,22 @@ function RemoveItem({ label, onClick }: { label: string; onClick: () => void }) 
 }
 
 export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }: GenericSectionFormProps) {
+  const forumHero = pageSlug === "forum" && sectionKey === "hero";
+  const forumCalendars = propsData.forumCalendars as Record<string, ForumEventDetails> | undefined;
+  const currentForumYear = Number(propsData.activeForumYear ?? defaultForumYear);
+  const [editingYear, setEditingYear] = useState<number>(currentForumYear);
+  const [newYear, setNewYear] = useState("");
+  const years = forumCalendarYears(forumCalendars);
+  const eventDetails: ForumEventDetails = forumCalendars?.[editingYear] ??
+    (editingYear === defaultForumYear ? propsData.forumEvent as ForumEventDetails | undefined : undefined) ?? emptyForumCalendar;
+  const updateEventDetails = (patch: Partial<ForumEventDetails>) =>
+    onChange("forumCalendars", { ...forumCalendars, [editingYear]: { ...eventDetails, ...patch } });
+  const resources = pageSlug === "forum" && sectionKey === "resources";
+  const vision = pageSlug === "about" && sectionKey === "vision";
   const [catalog, setCatalog] = useState<MasterDataOverview | null>(null);
   const [catalogError, setCatalogError] = useState(false);
   const chooseArticle = pageSlug === "news" && ["featured", "featured_news"].includes(sectionKey);
+  const personnelSection = pageSlug === "about" && (sectionKey === "council" || sectionKey === "executive") ? sectionKey : undefined;
   const isSessions = sectionKey === "sessions" || sectionKey === "FORUM_SESSIONS";
   const catalogKey = isSessions ? "sessions" : sectionKey;
   const catalogLink = pageSlug === "awards" && sectionKey === "council" ? undefined : catalogLinks[catalogKey];
@@ -304,7 +305,7 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }
   const usesCatalog = chooseArticle || chooseAward || projectDirectory || newsDirectory || Boolean(catalogLink);
 
   useEffect(() => {
-    if (!usesCatalog) return;
+    if (!usesCatalog || personnelSection) return;
     const controller = new AbortController();
     fetch(isSessions ? "/api/catalog?include=forum-sessions" : "/api/catalog", { signal: controller.signal })
       .then((response) => {
@@ -319,7 +320,7 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }
         if (!controller.signal.aborted) setCatalogError(true);
       });
     return () => controller.abort();
-  }, [usesCatalog, isSessions]);
+  }, [usesCatalog, isSessions, personnelSection]);
 
   const ids = Array.isArray(propsData.ids) ? propsData.ids.map(String) : [];
   const selected = (propsData as UniversalSectionProps).visibleIds;
@@ -335,7 +336,7 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }
   const cards = isSessions ? rawCards.map((card, index) => ({
     ...card,
     id: card.id ?? `session-${index + 1}`,
-  })) : rawCards;
+  })) : resources ? rawCards.map((card, index) => ({ ...card, category: forumResourceCategory(card, index) })) : rawCards;
   const updateCards = (items: CardItem[]) => {
     if (contactFaq) {
       onChange("questions", items.map(({ title, description }) => ({ question: title, answer: description ?? "" })));
@@ -345,20 +346,21 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }
   };
   const groups = (Array.isArray(propsData.groups) ? propsData.groups : []) as GroupItem[];
   const fields = textFields.filter(({ key }) => {
+    if (key === "imageUrl" && ["home", "forum", "awards", "news", "projects", "contact"].includes(pageSlug) && sectionKey === "hero") return true;
+    if (forumHero) return ["badge", "quote", "description", "imageUrl", "videoUrl"].includes(key);
+    if (vision) return ["badge", "description", "quote", "note"].includes(key);
+    if (pageSlug === "about" && sectionKey === "banner") return ["badge", "description", "imageUrl", "videoUrl"].includes(key);
     if (!Object.hasOwn(propsData, key)) return false;
     if (pageSlug === "projects" && sectionKey === "cta") return false;
     if (pageSlug !== "about") return true;
-    if (sectionKey === "banner") return key === "badge" || key === "description";
+    if (sectionKey === "banner") return ["badge", "description", "imageUrl", "videoUrl"].includes(key);
     return !["council", "executive", "partners"].includes(sectionKey);
   });
   const options = catalogChoices(catalog, projectDirectory ? "showcase" : newsDirectory ? "news" : catalogKey, pageSlug, propsData as UniversalSectionProps);
   const preferredIds = sectionKey === "partners" ? groups.flatMap((group) => group.ids ?? []).map(String)
     : sectionKey === "showcase" ? groups[1]?.ids?.map(String) ?? [] : [];
   const legacyIds = preferredIds.length ? preferredIds : ids;
-  const chooseRoster = pageSlug === "about" && ["council", "executive"].includes(sectionKey);
-  const defaults = chooseRoster
-    ? options?.filter((item) => item.rosterMember || legacyIds.some((id) => id === item.id || item.aliases?.includes(id))).map(({ id }) => id) ?? []
-    : legacyIds.length && sectionKey !== "speakers"
+  const defaults = legacyIds.length && sectionKey !== "speakers"
     ? legacyIds.flatMap((id) => {
         const match = options?.find((option) => option.id === id || option.aliases?.includes(id));
         return match ? [match.id] : [];
@@ -372,10 +374,27 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }
     : MOCK_AWARDS_DATA.categories.map((item) => ({ id: item.id, label: item.title }));
   const showCardIcons = pageSlug === "home" && ["pillars", "cta"].includes(sectionKey)
     || pageSlug === "about" && sectionKey === "vision";
-  const catalogHeading = sectionKey === "council" || sectionKey === "executive"
-    ? "Chọn thành viên hiển thị"
-    : sectionKey === "showcase" ? "Chọn dự án hiển thị" : "Chọn nội dung hiển thị";
+  const catalogHeading = sectionKey === "showcase" ? "Chọn dự án hiển thị" : "Chọn nội dung hiển thị";
   const visibility = <CatalogVisibility options={options} selected={selected} defaults={defaults} error={catalogError} onChange={(value) => onChange("visibleIds", value)} />;
+
+  if (personnelSection) {
+    return (
+      <div className="space-y-4">
+        {personnelSection === "council" && (
+          <ContentInput
+            label="Tiêu đề Hội đồng"
+            value={String(propsData.title ?? defaultCouncilTitle)}
+            onChange={(value) => onChange("title", value)}
+          />
+        )}
+        <PersonnelRolesForm
+          section={personnelSection}
+          value={(propsData as UniversalSectionProps).personnelRoles}
+          onChange={(value) => onChange("personnelRoles", value)}
+        />
+      </div>
+    );
+  }
 
   if (chooseArticle) {
     const currentId = typeof propsData.id === "string" ? propsData.id : ids[0] ?? "";
@@ -443,11 +462,88 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }
           </label>
         </div>
       )}
+      {forumHero && (
+        <EditorPanel title="Lịch và lưu ý" icon={FileText}>
+          <div className="grid gap-3 @sm:grid-cols-2">
+            <label className="grid gap-1 text-xs font-semibold">
+              Kỳ cần chỉnh lịch
+              <select className="h-10 rounded-lg border border-input bg-card px-2" value={editingYear} onChange={(event) => setEditingYear(Number(event.target.value))}>
+                {years.map((year) => <option key={year} value={year}>{year}</option>)}
+              </select>
+            </label>
+            <label className="grid gap-1 text-xs font-semibold">
+              Kỳ hiển thị ở trang Diễn đàn
+              <select className="h-10 rounded-lg border border-input bg-card px-2" value={currentForumYear} onChange={(event) => onChange("activeForumYear", Number(event.target.value))}>
+                {years.map((year) => <option key={year} value={year}>{year}</option>)}
+              </select>
+            </label>
+            <ContentInput label="Năm của kỳ mới" value={newYear} onChange={setNewYear} />
+            <Button type="button" variant="outline" className="self-end" disabled={!forumYearSchema.safeParse(Number(newYear)).success || years.includes(Number(newYear))} onClick={() => {
+              const year = Number(newYear);
+              onChange("forumCalendars", { ...forumCalendars, [year]: emptyForumCalendar });
+              setEditingYear(year);
+              setNewYear("");
+            }}>Thêm kỳ diễn đàn</Button>
+            <label className="grid gap-1 text-xs font-semibold">
+              Bắt đầu (giờ Việt Nam)
+              <Input type="datetime-local" value={eventDetails.startsAt} onChange={(event) => updateEventDetails({ startsAt: event.target.value })} />
+            </label>
+            <label className="grid gap-1 text-xs font-semibold">
+              Kết thúc (giờ Việt Nam)
+              <Input type="datetime-local" min={eventDetails.startsAt} value={eventDetails.endsAt} onChange={(event) => updateEventDetails({ endsAt: event.target.value })} />
+            </label>
+            <ContentInput label="Tên kỳ diễn đàn" value={eventDetails.title} onChange={(title) => updateEventDetails({ title })} />
+            <ContentInput label="Chủ đề của kỳ" value={eventDetails.theme} onChange={(theme) => updateEventDetails({ theme })} />
+            <ContentInput label="Tên địa điểm" value={eventDetails.venue} onChange={(venue) => updateEventDetails({ venue })} />
+            <ContentInput label="Địa chỉ địa điểm" value={eventDetails.address} onChange={(address) => updateEventDetails({ address })} />
+            <ContentInput label="Tỉnh hoặc thành phố" value={eventDetails.locality} onChange={(locality) => updateEventDetails({ locality })} />
+            <ContentInput label="Website đơn vị tổ chức" value={eventDetails.organizerUrl} onChange={(organizerUrl) => updateEventDetails({ organizerUrl })} />
+          </div>
+          <p className="text-xs text-muted-foreground">Ngày giờ và địa điểm được dùng chung trên trang Diễn đàn và trong dữ liệu sự kiện dành cho công cụ tìm kiếm.</p>
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input type="checkbox" className="accent-primary" checked={eventDetails.confirmed ?? (editingYear === defaultForumYear && propsData.isDateConfirmed === true)} onChange={(event) => updateEventDetails({ confirmed: event.target.checked })} />
+            Lịch đã được xác nhận chính thức
+          </label>
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input type="checkbox" className="accent-primary" checked={(editingYear === defaultForumYear ? propsData.noticeVisible as boolean | undefined : eventDetails.noticeVisible) ?? !(eventDetails.confirmed ?? propsData.isDateConfirmed)} onChange={(event) => editingYear === defaultForumYear ? onChange("noticeVisible", event.target.checked) : updateEventDetails({ noticeVisible: event.target.checked })} />
+            Hiển thị dòng lưu ý
+          </label>
+          <ContentInput label="Nội dung lưu ý" multiline value={editingYear === defaultForumYear ? String(propsData.note ?? defaultForumNotice) : eventDetails.notice ?? ""} onChange={(note) => editingYear === defaultForumYear ? onChange("note", note) : updateEventDetails({ notice: note })} />
+          <ContentInput label="Đơn vị tổ chức" value={eventDetails.organizer ?? String(propsData.organizer ?? HEF_2026_EDITION.organizer)} onChange={(organizer) => updateEventDetails({ organizer })} />
+        </EditorPanel>
+      )}
+      {forumHero && (
+        <EditorPanel title="Giới thiệu tổng quan" icon={FileText}>
+          <ContentInput label="Tiêu đề tổng quan" value={String(propsData.overviewTitle ?? defaultForumOverview.title)} onChange={(value) => onChange("overviewTitle", value)} />
+          <ContentInput label="Mô tả tổng quan" multiline value={String(propsData.overviewDescription ?? defaultForumOverview.description)} onChange={(value) => onChange("overviewDescription", value)} />
+        </EditorPanel>
+      )}
+      {pageSlug === "about" && sectionKey === "banner" && (
+        <EditorPanel title="Thông tin bên dưới phần giới thiệu" icon={FileText}>
+          <ContentInput label="Trạng thái cơ cấu tổ chức" value={String(propsData.organizationStatusText ?? "Cơ cấu tổ chức chính thức")} onChange={(value) => onChange("organizationStatusText", value)} />
+          <ContentInput label="Dòng ngày áp dụng" value={String(propsData.effectiveDateText ?? "Áp dụng từ 03/11/2026")} onChange={(value) => onChange("effectiveDateText", value)} />
+        </EditorPanel>
+      )}
+      {vision && (
+        <EditorPanel title="Tầm nhìn, sứ mệnh và hệ giá trị" icon={LayoutGrid}>
+          <ContentInput label="Mô tả thêm về tầm nhìn" multiline value={String(propsData.visionDescription ?? visionSectionCopy.visionDescription)} onChange={(value) => onChange("visionDescription", value)} />
+          <ContentInput label="Mô tả thêm về sứ mệnh" multiline value={String(propsData.missionDescription ?? visionSectionCopy.missionDescription)} onChange={(value) => onChange("missionDescription", value)} />
+          <ContentInput label="Dòng chữ nhỏ của hệ giá trị" value={String(propsData.valuesBadge ?? visionSectionCopy.valuesBadge)} onChange={(value) => onChange("valuesBadge", value)} />
+          <ContentInput label="Tiêu đề hệ giá trị" value={String(propsData.valuesTitle ?? visionSectionCopy.valuesTitle)} onChange={(value) => onChange("valuesTitle", value)} />
+          <ContentInput label="Ghi chú bên cạnh tiêu đề hệ giá trị" value={String(propsData.valuesCaption ?? visionSectionCopy.valuesCaption)} onChange={(value) => onChange("valuesCaption", value)} />
+          <ContentInput
+            label="Dòng chữ dưới mỗi thẻ giá trị"
+            value={String(propsData.valueCardNote ?? visionSectionCopy.valueCardNote)}
+            onChange={(value) => onChange("valueCardNote", value)}
+          />
+          <p className="text-xs text-muted-foreground">Để trống để ẩn dòng chữ và dấu tích trên các thẻ giá trị.</p>
+        </EditorPanel>
+      )}
       {fields.length > 0 && (
         <EditorPanel title="Chữ và hình ảnh" icon={FileText}>
           <div className="grid items-start gap-3 @sm:grid-cols-2">
             {fields.map(({ key, label }) => {
-              const multiline = key === "description" || key === "consentText";
+              const multiline = key === "description" || key === "consentText" || (vision && (key === "quote" || key === "note"));
               const fullWidth = multiline || ["imageUrl", "videoUrl", "quote", "address"].includes(key);
               const value = String(propsData[key] ?? "");
               return (
@@ -455,7 +551,7 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }
                   {key === "imageUrl" ? (
                     <ImageField label={label} value={value} onChange={(value) => onChange(key, value)} />
                   ) : (
-                    <ContentInput label={label} value={value} multiline={multiline} onChange={(value) => onChange(key, value)} />
+                    <ContentInput label={vision && key === "quote" ? "Trích dẫn tầm nhìn" : vision && key === "note" ? "Trích dẫn sứ mệnh" : label} value={value} multiline={multiline} onChange={(value) => onChange(key, value)} />
                   )}
                 </div>
               );
@@ -516,7 +612,21 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }
         </EditorPanel>
       )}
 
-      {Array.isArray(propsData.actions) && (
+      {forumHero && (
+        <EditorPanel title="Nút bấm đầu trang" icon={Link2}>
+          {forumHeroActions(Array.isArray(propsData.actions) ? actions : undefined).map((action, index, all) => {
+            const name = ["Đăng ký", "Chương trình", "Tài liệu"][index];
+            const update = (patch: Partial<ActionItem>) => onChange("actions", all.map((item, position) => position === index ? { ...item, ...patch } : item));
+            return (
+              <div key={name} className="grid gap-2 @sm:grid-cols-2">
+                <ContentInput label={`Chữ trên nút ${name}`} value={action.label} onChange={(label) => update({ label })} />
+                <ContentInput label={`Đường dẫn nút ${name}`} value={action.href} onChange={(href) => update({ href })} />
+              </div>
+            );
+          })}
+        </EditorPanel>
+      )}
+      {!forumHero && Array.isArray(propsData.actions) && (
         <EditorPanel title="Nút bấm" icon={Link2} addLabel="Thêm nút" onAdd={() => onChange("actions", [...actions, { label: "Tìm hiểu thêm", href: "/" }])}>
           {actions.map((action, index) => {
             const update = (patch: Partial<ActionItem>) => onChange("actions", actions.map((item, position) => position === index ? { ...item, ...patch } : item));
@@ -552,13 +662,16 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }
         </EditorPanel>
       )}
 
-      {(Array.isArray(propsData.cards) || contactFaq) && (
-        <EditorPanel title="Các ô nội dung" icon={LayoutGrid} addLabel="Thêm ô nội dung" onAdd={() => updateCards([...cards, {
+      {(Array.isArray(propsData.cards) || contactFaq || resources || vision) && (
+        <EditorPanel title={resources ? "Danh sách tài liệu" : vision ? "Các giá trị cốt lõi" : "Các ô nội dung"} icon={LayoutGrid} addLabel={resources ? "Thêm tài liệu" : vision ? "Thêm giá trị" : "Thêm ô nội dung"} onAdd={() => updateCards([...cards, {
           ...(isSessions ? { id: `session-${crypto.randomUUID()}` } : {}),
-          badge: `THẺ 0${cards.length + 1}`, title: "Tiêu đề thẻ mới", subtitle: "", description: "Mô tả nội dung chi tiết của thẻ...",
+          ...(resources ? { category: "tham-luan", badge: "PDF", title: "Tài liệu mới" }
+            : vision ? { title: "Giá trị mới", badge: coreValueLabel(undefined, cards.length) }
+            : { badge: `THẺ 0${cards.length + 1}`, title: "Tiêu đề thẻ mới", subtitle: "", description: "Mô tả nội dung chi tiết của thẻ..." }),
         }])}>
           {cards.map((card, index) => {
-            const hasImage = (pageSlug === "home" && sectionKey === "pillars") || Object.hasOwn(card, "imageUrl");
+            const hasImage = pageSlug === "home" ? ["hero", "pillars"].includes(sectionKey) :
+              !["about", "forum", "awards", "news", "projects", "contact"].includes(pageSlug);
             const update = (patch: Partial<CardItem>) => updateCards(cards.map((item, position) => position === index ? { ...item, ...patch } : item));
             return (
               <details key={index} open={index === 0} className="group rounded-lg border border-border bg-card">
@@ -574,16 +687,31 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }
                 <div className="space-y-3 border-t border-border p-3">
                   <div className="grid items-start gap-3 @sm:grid-cols-2">
                     <ContentInput label="Tiêu đề" value={card.title} onChange={(title) => update({ title })} />
-                    <ContentInput label="Dòng chữ nhỏ" value={card.badge} onChange={(badge) => update({ badge })} />
-                    <ContentInput label={isSessions ? "Giờ và ngày" : "Dòng chữ dưới tiêu đề"} value={card.subtitle} onChange={(subtitle) => update({ subtitle })} />
-                    {isSessions && <ContentInput label="Địa điểm" value={card.subBadge} onChange={(subBadge) => update({ subBadge })} />}
-                    <ContentInput label="Ghi chú" value={card.note} onChange={(note) => update({ note })} />
+                    <ContentInput label={resources ? "Định dạng tệp" : vision ? "Nhãn giá trị (ví dụ 01. GIÁ TRỊ)" : "Dòng chữ nhỏ"} value={vision ? coreValueLabel(card.badge, index) : card.badge} onChange={(badge) => update({ badge })} />
+                    {resources ? (
+                      <>
+                        <label className="grid gap-1.5 text-xs font-semibold">
+                          Nhóm tài liệu
+                          <select className="h-10 rounded-lg border border-input bg-card px-2 text-sm" value={card.category} onChange={(event) => update({ category: event.target.value })}>
+                            {forumResourceCategories.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                          </select>
+                        </label>
+                        <ContentInput label="Dung lượng tệp" value={card.subBadge} onChange={(subBadge) => update({ subBadge })} />
+                      </>
+                    ) : !vision && (
+                      <>
+                        <ContentInput label={isSessions ? "Giờ và ngày" : "Dòng chữ dưới tiêu đề"} value={card.subtitle} onChange={(subtitle) => update({ subtitle })} />
+                        {isSessions && <ContentInput label="Địa điểm" value={card.subBadge} onChange={(subBadge) => update({ subBadge })} />}
+                        <ContentInput label="Ghi chú" value={card.note} onChange={(note) => update({ note })} />
+                      </>
+                    )}
                   </div>
-                  <ContentInput label="Mô tả" value={card.description} multiline onChange={(description) => update({ description })} />
-                  <div className="grid items-start gap-3 @sm:grid-cols-2">
+                  {!resources && <ContentInput label="Mô tả" value={card.description} multiline onChange={(description) => update({ description })} />}
+                  {resources && <DocumentField value={card.href?.startsWith("#") ? "" : card.href ?? ""} onChange={update} />}
+                  {!resources && !vision && <div className="grid items-start gap-3 @sm:grid-cols-2">
                     <ContentInput label="Chữ trên nút" value={card.actionLabel} onChange={(actionLabel) => update({ actionLabel })} />
                     <ContentInput label="Đường dẫn khi bấm nút" value={card.href} onChange={(href) => update({ href })} />
-                  </div>
+                  </div>}
                   {showCardIcons && <IconPicker value={card.icon} onChange={(icon) => update({ icon })} />}
                   {hasImage && <ImageField label="Ảnh minh họa" value={card.imageUrl ?? ""} onChange={(imageUrl) => update({ imageUrl })} />}
                   <div className="flex justify-end">
@@ -604,7 +732,7 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }
             return (
               <div key={index} className="space-y-3 rounded-lg border border-border bg-card p-3">
                 <div className="flex items-center gap-3">
-                  {group.imageUrl && <ContentThumbnail url={group.imageUrl} className="h-10 w-14" sizes="56px" />}
+                  {pageSlug === "home" && sectionKey === "event" && index === 0 && group.imageUrl && <ContentThumbnail url={group.imageUrl} className="h-10 w-14" sizes="56px" />}
                   <p className="text-sm font-semibold text-primary">{group.title || group.badge || "Nhóm nội dung"}</p>
                 </div>
                 <div className="grid gap-3 @sm:grid-cols-2">
@@ -612,7 +740,7 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }
                   <ContentInput label="Dòng chữ nhỏ của nhóm" value={group.badge} onChange={(badge) => update({ badge })} />
                 </div>
                 {group.description !== undefined && <ContentInput label="Mô tả nhóm" value={group.description} multiline onChange={(description) => update({ description })} />}
-                {Object.hasOwn(group, "imageUrl") && <ImageField label="Ảnh minh họa" value={group.imageUrl ?? ""} onChange={(imageUrl) => update({ imageUrl })} />}
+                {pageSlug === "home" && sectionKey === "event" && index === 0 && <ImageField label="Ảnh minh họa" value={group.imageUrl ?? ""} onChange={(imageUrl) => update({ imageUrl })} />}
                 {pageSlug === "forum" && sectionKey === "timeline" && (
                   <div className="space-y-2">
                     {(group.cards ?? []).map((card, position) => {

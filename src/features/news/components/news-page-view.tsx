@@ -24,6 +24,7 @@ import { UiText, TranslatedText, useLanguage } from "@/features/i18n/client";
 interface NewsPageViewProps {
   sections?: PublicSectionLayout;
   previewSection?: string;
+  heroImage?: string;
   data: NewsPageData;
 }
 
@@ -255,7 +256,7 @@ function NewsFilterFeedSection({
   );
 }
 
-export function NewsPageView({ data: initialData, sections, previewSection }: NewsPageViewProps) {
+export function NewsPageView({ data: initialData, sections, previewSection, heroImage }: NewsPageViewProps) {
   const { featuredArticle, hero, newsPagination } = initialData;
   const filterCategories = initialData.filterCategories?.length
     ? initialData.filterCategories
@@ -268,7 +269,7 @@ export function NewsPageView({ data: initialData, sections, previewSection }: Ne
         previewSection={previewSection}
         blocks={{
           hero: (
-            <PageHero image={featuredArticle?.coverImage} contentClassName="space-y-4">
+            <PageHero image={heroImage || featuredArticle?.coverImage} contentClassName="space-y-4">
               {hero?.badge && (
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xs text-xs font-bold uppercase tracking-widest bg-hef-jade text-primary-foreground">
                   <TranslatedText>{hero?.badge}</TranslatedText>

@@ -3,10 +3,11 @@
  * Tách biệt hoàn toàn khỏi Repository để đảm bảo Repository chỉ chứa logic truy xuất dữ liệu.
  */
 
+import { newsSlugFromTitle } from "@/features/news/data/news-slug";
 import { siteConfig } from "@/config/site";
 import type { HomePageData } from "../types/home.types";
 
-export const fallbackHomePageData: HomePageData = {
+const fallbackContent: HomePageData = {
   hero: {
     title: siteConfig.name.toUpperCase(),
     vietnameseTitle: siteConfig.vietnameseName.toUpperCase(),
@@ -583,4 +584,10 @@ export const fallbackHomePageData: HomePageData = {
   },
 
   lastUpdated: "04/11/2026 09:00:00",
+};
+
+export const fallbackHomePageData: HomePageData = {
+  ...fallbackContent,
+  featuredNews: fallbackContent.featuredNews.map((article) => ({ ...article, slug: newsSlugFromTitle(article.title) })),
+  latestNews: fallbackContent.latestNews.map((article) => ({ ...article, slug: newsSlugFromTitle(article.title) })),
 };
