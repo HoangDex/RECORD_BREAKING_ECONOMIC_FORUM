@@ -162,9 +162,8 @@ export function SiteBrandStyle({
             </div>
           </div>
           <div className="grid gap-3 border-t border-border bg-card px-4 py-3 sm:grid-cols-2">
-            <div className="flex min-w-0 items-center gap-2">
+            <div className="flex min-w-0 items-center">
               <BrandLogo variant="icon-only" size="sm" brand={previewBrand} />
-              <span className="min-w-0 text-sm font-semibold text-primary">Quản trị {brand.shortName}</span>
             </div>
             <div className="min-w-0 rounded-lg border border-border bg-background p-2 text-center">
               <BrandLogo size="sm" brand={previewBrand} />

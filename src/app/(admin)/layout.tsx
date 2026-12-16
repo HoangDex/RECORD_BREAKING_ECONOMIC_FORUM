@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "@/components/ui/app-link";
 import { AdminMobileNav, AdminSidebar } from "@/components/layout/admin-sidebar";
+import { BrandLogo } from "@/components/icons/brand-logo";
 import { HefIcon } from "@/components/icons/hef-icon";
 import { buttonVariants } from "@/components/ui/button";
 import { redirect } from "next/navigation";
@@ -36,7 +37,9 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
         <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2">
             <AdminMobileNav user={profile} pages={pages} />
-            <span className="truncate text-sm font-semibold text-primary lg:hidden">Quản trị {brand.shortName}</span>
+            <div className="min-w-0 lg:hidden">
+              <BrandLogo variant="icon-only" size="sm" />
+            </div>
             <span className="hidden text-sm text-muted-foreground lg:inline">{brand.subtitle}</span>
           </div>
 

@@ -223,7 +223,9 @@ for (const [section, leader, leaderId] of [
         route.fulfill({ status: 503, json: { error: "Thử lại" } }), { times: 1 });
     }
     const site = await context.newPage();
-    const leaderChoice = page.getByRole("combobox", { name: leader, exact: true });
+    const leaderChoice = page.getByRole("combobox", { name: "Người giữ vai trò cao nhất", exact: true });
+    const leaderTitle = page.getByRole("textbox", { name: "Tên vai trò cao nhất", exact: true });
+    const renamedLeader = leader + " kiểm thử";
     const roleName = "Nhóm kiểm thử phân vai";
     try {
       await patchSection(page, sectionPath, { personnelRoles: { leaderId, groups: [] } });
@@ -233,6 +235,9 @@ for (const [section, leader, leaderId] of [
         await page.getByRole("button", { name: "Thử lại", exact: true }).click();
       }
       await expect(leaderChoice).toBeVisible();
+      await expect(leaderTitle).toHaveValue(leader);
+      await leaderTitle.fill(renamedLeader);
+      await expect(leaderChoice).toHaveValue(leaderId);
       await expect(page.getByRole("checkbox", { name: "Tự chọn mục hiển thị" })).toHaveCount(0);
       await leaderChoice.selectOption(leaderId);
       await page.getByRole("button", { name: "Thêm vai trò", exact: true }).click();
@@ -245,7 +250,7 @@ for (const [section, leader, leaderId] of [
       }
 
       const previewRole = preview.getByRole("heading", { name: roleName, exact: true }).locator("..");
-      const previewLeader = preview.getByRole("heading", { name: leader, exact: true }).locator("..");
+      const previewLeader = preview.getByRole("heading", { name: renamedLeader, exact: true }).locator("..");
       await expect(previewRole.getByRole("button")).toHaveCount(2);
       const nextLeader = speakers.find(({ id }) => id !== leaderId)!;
       const nextLeaderOption = leaderChoice.locator('option[value="' + nextLeader.id + '"]');
@@ -269,10 +274,11 @@ for (const [section, leader, leaderId] of [
       for (const path of ["/about", "/about/" + section]) {
         await site.goto(path);
         const block = site.locator("#" + section);
-        await expect(block.getByRole("heading", { name: leader, exact: true }).locator("..").getByRole("button")).toContainText(nextLeader.name);
+        await expect(block.getByRole("heading", { name: renamedLeader, exact: true }).locator("..").getByRole("button")).toContainText(nextLeader.name);
         await expect(block.getByRole("heading", { name: roleName, exact: true }).locator("..").getByRole("button")).toHaveCount(1);
       }
 
+      await expect(leaderTitle).toHaveValue(renamedLeader);
       await page.getByRole("button", { name: "Xóa vai trò " + roleName, exact: true }).click();
       await expect(preview.getByRole("heading", { name: roleName, exact: true })).toHaveCount(0);
       await saveSection(page);
@@ -977,10 +983,22 @@ test("logo có sẵn chữ và thông tin chia sẻ đồng bộ từ CMS ra web
 
     await site.goto("/admin/dashboard");
     const adminBrand = site.getByRole("link", { name: "Tổng quan quản trị", exact: true });
-    await expect(adminBrand.getByText("Quản trị REF")).toBeVisible();
+    await expect(adminBrand).toHaveText("");
     const adminLogo = adminBrand.getByRole("img");
     await expect(adminLogo).toHaveAttribute("src", "/images/partners/vtv.svg");
     await expect(adminLogo).toHaveCSS("scale", "0.75");
+
+    const desktopViewport = site.viewportSize();
+    await site.setViewportSize({ width: 390, height: 844 });
+    const mobileLogo = site.getByRole("banner").getByRole("img", { name: brandSubtitle, exact: true });
+    await expect(mobileLogo).toBeVisible();
+    await site.getByRole("button", { name: "Mở menu quản trị" }).click();
+    const mobileMenu = site.getByRole("dialog", { name: "Menu quản trị" });
+    await expect(mobileMenu.getByRole("img", { name: brandSubtitle, exact: true })).toBeVisible();
+    await expect(mobileMenu.getByText("Quản trị REF", { exact: true })).toHaveCount(0);
+    await mobileMenu.getByRole("button", { name: "Đóng menu quản trị" }).click();
+    if (desktopViewport) await site.setViewportSize(desktopViewport);
+
     await site.goto("/login");
     const loginLogo = site.getByRole("img", { name: brandSubtitle, exact: true });
     await expect(loginLogo).toHaveAttribute("src", "/images/partners/vtv.svg");
@@ -1081,9 +1099,10 @@ test("nhận diện mới được dùng đồng thời trên website, CMS và �
     await bodyFont.selectOption("arial");
     await color.fill("#274e77");
     const preview = page.getByRole("complementary", { name: "Xem trước nhận diện" });
-    await expect(preview.getByText("Quản trị REF QA", { exact: true })).toBeVisible();
+    await expect(preview.getByText("Quản trị REF QA", { exact: true })).toHaveCount(0);
+    await expect(preview.locator('img[src="/images/partners/vtv.png"]')).toBeVisible();
     await save();
-    await expect(page.getByRole("link", { name: "Tổng quan quản trị" }).getByText("Quản trị REF QA")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Tổng quan quản trị" })).toHaveText("");
 
     for (const path of ["/", "/admin/dashboard", "/login"]) {
       await site.goto(path);

@@ -96,6 +96,7 @@ export function PersonnelRolesForm({ section, value, onChange }: {
   const initial = catalog.personnelDefaults[section];
   const byId = new Map(options.flatMap((person) => [person.id, ...(person.aliases ?? [])].map((id) => [id, person] as const)));
   const source = value ?? initial;
+  const leaderTitle = source.leaderTitle ?? personnelLeadTitles[section];
   const leaderId = source.leaderId ? byId.get(source.leaderId)?.id ?? source.leaderId : null;
   const assigned = new Set(leaderId ? [leaderId] : []);
   const groups = source.groups.map((group) => ({
@@ -107,6 +108,8 @@ export function PersonnelRolesForm({ section, value, onChange }: {
       return [personId];
     }),
   }));
+
+  const currentRoles = { leaderId, leaderTitle, groups };
 
   function renderPersonOptions(currentId?: string | null) {
     return options.map(({ id, label }) => {
@@ -122,10 +125,10 @@ export function PersonnelRolesForm({ section, value, onChange }: {
   function assignPerson(id: string, groupId?: string) {
     if (id && (!byId.has(id) || assigned.has(id))) return;
     if (!groupId) {
-      onChange({ leaderId: id || null, groups });
+      onChange({ ...currentRoles, leaderId: id || null });
     } else if (id) {
       onChange({
-        leaderId,
+        ...currentRoles,
         groups: groups.map((group) => group.id === groupId
           ? { ...group, memberIds: [...group.memberIds, id] }
           : group),
@@ -135,16 +138,24 @@ export function PersonnelRolesForm({ section, value, onChange }: {
 
   return (
     <div className="space-y-3">
-      <div className="rounded-xl border border-primary/25 bg-primary/5 p-3">
+      <div className="space-y-3 rounded-xl border border-primary/25 bg-primary/5 p-3">
         <label className="grid gap-2 text-sm font-semibold">
-          {personnelLeadTitles[section]}
+          Tên vai trò cao nhất
+          <Input
+            value={leaderTitle}
+            maxLength={150}
+            onChange={(event) => onChange({ ...currentRoles, leaderTitle: event.target.value })}
+          />
+        </label>
+        <label className="grid gap-2 text-sm font-semibold">
+          Người giữ vai trò cao nhất
           <select className={selectClass} value={leaderId ?? ""} onChange={(event) => assignPerson(event.target.value)}>
             <option value="">Chọn một người</option>
             {leaderId && !byId.has(leaderId) && <option value={leaderId}>Hồ sơ không còn trong danh mục</option>}
             {renderPersonOptions(leaderId)}
           </select>
         </label>
-        <p className="mt-2 text-xs text-muted-foreground">Vai trò cao nhất dành cho một người.</p>
+        <p className="text-xs text-muted-foreground">Vai trò cao nhất dành cho một người.</p>
       </div>
 
       {groups.map((group, index) => (
@@ -156,7 +167,7 @@ export function PersonnelRolesForm({ section, value, onChange }: {
                 value={group.title}
                 maxLength={150}
                 onChange={(event) => onChange({
-                  leaderId,
+                  ...currentRoles,
                   groups: groups.map((item) => item.id === group.id ? { ...item, title: event.target.value } : item),
                 })}
               />
@@ -167,7 +178,7 @@ export function PersonnelRolesForm({ section, value, onChange }: {
               variant="ghost"
               className="shrink-0 text-destructive"
               aria-label={"Xóa vai trò " + group.title}
-              onClick={() => onChange({ leaderId, groups: groups.filter(({ id }) => id !== group.id) })}
+              onClick={() => onChange({ ...currentRoles, groups: groups.filter(({ id }) => id !== group.id) })}
             >
               <Trash2 className="size-4" aria-hidden />
             </Button>
@@ -190,7 +201,7 @@ export function PersonnelRolesForm({ section, value, onChange }: {
                       variant="ghost"
                       aria-label={"Bỏ " + label + " khỏi " + group.title}
                       onClick={() => onChange({
-                        leaderId,
+                        ...currentRoles,
                         groups: groups.map((item) => item.id === group.id
                           ? { ...item, memberIds: item.memberIds.filter((memberId) => id !== memberId) } : item),
                       })}
@@ -218,7 +229,7 @@ export function PersonnelRolesForm({ section, value, onChange }: {
         type="button"
         variant="outline"
         onClick={() => onChange({
-          leaderId,
+          ...currentRoles,
           groups: [...groups, { id: crypto.randomUUID(), title: "Vai trò mới", memberIds: [] }],
         })}
       >

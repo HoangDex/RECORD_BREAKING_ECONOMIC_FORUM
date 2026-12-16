@@ -36,6 +36,12 @@ export function Header({ settings, previewPath }: { settings: SiteSettings; prev
 
   const isHome = pathname === "/";
   const isTransparent = isHome && !isScrolled;
+  const currentNavigation = (href: string) => {
+    if (!href.startsWith("/")) return undefined;
+    const [path] = href.split(/[?#]/, 1);
+    if (pathname === path) return "page";
+    if (path !== "/" && pathname.startsWith(path + "/")) return "location";
+  };
 
   return (
     <header
@@ -53,19 +59,20 @@ export function Header({ settings, previewPath }: { settings: SiteSettings; prev
           </Link>
 
           {/* Desktop 7 Menus */}
-          <nav className="hidden lg:flex items-center gap-3 text-xs font-semibold uppercase tracking-wider xl:gap-5">
+          <nav className="hidden items-center gap-1 text-xs font-semibold uppercase tracking-wider lg:flex xl:gap-2">
             {settings.navigation.map((item) => {
-              const isActive =
-                item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+              const current = currentNavigation(item.href);
               return (
                 <Link
                   key={`${item.href}-${item.title}`}
                   href={item.href}
-                  className={`transition-colors py-1 ${
-                    isActive
-                      ? "text-brand-primary-text border-b-2 border-hef-jade font-bold"
+                  aria-current={current}
+                  className={cn(
+                    "rounded-lg px-2 py-1.5 transition-colors",
+                    current
+                      ? "bg-brand-accent-light font-bold text-brand-on-accent-light"
                       : "text-muted-foreground hover:text-brand-primary-text"
-                  }`}
+                  )}
                 >
                   {item.icon && <HefIcon name={item.icon} size="xs" className="mr-1 inline-block align-text-bottom" aria-hidden />}
                   <TranslatedText>{item.title}</TranslatedText>
@@ -131,15 +138,15 @@ export function Header({ settings, previewPath }: { settings: SiteSettings; prev
         >
           <nav className="flex flex-col space-y-3 text-sm font-semibold">
             {settings.navigation.map((item) => {
-              const isActive =
-                item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+              const current = currentNavigation(item.href);
               return (
                 <Link
                   key={`${item.href}-${item.title}`}
                   href={item.href}
                   onNavigate={() => setMobileMenu("closed")}
+                  aria-current={current}
                   className={`py-2 px-3 rounded-lg transition-colors flex items-center justify-between ${
-                    isActive
+                    current
                       ? "bg-hef-jade text-primary-foreground font-bold"
                       : "text-foreground hover:bg-brand-accent-light/60 hover:text-brand-primary-text"
                   }`}
@@ -148,7 +155,7 @@ export function Header({ settings, previewPath }: { settings: SiteSettings; prev
                     {item.icon && <HefIcon name={item.icon} size="xs" className="mr-1 inline-block align-text-bottom" aria-hidden />}
                   <TranslatedText>{item.title}</TranslatedText>
                   </span>
-                  {isActive && <ArrowRight className="w-4 h-4 text-primary-foreground" />}
+                  {current && <ArrowRight className="w-4 h-4 text-primary-foreground" aria-hidden />}
                 </Link>
               );
             })}

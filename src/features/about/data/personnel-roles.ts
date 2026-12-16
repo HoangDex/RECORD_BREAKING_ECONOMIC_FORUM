@@ -4,6 +4,7 @@ const personId = z.string().trim().min(1).max(255);
 
 export const personnelRolesSchema = z.object({
   leaderId: personId.nullable(),
+  leaderTitle: z.string().trim().min(1, "Nhập tên vai trò cao nhất.").max(150).optional(),
   groups: z.array(z.object({
     id: personId,
     title: z.string().trim().min(1, "Nhập tên vai trò.").max(150),

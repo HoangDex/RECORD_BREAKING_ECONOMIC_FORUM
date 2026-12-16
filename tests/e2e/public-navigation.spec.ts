@@ -21,6 +21,7 @@ test("menu mobile phủ lên hero và giữ nguyên vị trí nội dung", async
   const menu = header.locator("#public-mobile-menu");
 
   await header.getByRole("button", { name: "Mở menu" }).click();
+  await expect(menu.getByRole("link", { name: "Trang chủ" })).toHaveAttribute("aria-current", "page");
   await expect(menu.getByRole("link", { name: "Giới thiệu" })).toBeVisible();
   await expect(menu).toHaveCSS("position", "absolute");
   const menuBounds = await menu.boundingBox();
@@ -34,7 +35,23 @@ test("menu mobile phủ lên hero và giữ nguyên vị trí nội dung", async
   await expect(header.getByRole("link", { name: "Tìm kiếm bài viết", includeHidden: true })).toHaveCount(0);
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  await expect(header.getByRole("navigation").getByRole("link", { name: "Giới thiệu" })).toBeVisible();
+  const navigation = header.getByRole("navigation");
+  const homeLink = navigation.getByRole("link", { name: "Trang chủ" });
+  const aboutLink = navigation.getByRole("link", { name: "Giới thiệu" });
+  await expect(homeLink).toHaveAttribute("aria-current", "page");
+  await expect(aboutLink).toBeVisible();
+  expect(await homeLink.evaluate((link) => getComputedStyle(link).backgroundColor)).not.toBe(
+    await aboutLink.evaluate((link) => getComputedStyle(link).backgroundColor)
+  );
+
+  const projectsHeading = page.getByRole("heading", { name: "Dự Án Kinh Tế Di Sản Tiêu Biểu" });
+  const newsHeading = page.getByRole("heading", { name: "Tin Tức & Phân Tích Chuyên Sâu" });
+  const projectsFontSize = await projectsHeading.evaluate((title) => getComputedStyle(title).fontSize);
+  await expect(newsHeading).toHaveCSS("font-size", projectsFontSize);
+
+  await aboutLink.click();
+  await expect(aboutLink).toHaveAttribute("aria-current", "page");
+  await expect(homeLink).not.toHaveAttribute("aria-current", "page");
   await expect(header.getByRole("link", { name: "Tìm kiếm bài viết", includeHidden: true })).toHaveCount(0);
 });
 

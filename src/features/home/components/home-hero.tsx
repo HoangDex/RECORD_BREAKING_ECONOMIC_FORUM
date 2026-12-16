@@ -55,7 +55,7 @@ export function HomeHero({ hero }: HomeHeroProps) {
           )}
         </div>
 
-        <h1 className="text-balance font-serif text-3xl leading-[1.18] font-bold tracking-[0.02em] text-brand-primary-text sm:text-5xl 2xl:text-[66px]">
+        <h1 className="text-balance font-serif text-[1.75rem] leading-tight font-bold tracking-[0.02em] text-brand-primary-text sm:text-4xl lg:text-5xl">
           {title}
         </h1>
 

@@ -40,7 +40,7 @@ export function NewsFeedSection({ featuredNews, latestNews, actionIcon }: NewsFe
                 <UiText>Góc Nhìn Học Thuật & Hoạt Động</UiText>
               </span>
             </div>
-            <h2 className="text-2xl sm:text-4xl font-serif font-bold text-brand-primary-text dark:text-hef-ivory leading-tight">
+            <h2 className="font-serif text-2xl leading-tight font-bold text-brand-primary-text sm:text-3xl dark:text-hef-ivory">
               <UiText>Tin Tức & Phân Tích Chuyên Sâu</UiText>
             </h2>
             <p className="mt-2 text-sm text-muted-foreground max-w-2xl">

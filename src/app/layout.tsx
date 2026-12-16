@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(productionDomain ? `https://${productionDomain}` : siteConfig.url),
     title: { default: title, template: `%s | ${brand.title}` },
-    icons: { icon: brand.iconUrl || "/favicon.ico" },
+    icons: { icon: brand.iconUrl || "/favicon.ico?v=2" },
     applicationName: brand.subtitle,
     description,
     openGraph: {

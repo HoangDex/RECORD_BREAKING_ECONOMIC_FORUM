@@ -7,6 +7,7 @@ import type { PeopleRoster, Person } from "../types/about.types";
 export function rosterAssignments(roster: PeopleRoster): PersonnelRoles {
   return {
     leaderId: roster.lead?.id ?? null,
+    leaderTitle: roster.leadTitle,
     groups: roster.groups.map(({ id, title, people }) => ({ id, title, memberIds: people.map(({ id }) => id) })),
   };
 }
@@ -61,8 +62,10 @@ export function resolvePeopleRoster(
     };
   }
 
+  const leadTitle = roles.leaderTitle ?? personnelLeadTitles[section];
   return {
-    lead: getPerson(roles.leaderId, personnelLeadTitles[section], true),
+    lead: getPerson(roles.leaderId, leadTitle, true),
+    leadTitle,
     groups: roles.groups.map(({ id, title, memberIds }) => ({
       id,
       title,

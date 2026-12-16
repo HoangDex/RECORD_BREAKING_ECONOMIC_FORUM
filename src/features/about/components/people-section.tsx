@@ -12,7 +12,6 @@ import styles from "./people-section.module.css";
 interface PeopleSectionProps extends PeopleRoster {
   id: string;
   title: string;
-  leadTitle: string;
   onOpenPersonModal: (person: Person) => void;
   fullView?: { href: string; label: string };
   className: string;
@@ -94,7 +93,7 @@ export function PeopleSection({
         <div className="mx-auto max-w-7xl space-y-6">
           {lead && <div className="mx-auto w-full max-w-72 space-y-3">
             <h3 className="text-center text-sm font-semibold text-brand-primary-text">
-              <UiText>{leadTitle}</UiText>
+              <TranslatedText>{leadTitle}</TranslatedText>
             </h3>
             <PersonCard person={lead} onOpen={onOpenPersonModal} featured />
           </div>}

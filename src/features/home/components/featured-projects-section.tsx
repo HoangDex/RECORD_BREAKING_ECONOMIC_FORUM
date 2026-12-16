@@ -21,7 +21,7 @@ export function FeaturedProjectsSection({ projects, actionIcon }: FeaturedProjec
             <HefIcon name="Landmark" size="xs" aria-hidden="true" />
             <UiText>Mô Hình Thực Tiễn</UiText>
           </span>
-          <h2 className="font-serif text-2xl font-bold text-brand-primary-text sm:text-3xl dark:text-hef-ivory">
+          <h2 className="font-serif text-2xl leading-tight font-bold text-brand-primary-text sm:text-3xl dark:text-hef-ivory">
             <UiText>Dự Án Kinh Tế Di Sản Tiêu Biểu</UiText>
           </h2>
         </div>

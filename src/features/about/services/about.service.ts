@@ -6,6 +6,7 @@
 import type { PagePropsMap } from "@/features/pages/types/page.types";
 import { pageRepository } from "@/features/pages/repositories/page.repository";
 import { masterDataRepository } from "@/features/pages/repositories/master-data.repository";
+import { personnelLeadTitles } from "../data/personnel-roles";
 import { resolvePeopleRoster } from "../data/resolve-people-roster";
 import { aboutRepository } from "../repositories/about.repository";
 import type {
@@ -72,6 +73,7 @@ export class AboutService implements IAboutService {
     const staff = executiveGroup.departments.flatMap(({ members }) => members);
     const councilRoster = councilRoles ? resolvePeopleRoster(councilRoles, "council", catalog) : {
       lead: president,
+      leadTitle: personnelLeadTitles.council,
       groups: [
         { id: "vice-president", title: "Các Phó Chủ tịch Hội đồng", people: councilGroup.vicePresidents },
         { id: "council-members", title: "Các Ủy viên Hội đồng", people: councilGroup.councilMembers },
@@ -80,6 +82,7 @@ export class AboutService implements IAboutService {
     };
     const executiveRoster = executiveRoles ? resolvePeopleRoster(executiveRoles, "executive", catalog) : {
       lead: executiveHead,
+      leadTitle: personnelLeadTitles.executive,
       groups: [
         { id: "deputy-head", title: "Các Phó Trưởng ban Điều hành", people: executiveGroup.deputies },
         { id: "executive-advisors", title: "Cố vấn Ban Điều hành", people: executiveGroup.advisor ? [executiveGroup.advisor] : [] },

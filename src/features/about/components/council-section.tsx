@@ -1,7 +1,6 @@
 "use client";
 
 import { defaultCouncilTitle } from "../data/council-copy";
-import { personnelLeadTitles } from "../data/personnel-roles";
 import type { PeopleRoster, Person } from "../types/about.types";
 import { PeopleSection } from "./people-section";
 
@@ -18,7 +17,6 @@ export function CouncilSection({ title, roster, onOpenPersonModal, showFullViewL
       id="council"
       title={title?.trim() || defaultCouncilTitle}
       className="border-y bg-background/60"
-      leadTitle={personnelLeadTitles.council}
       {...roster}
       onOpenPersonModal={onOpenPersonModal}
       fullView={showFullViewLink ? { href: "/about/council", label: "Xem toàn bộ Hội đồng" } : undefined}

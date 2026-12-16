@@ -113,6 +113,7 @@ export interface VisionMission {
  */
 export type PeopleRoster = {
   lead?: Person;
+  leadTitle: string;
   groups: { id: string; title: string; people: Person[] }[];
 };
 
