@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma, sqlSchema } from "@/lib/prisma";
 
 const accountFields = {
   id: true,
@@ -20,7 +20,7 @@ export const cmsAuthRepository = {
     return prisma.$transaction(async (tx) => {
       // Coordinate login with account suspension and password changes.
       const [current] = await tx.$queryRaw<{ passwordHash: string | null; disabledAt: Date | null }[]>`
-        SELECT "passwordHash", "disabledAt" FROM users WHERE id = ${userId} FOR UPDATE
+        SELECT "passwordHash", "disabledAt" FROM ${sqlSchema}."users" WHERE id = ${userId} FOR UPDATE
       `;
       if (!current || current.disabledAt || current.passwordHash !== passwordHash) return false;
       await tx.cmsSession.deleteMany({

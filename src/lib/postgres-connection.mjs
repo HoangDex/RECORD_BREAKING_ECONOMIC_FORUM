@@ -1,3 +1,8 @@
+/** @param {string} connectionString */
+export function getPostgresSchema(connectionString) {
+  return new URL(connectionString).searchParams.get("schema") || "public";
+}
+
 /**
  * @param {string} connectionString
  */

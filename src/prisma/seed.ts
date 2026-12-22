@@ -1,3 +1,4 @@
+import { databaseSchema } from "../lib/prisma";
 import { prisma, prismaService } from "./prisma.service";
 import { INITIAL_HERITAGE_PROJECTS } from "../lib/mock-data";
 import { DEFAULT_HEF_PAGES } from "../features/pages/data/default-pages.data";
@@ -323,6 +324,7 @@ async function main() {
 
   // PostgreSQL does not advance sequences when seed rows use explicit IDs.
   await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT set_config('search_path', quote_ident(${databaseSchema}), true)`;
     await tx.$executeRaw`LOCK TABLE "categories", "guests", "project_categories" IN SHARE ROW EXCLUSIVE MODE`;
     await tx.$queryRaw`
       SELECT setval('categories_id_seq', GREATEST(last_value, (SELECT MAX(id) FROM "categories")))

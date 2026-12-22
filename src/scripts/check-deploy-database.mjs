@@ -1,5 +1,5 @@
 import { Client } from "pg";
-import { getPostgresConnectionOptions } from "../lib/postgres-connection.mjs";
+import { getPostgresConnectionOptions, getPostgresSchema } from "../lib/postgres-connection.mjs";
 
 const cmsTables = [
   "award_categories",
@@ -48,6 +48,10 @@ async function check() {
     throw new Error("DATABASE_URL và DIRECT_URL đang trỏ đến hai dự án Supabase khác nhau.");
   }
 
+  const schema = getPostgresSchema(runtime.href);
+  if (direct && getPostgresSchema(direct.href) !== schema) {
+    throw new Error("DATABASE_URL và DIRECT_URL phải dùng cùng schema PostgreSQL.");
+  }
   const target = migration && direct ? direct : runtime;
   if (migration && supabaseProject(target) && target.port === "6543") {
     throw new Error(
@@ -67,8 +71,8 @@ async function check() {
       await client.query("SELECT 1");
     } else {
       const { rows } = await client.query(
-        "SELECT name FROM unnest($1::text[]) AS tables(name) WHERE to_regclass('public.' || quote_ident(name)) IS NULL",
-        [cmsTables]
+        "SELECT name FROM unnest($1::text[]) AS tables(name) WHERE to_regclass(quote_ident($2::text) || '.' || quote_ident(name)) IS NULL",
+        [cmsTables, schema]
       );
       missing = rows.map(({ name }) => name);
     }

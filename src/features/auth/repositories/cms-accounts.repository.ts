@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { prisma, sqlSchema } from "@/lib/prisma";
 import type { CmsAccount, CmsRole } from "../types/auth";
 
 const accountSelect = {
@@ -22,7 +22,7 @@ function publicAccount(row: AccountRow): CmsAccount {
 async function lockAccounts(tx: Prisma.TransactionClient, actorId: string, targetId = actorId) {
   // Each change locks the acting admin and the target in the same order.
   const accounts = await tx.$queryRaw<LockedAccount[]>`
-    SELECT id, email, role::text AS role, "disabledAt", "updatedAt" FROM users
+    SELECT id, email, role::text AS role, "disabledAt", "updatedAt" FROM ${sqlSchema}."users"
     WHERE id IN (${actorId}, ${targetId}) ORDER BY id FOR UPDATE
   `;
   const actor = accounts.find(({ id }) => id === actorId);

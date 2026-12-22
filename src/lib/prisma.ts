@@ -1,7 +1,7 @@
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
-import { getPostgresConnectionOptions } from "./postgres-connection.mjs";
+import { getPostgresConnectionOptions, getPostgresSchema } from "./postgres-connection.mjs";
 
 type Database = {
   client: PrismaClient;
@@ -13,17 +13,21 @@ declare global {
   var __hefPostgres: Database | undefined;
 }
 
+const connectionString =
+  process.env.DATABASE_URL || "postgresql://postgres@127.0.0.1:5432/heritage_economy_forum";
+export const databaseSchema = getPostgresSchema(connectionString);
+// Raw SQL bypasses the adapter's schema mapping. Quote the configured identifier.
+export const sqlSchema = Prisma.raw(`"${databaseSchema.replaceAll('"', '""')}"`);
+
 function createDatabase(): Database {
   const limit = Number(process.env.DATABASE_CONNECTION_LIMIT);
-  const connectionString =
-    process.env.DATABASE_URL || "postgresql://postgres@127.0.0.1:5432/heritage_economy_forum";
   const pool = new Pool({
     ...getPostgresConnectionOptions(connectionString),
     max: Number.isInteger(limit) && limit > 0 ? limit : process.env.VERCEL ? 2 : 10,
     connectionTimeoutMillis: 5_000,
     idleTimeoutMillis: 10_000,
   });
-  const adapter = new PrismaPg(pool);
+  const adapter = new PrismaPg(pool, { schema: databaseSchema });
   const client = new PrismaClient({ adapter });
   const database: Database = { client, pool, retryAfter: 0 };
 
