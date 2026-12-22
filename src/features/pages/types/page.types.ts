@@ -6,6 +6,7 @@
 
 import type { PersonnelRoles } from "@/features/about/data/personnel-roles";
 import type { ForumEventDetails } from "@/features/forum/data/forum-event-details";
+import type { IntroMediaType } from "@/features/home/data/intro-media";
 
 export type SectionType =
   // Universal short section keys
@@ -165,6 +166,7 @@ export interface UniversalSectionProps {
   visionDescription?: string;
   missionDescription?: string;
   visibleIds?: string[] | null;
+  sessionDisplayByYear?: Record<string, { order: string[]; hidden: string[] }>;
   awardVisibleIds?: string[] | null;
   awardId?: string | null;
   categoryIcons?: Record<string, string>;
@@ -183,6 +185,7 @@ export interface UniversalSectionProps {
   imageAlt?: string;
   videoUrl?: string;
   videoTitle?: string;
+  introMediaType?: IntroMediaType;
   actionLabel?: string;
   href?: string;
   address?: string;

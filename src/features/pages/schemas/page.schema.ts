@@ -4,6 +4,7 @@
  */
 
 import { z } from "zod";
+import { introMediaTypes } from "@/features/home/data/intro-media";
 import { personnelRolesSchema } from "@/features/about/data/personnel-roles";
 import { forumCalendarsSchema, forumEventDetailsSchema, forumYearSchema } from "@/features/forum/data/forum-event-details";
 import { correctRecordForumSpelling } from "@/config/site";
@@ -176,6 +177,7 @@ export const universalSectionPropsSchema = z
     imageAlt: z.string().optional(),
     videoUrl: z.string().optional(),
     videoTitle: z.string().optional(),
+    introMediaType: z.enum(introMediaTypes).optional(),
     actionLabel: z.string().optional(),
     href: z.string().optional(),
     address: z.string().optional(),
@@ -190,6 +192,10 @@ export const universalSectionPropsSchema = z
     stats: z.array(statItemSchema).optional(),
     cards: z.array(cardItemSchema).optional(),
     visibleIds: z.array(z.string()).nullish(),
+    sessionDisplayByYear: z.record(z.string().regex(/^(?:20\d{2}|2100)$/), z.object({
+      order: z.array(z.string()),
+      hidden: z.array(z.string()),
+    })).optional(),
     awardVisibleIds: z.array(z.string()).nullish(),
     groups: z.array(groupItemSchema).optional(),
     categories: z.array(groupItemSchema).optional(),

@@ -14,6 +14,9 @@ import { getForumSessionAssignments } from "@/features/forum/data/forum-program"
 import { ContentThumbnail } from "@/features/media/components/content-thumbnail";
 import { cn } from "@/lib/utils";
 import { ImageField } from "@/features/media/components/image-field";
+import { VideoField } from "@/features/media/components/video-field";
+import { defaultIntroMedia } from "@/features/home/data/intro-media";
+import { homeAgendaHeading, homeSessionLimit } from "@/features/home/data/home-event-agenda";
 import { HefIcon } from "@/components/icons/hef-icon";
 import { IconPicker } from "@/components/icons/icon-picker";
 import { Input } from "@/components/ui/input";
@@ -38,11 +41,13 @@ import type {
   UniversalSectionProps,
 } from "../../../types/page.types";
 import type { MasterDataOverview } from "../../../types/master-data.types";
+import { ForumSessionOrder } from "./forum-session-order";
 import { ForumSessionAssignmentsForm } from "./forum-session-assignments-form";
 
 interface GenericSectionFormProps {
   pageSlug: string;
   sectionKey: string;
+  activeForumYear?: number;
   propsData: Record<string, unknown>;
   onChange: (key: string, value: unknown) => void;
 }
@@ -145,7 +150,7 @@ function CatalogVisibility({ options, selected, defaults, error, onChange }: {
   );
 }
 
-function catalogChoices(catalog: MasterDataOverview | null, key: string, page: string, section: UniversalSectionProps): CatalogOption[] | undefined {
+function catalogChoices(catalog: MasterDataOverview | null, key: string, page: string): CatalogOption[] | undefined {
   if (!catalog) return undefined;
 
   switch (key) {
@@ -180,14 +185,6 @@ function catalogChoices(catalog: MasterDataOverview | null, key: string, page: s
       return [...profiles, ...fallback.filter(({ slug }) => !profiles.some(({ aliases }) => aliases.includes(slug)))
         .filter((speaker, index, list) => list.findIndex(({ id }) => id === speaker.id) === index)
         .map((item) => ({ id: item.id, label: item.name, detail: item.title, image: { url: item.avatarUrl }, aliases: [item.slug] }))];
-    }
-    case "sessions": {
-      const managed = (catalog.forumSessions ?? []).filter(({ editionYear }) => editionYear === HEF_2026_EDITION.year)
-        .map((session) => ({ session, speakerIds: session.speakerIds }));
-      return [...getForumSessionAssignments(section), ...managed].map(({ session, speakerIds }) => {
-        const avatar = catalog.speakers.find(({ id, slug }) => speakerIds.includes(id) || speakerIds.includes(slug))?.avatarUrl;
-        return { id: session.id, label: session.title, detail: session.timeRange, image: avatar ? { url: avatar } : undefined };
-      });
     }
     case "categories": {
       const categories = (catalog.awardCategories ?? catalog.awards.flatMap((award) => award.categories))
@@ -279,7 +276,7 @@ function RemoveItem({ label, onClick }: { label: string; onClick: () => void }) 
   );
 }
 
-export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }: GenericSectionFormProps) {
+export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange, activeForumYear = defaultForumYear }: GenericSectionFormProps) {
   const forumHero = pageSlug === "forum" && sectionKey === "hero";
   const forumCalendars = propsData.forumCalendars as Record<string, ForumEventDetails> | undefined;
   const currentForumYear = Number(propsData.activeForumYear ?? defaultForumYear);
@@ -294,6 +291,7 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }
   const vision = pageSlug === "about" && sectionKey === "vision";
   const [catalog, setCatalog] = useState<MasterDataOverview | null>(null);
   const [catalogError, setCatalogError] = useState(false);
+  const [catalogAttempt, setCatalogAttempt] = useState(0);
   const chooseArticle = pageSlug === "news" && ["featured", "featured_news"].includes(sectionKey);
   const personnelSection = pageSlug === "about" && (sectionKey === "council" || sectionKey === "executive") ? sectionKey : undefined;
   const isSessions = sectionKey === "sessions" || sectionKey === "FORUM_SESSIONS";
@@ -302,12 +300,14 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }
   const projectDirectory = pageSlug === "projects" && sectionKey === "directory";
   const chooseAward = pageSlug === "awards" && sectionKey === "hero";
   const newsDirectory = pageSlug === "news" && ["filter", "feed"].includes(sectionKey);
+  const homeEvent = pageSlug === "home" && sectionKey === "event";
   const usesCatalog = chooseArticle || chooseAward || projectDirectory || newsDirectory || Boolean(catalogLink);
 
   useEffect(() => {
     if (!usesCatalog || personnelSection) return;
     const controller = new AbortController();
-    fetch(isSessions ? "/api/catalog?include=forum-sessions" : "/api/catalog", { signal: controller.signal })
+    const catalogUrl = isSessions ? "/api/catalog?include=forum-sessions" : "/api/catalog";
+    fetch(catalogUrl, { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error("Catalog unavailable");
         return response.json();
@@ -320,7 +320,7 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }
         if (!controller.signal.aborted) setCatalogError(true);
       });
     return () => controller.abort();
-  }, [usesCatalog, isSessions, personnelSection]);
+  }, [usesCatalog, isSessions, personnelSection, catalogAttempt]);
 
   const ids = Array.isArray(propsData.ids) ? propsData.ids.map(String) : [];
   const selected = (propsData as UniversalSectionProps).visibleIds;
@@ -345,7 +345,15 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }
     }
   };
   const groups = (Array.isArray(propsData.groups) ? propsData.groups : []) as GroupItem[];
+  const homeAgenda = groups[1];
+  const updateAgenda = (patch: Partial<GroupItem>) => onChange("groups", [
+    groups[0] ?? {}, { ...homeAgenda, ...patch }, ...groups.slice(2),
+  ]);
+  const homeIntro = pageSlug === "home" && sectionKey === "pillars";
+  const showIntroVideo = propsData.introMediaType !== "image";
   const fields = textFields.filter(({ key }) => {
+    if (homeEvent && key === "badge") return false;
+    if (homeIntro && (key === "imageUrl" || key === "videoUrl")) return false;
     if (key === "imageUrl" && ["home", "forum", "awards", "news", "projects", "contact"].includes(pageSlug) && sectionKey === "hero") return true;
     if (forumHero) return ["badge", "quote", "description", "imageUrl", "videoUrl"].includes(key);
     if (vision) return ["badge", "description", "quote", "note"].includes(key);
@@ -356,7 +364,7 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }
     if (sectionKey === "banner") return ["badge", "description", "imageUrl", "videoUrl"].includes(key);
     return !["council", "executive", "partners"].includes(sectionKey);
   });
-  const options = catalogChoices(catalog, projectDirectory ? "showcase" : newsDirectory ? "news" : catalogKey, pageSlug, propsData as UniversalSectionProps);
+  const options = catalogChoices(catalog, projectDirectory ? "showcase" : newsDirectory ? "news" : catalogKey, pageSlug);
   const preferredIds = sectionKey === "partners" ? groups.flatMap((group) => group.ids ?? []).map(String)
     : sectionKey === "showcase" ? groups[1]?.ids?.map(String) ?? [] : [];
   const legacyIds = preferredIds.length ? preferredIds : ids;
@@ -560,13 +568,49 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }
         </EditorPanel>
       )}
 
+      {homeIntro && (
+        <EditorPanel title="Ảnh hoặc video giới thiệu" icon={FileText}>
+          <label className="grid gap-1.5 text-sm font-medium">
+            Hiển thị bên cạnh phần giới thiệu
+            <select
+              value={showIntroVideo ? "video" : "image"}
+              onChange={(event) => onChange("introMediaType", event.target.value)}
+              className="h-10 rounded-lg border border-input bg-card px-3 font-normal"
+            >
+              <option value="video">Video và ảnh chờ</option>
+              <option value="image">Chỉ hiển thị ảnh</option>
+            </select>
+          </label>
+          {showIntroVideo && (
+            <VideoField
+              value={String(propsData.videoUrl ?? defaultIntroMedia.videoUrl)}
+              onChange={(url) => onChange("videoUrl", url)}
+            />
+          )}
+          <ImageField
+            label={showIntroVideo ? "Ảnh chờ của video" : "Ảnh giới thiệu"}
+            value={String(propsData.imageUrl ?? defaultIntroMedia.imageUrl)}
+            onChange={(url) => onChange("imageUrl", url)}
+          />
+        </EditorPanel>
+      )}
+
       {catalogLink && (
         <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-3">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-primary">
             <Database className="size-4" aria-hidden />
-            {catalogHeading}
+            {isSessions ? "Thứ tự phiên · Kỳ " + activeForumYear : catalogHeading}
           </h3>
-          {visibility}
+          {isSessions ? (
+            catalogError ? <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">
+              Chưa tải được các phiên.
+              <Button type="button" variant="outline" size="xs" onClick={() => {
+                setCatalogError(false);
+                setCatalogAttempt((attempt) => attempt + 1);
+              }}>Tải lại danh sách</Button>
+            </div> : catalog ? <ForumSessionOrder section={propsData as UniversalSectionProps} year={activeForumYear} sessions={catalog.forumSessions ?? []} onChange={onChange} />
+              : <p className="text-sm">Đang tải danh sách phiên…</p>
+          ) : visibility}
           <Link className="text-xs font-medium text-primary underline" href={`/admin/data?tab=${catalogLink.tab}`}>
             {catalogLink.label} trong Danh mục
           </Link>
@@ -575,13 +619,13 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }
       {pageSlug === "home" && sectionKey === "showcase" && (
         <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-3">
           <h3 className="text-sm font-semibold">Hạng mục giải thưởng hiển thị ở Trang chủ</h3>
-          <CatalogVisibility options={catalogChoices(catalog, "categories", pageSlug, {})}
+          <CatalogVisibility options={catalogChoices(catalog, "categories", pageSlug)}
             selected={(propsData as UniversalSectionProps).awardVisibleIds}
             defaults={MOCK_AWARDS_DATA.categories.map(({ id }) => id)}
             error={catalogError} onChange={(value) => onChange("awardVisibleIds", value)} />
         </div>
       )}
-      {isSessions && (
+      {isSessions && activeForumYear === defaultForumYear && getForumSessionAssignments(propsData as UniversalSectionProps).length > 0 && (
         <ForumSessionAssignmentsForm
           section={propsData as UniversalSectionProps}
           catalog={catalog?.speakers ?? []}
@@ -662,7 +706,7 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }
         </EditorPanel>
       )}
 
-      {(Array.isArray(propsData.cards) || contactFaq || resources || vision) && (
+      {(!isSessions || (activeForumYear === defaultForumYear && cards.length > 0)) && (Array.isArray(propsData.cards) || contactFaq || resources || vision) && (
         <EditorPanel title={resources ? "Danh sách tài liệu" : vision ? "Các giá trị cốt lõi" : "Các ô nội dung"} icon={LayoutGrid} addLabel={resources ? "Thêm tài liệu" : vision ? "Thêm giá trị" : "Thêm ô nội dung"} onAdd={() => updateCards([...cards, {
           ...(isSessions ? { id: `session-${crypto.randomUUID()}` } : {}),
           ...(resources ? { category: "tham-luan", badge: "PDF", title: "Tài liệu mới" }
@@ -724,9 +768,23 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange }
         </EditorPanel>
       )}
 
+      {homeEvent && (
+        <EditorPanel title="Chương trình các phiên nghị sự" icon={Layers}>
+          <p className="text-sm text-muted-foreground">
+            Tên kỳ, chủ đề, lịch, địa điểm, quy mô và các phiên lấy từ trang Diễn đàn. Trang chủ hiển thị tối đa {homeSessionLimit} phiên theo thứ tự đã lưu.
+          </p>
+          <Link href="/admin/pages/forum?section=sessions" className="inline-block text-sm font-semibold text-primary underline">
+            Sắp xếp phiên và chọn phiên hiển thị
+          </Link>
+          <ContentInput label="Tiêu đề chương trình" value={homeAgenda?.title ?? homeAgendaHeading.title} onChange={(title) => updateAgenda({ title })} />
+          <ContentInput label="Mô tả chương trình" value={homeAgenda?.subtitle ?? homeAgendaHeading.subtitle} multiline onChange={(subtitle) => updateAgenda({ subtitle })} />
+        </EditorPanel>
+      )}
+
       {groups.length > 0 && (
         <EditorPanel title="Các nhóm trong phần này" icon={Layers}>
           {groups.map((group, index) => {
+            if (homeEvent && index === 1) return null;
             const update = (patch: Partial<GroupItem>) => onChange("groups", groups.map((item, position) => position === index ? { ...item, ...patch } : item));
 
             return (

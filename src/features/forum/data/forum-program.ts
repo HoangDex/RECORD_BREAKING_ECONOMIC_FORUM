@@ -2,7 +2,7 @@ import { z } from "zod";
 import { forumSessionItemSchema } from "@/features/pages/schemas/sections/forum-sections.schema";
 import type { MasterDataSpeaker } from "@/features/pages/types/master-data.types";
 import type { UniversalSectionProps } from "@/features/pages/types/page.types";
-import { selectVisibleItems } from "@/features/pages/data/visible-items";
+import { defaultForumYear } from "./forum-event-details";
 import type { Speaker } from "../types/forum-edition.types";
 import type { ForumSessionRecord } from "../types/forum-session.types";
 import { HEF_2026_EDITION } from "./forum-fallback.data";
@@ -58,27 +58,45 @@ export function getForumSessionAssignments(section?: UniversalSectionProps) {
   });
 }
 
-export function buildForumProgram(
+export function getOrderedForumSessions(
   section: UniversalSectionProps | undefined,
-  catalog: Speaker[],
-  featuredIds: Array<string | number>,
-  managedSessions: ForumSessionRecord[] = [],
-  speakerVisibility?: string[] | null
+  managed: ForumSessionRecord[],
+  year: number,
 ) {
-  const legacyAssignments = getForumSessionAssignments(section);
-  const lastOrder = Math.max(0, ...legacyAssignments.map(({ session }) => session.order));
+  const legacy = year === defaultForumYear ? getForumSessionAssignments(section) : [];
+  const records = managed.filter((item) => item.editionYear === year);
+  const managedIds = new Set(records.map(({ id }) => id));
   const assignments = [
-    ...legacyAssignments,
-    ...managedSessions.map(({ speakerIds, id, title, subTitle, description, date, timeRange, room }, index) => ({
+    ...legacy.filter(({ session }) => !managedIds.has(session.id)),
+    ...records.map(({ speakerIds, id, title, subTitle, description, date, timeRange, room }) => ({
       speakerIds,
       session: {
         id, title, subTitle, description, timeRange, room,
-        order: lastOrder + index + 1,
         date: date.split("-").reverse().join("/"),
         speakers: [] as Speaker[],
       },
     })),
   ];
+  const display = section?.sessionDisplayByYear?.[year];
+  const legacyIds = year === defaultForumYear ? section?.visibleIds : undefined;
+  const byId = new Map(assignments.map((item) => [item.session.id, item]));
+  const ids = new Set([...(display?.order ?? legacyIds ?? []), ...byId.keys()]);
+  return Array.from(ids).flatMap((id) => {
+    const item = byId.get(id);
+    const hidden = display ? display.hidden.includes(id) : legacyIds != null && !legacyIds.includes(id);
+    return item ? [{ ...item, hidden }] : [];
+  });
+}
+
+export function buildForumProgram(
+  section: UniversalSectionProps | undefined,
+  catalog: Speaker[],
+  featuredIds: Array<string | number>,
+  managedSessions: ForumSessionRecord[] = [],
+  speakerVisibility?: string[] | null,
+  year = defaultForumYear,
+) {
+  const assignments = getOrderedForumSessions(section, managedSessions, year);
   const profiles = [
     ...catalog,
     ...assignments.flatMap(({ session }) => session.speakers),
@@ -105,8 +123,8 @@ export function buildForumProgram(
     Array.from(new Set(ids.map(resolveSpeaker).filter((speaker) => speaker !== undefined)));
 
   const sessionTitles = new Map<string, string[]>();
-  const visibleAssignments = selectVisibleItems(assignments, section?.visibleIds, ({ session }) => [session.id]);
-  const sessions = visibleAssignments.map(({ session, speakerIds }) => {
+  const visibleAssignments = assignments.filter(({ hidden }) => !hidden);
+  const sessions = visibleAssignments.map(({ session, speakerIds }, index) => {
     const topics = new Map(
       session.speakers.map((speaker) => [resolveSpeaker(speaker.id)?.id, speaker.topicSummary])
     );
@@ -120,7 +138,7 @@ export function buildForumProgram(
       };
     });
 
-    return { ...session, speakers };
+    return { ...session, order: index + 1, speakers };
   });
   const selected = resolveSpeakers(featuredIds);
   const speakers = resolveSpeakers(speakerVisibility ?? [

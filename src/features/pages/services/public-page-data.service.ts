@@ -9,6 +9,7 @@ import { newsService } from "@/features/news/services/news.service";
 import { getPartnerLogoSettings } from "@/features/partner-logos/partner-logos.service";
 import type { PageEntity, PagePropsMap } from "../types/page.types";
 
+export const readHomeEvent = (page: PageEntity) => homeService.getActiveEvent(page);
 export const readHomeContent = (page: PageEntity) => homeService.getHomePageData(page);
 export const readAwardContent = (props?: PagePropsMap) => awardsService.getAwardsPageData(props);
 export const readAboutContent = (props?: PagePropsMap) => aboutService.getAboutPageData(props);

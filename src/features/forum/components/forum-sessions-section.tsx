@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import Image from "next/image";
+import Link from "@/components/ui/app-link";
+import { homeSessionLimit } from "@/features/home/data/home-event-agenda";
 import { HefIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { UiText, TranslatedText, PersonName } from "@/features/i18n/client";
@@ -44,7 +46,7 @@ export function ForumSessionsSection({ sessions, content }: { sessions: ForumSes
             <TranslatedText>{content?.badge ?? "Chương Trình Trọng Tâm"}</TranslatedText>
           </div>
           <h2 className="font-serif text-2xl font-bold tracking-tight text-foreground sm:text-4xl">
-            <TranslatedText>{content?.title ?? `${String(sessions.length).padStart(2, "0")} Phiên Nghị Sự Chuyên Đề`}</TranslatedText>
+            <TranslatedText>{(content?.title ?? "00 Phiên Nghị Sự Chuyên Đề").replace(/^\d+(?=\s+phiên\b)/i, String(sessions.length).padStart(2, "0"))}</TranslatedText>
           </h2>
           <p className="max-w-2xl text-sm leading-relaxed text-brand-subtle-text">
             <TranslatedText>
@@ -190,6 +192,11 @@ export function ForumSessionsSection({ sessions, content }: { sessions: ForumSes
                         <TranslatedText>{session.room}</TranslatedText>
                       </span>
                     </span>}
+                    <Link href={session.order <= homeSessionLimit ? `/${forumSessionHref(session.id)}` : "/#phien-noi-bat"}
+                      className="inline-flex items-center gap-1 font-semibold text-brand-primary-text hover:underline">
+                      <HefIcon name="ArrowLeft" size="xs" aria-hidden />
+                      <UiText>Về chương trình trên Trang chủ</UiText>
+                    </Link>
                     <a
                       href="#tai-lieu"
                       className="flex items-center gap-1 font-semibold text-brand-primary-text hover:underline"

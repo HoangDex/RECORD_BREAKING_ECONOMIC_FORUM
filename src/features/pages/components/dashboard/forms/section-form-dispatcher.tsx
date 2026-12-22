@@ -16,11 +16,12 @@ import { AwardsNomineesForm } from "./awards-nominees-form";
 interface SectionFormDispatcherProps {
   pageSlug: string;
   type: string;
+  activeForumYear?: number;
   propsData: Record<string, unknown>;
   onChange: (key: string, value: unknown) => void;
 }
 
-export function SectionFormDispatcher({ pageSlug, type, propsData, onChange }: SectionFormDispatcherProps) {
+export function SectionFormDispatcher({ pageSlug, type, propsData, onChange, activeForumYear }: SectionFormDispatcherProps) {
   switch (type) {
     // Legacy typed forms (nếu dữ liệu cũ vẫn dùng mã IN_HOA)
     case "HOME_HERO":
@@ -50,6 +51,6 @@ export function SectionFormDispatcher({ pageSlug, type, propsData, onChange }: S
 
     // Universal short section keys (hero, pillars, event, showcase, news, partners, cta, banner, vision, council, executive, ...)
     default:
-      return <GenericSectionForm pageSlug={pageSlug} sectionKey={type} propsData={propsData} onChange={onChange} />;
+      return <GenericSectionForm activeForumYear={activeForumYear} pageSlug={pageSlug} sectionKey={type} propsData={propsData} onChange={onChange} />;
   }
 }

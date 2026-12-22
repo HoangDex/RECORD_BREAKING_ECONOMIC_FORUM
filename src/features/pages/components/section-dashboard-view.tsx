@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/ui/app-link";
+import { useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { Eye, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,8 @@ interface SectionDashboardViewProps {
 
 export function SectionDashboardView({ page, publicUrl }: SectionDashboardViewProps) {
   const showNavigationLoading = useShowNavigationLoading();
-  const [selectedSectionId, setSelectedSectionId] = useState(page.sections[0]?.id);
+  const params = useSearchParams();
+  const [selectedSectionId, setSelectedSectionId] = useState(params.get("section") ?? page.sections[0]?.id);
   const [showPreview, setShowPreview] = useState(true);
   const section = page.sections.find(({ id }) => id === selectedSectionId) ?? page.sections[0];
 
@@ -187,7 +189,7 @@ function SectionEditor({
               </div>
             ) : (
               <ImageUploadScope.Provider value={reportUpload}>
-                <SectionFormDispatcher pageSlug={page.slug} type={section.type} propsData={propsData} onChange={updateProp} />
+                <SectionFormDispatcher activeForumYear={page.props.hero?.activeForumYear} pageSlug={page.slug} type={section.type} propsData={propsData} onChange={updateProp} />
               </ImageUploadScope.Provider>
             )}
             {isDirty && (

@@ -55,6 +55,166 @@ test("mọi phần nội dung của 7 trang đều có bản xem trước", asyn
   }
 });
 
+test("ảnh và video giới thiệu đồng bộ với bản xem trước và Trang chủ", async ({ page, context }) => {
+  const site = await context.newPage();
+  const preview = await openSection(page, "home", "pillars");
+  const mode = page.getByLabel("Hiển thị bên cạnh phần giới thiệu");
+  const videoInput = page.getByLabel("Đường dẫn video giới thiệu");
+  const posterInput = page.getByLabel("Ảnh chờ của video");
+  const originalMode = await mode.inputValue();
+  await mode.selectOption("video");
+  const originalVideo = await videoInput.inputValue();
+  const originalImage = await posterInput.inputValue();
+  const imageUrl = "/images/brand/ref-mark.png";
+  const videoUrl = "https://res.cloudinary.com/hef-cms-e2e/video/upload/intro-test.mp4";
+  await page.route("https://api.cloudinary.com/v1_1/hef-cms-e2e/video/upload", (route) => route.fulfill({
+    headers: { "Access-Control-Allow-Origin": "*" },
+    json: { resource_type: "video", secure_url: videoUrl },
+  }));
+
+  try {
+    await posterInput.fill(imageUrl);
+    const chooser = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: /^(Đổi video|Tải video lên)$/ }).click();
+    await (await chooser).setFiles({ name: "intro-test.mp4", mimeType: "video/mp4", buffer: Buffer.from("fixture") });
+    await expect(videoInput).toHaveValue(videoUrl);
+    await expect(preview.locator("video")).toHaveAttribute("src", videoUrl);
+    await expect(preview.locator("video")).toHaveAttribute("poster", imageUrl);
+    await saveSection(page);
+    await site.goto("/", { waitUntil: "domcontentloaded" });
+    const introduction = site.locator("section").filter({ has: site.getByRole("heading", { name: /Không Gian Đối Thoại/ }) });
+    await expect(introduction.locator("video")).toHaveAttribute("src", videoUrl);
+
+    await mode.selectOption("image");
+    await expect(page.getByLabel("Ảnh giới thiệu")).toHaveValue(imageUrl);
+    await expect(preview.locator("video")).toHaveCount(0);
+    await expect(preview.locator('img[src*="ref-mark.png"]')).toBeVisible();
+    await saveSection(page);
+    await site.reload({ waitUntil: "domcontentloaded" });
+    await expect(introduction.locator("video")).toHaveCount(0);
+    await expect(introduction.locator('img[src*="ref-mark.png"]')).toBeVisible();
+  } finally {
+    await mode.selectOption("video");
+    await videoInput.fill(originalVideo);
+    await posterInput.fill(originalImage);
+    await mode.selectOption(originalMode);
+    await saveSection(page);
+    await site.close();
+  }
+});
+
+test("Trang chủ và bản xem trước mở đúng phiên của Diễn đàn", async ({ page, context }) => {
+  const preview = await openSection(page, "home", "event");
+  const site = await context.newPage();
+  await site.goto("/forum", { waitUntil: "domcontentloaded" });
+  const sessions = site.locator("#cac-phien article");
+  await expect(sessions.first()).toBeVisible();
+  const ids = await sessions.evaluateAll((els) => els.slice(0, 4).map((el) => el.id));
+  const previewRows = preview.locator("#phien-noi-bat article");
+  await expect(previewRows).toHaveCount(ids.length);
+  expect(await previewRows.evaluateAll((els) => els.map((el) => el.id))).toEqual(ids);
+  await site.goto("/", { waitUntil: "domcontentloaded" });
+  const rows = site.locator("#phien-noi-bat article");
+  await expect(rows).toHaveCount(ids.length);
+  expect(await rows.evaluateAll((els) => els.map((el) => el.id))).toEqual(ids);
+  await rows.last().locator("h5 a").click();
+  await expect(site).toHaveURL("/forum#" + ids.at(-1), { timeout: 60_000 });
+  const target = sessions.nth(ids.length - 1);
+  await expect(target.locator("h3 button")).toHaveAttribute("aria-expanded", "true", { timeout: 20_000 });
+  await target.getByRole("link", { name: "Về chương trình trên Trang chủ" }).click();
+  await expect(rows.last()).toBeInViewport({ timeout: 60_000 });
+  await site.getByRole("link", { name: "Xem tất cả phiên", exact: true }).click();
+  await expect(site.locator("#cac-phien h2")).toBeInViewport({ timeout: 60_000 });
+  await site.close();
+
+  await page.getByRole("link", { name: "Sắp xếp phiên và chọn phiên hiển thị" }).click();
+  await expect(page.getByLabel("Vị trí trên trang")).toHaveValue("sessions");
+  const ordered = page.getByRole("list", { name: "Thứ tự phiên" });
+  await expect(ordered.getByText("Trang chủ", { exact: true })).toHaveCount(ids.length);
+  if (ids.length > 1) {
+    await ordered.getByRole("button", { name: /^Đưa xuống/ }).first().click();
+    await expect(preview.locator("#cac-phien article").first()).toHaveAttribute("id", ids[1]);
+  }
+});
+
+test("sắp xếp phiên bằng kéo thả và chọn vị trí, lưu đồng bộ hai trang", async ({ page, context }) => {
+  await page.goto("/admin/pages/forum?section=sessions");
+  const list = page.getByRole("list", { name: "Thứ tự phiên" });
+  const rows = list.getByRole("listitem");
+  const positions = list.getByRole("combobox");
+  const preview = page.frameLocator("#cms-section-preview iframe").locator("#cac-phien article");
+  await expect(positions.first()).toBeVisible();
+  const count = await positions.count();
+  expect(count).toBeGreaterThanOrEqual(4);
+  await expect(preview).toHaveCount(count);
+  const ids = await preview.evaluateAll((els) => els.map((el) => el.id));
+  const site = await context.newPage();
+
+  // Start dragging before scrolling to a destination outside the viewport.
+  const lastTitle = (await positions.last().getAttribute("aria-label"))!;
+  const handle = rows.last().locator("[draggable=true]");
+  await handle.hover();
+  const start = (await handle.boundingBox())!;
+  await page.mouse.down();
+  await page.mouse.move(start.x + 10, start.y + 4, { steps: 5 });
+  await rows.first().evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+  const destination = (await rows.first().boundingBox())!;
+  await page.mouse.move(destination.x + 30, destination.y + 25, { steps: 12 });
+  await page.mouse.up();
+  await expect(positions.first()).toHaveAttribute("aria-label", lastTitle);
+  await expect(preview.first()).toHaveAttribute("id", ids[count - 1]);
+  await rows.nth(1).getByRole("checkbox").uncheck();
+  await expect(positions).toHaveCount(count - 1);
+  await positions.last().selectOption("1");
+  await expect(preview.first()).toHaveAttribute("id", ids[count - 2]);
+  await rows.nth(1).getByRole("checkbox").check();
+  const reordered = [ids[count - 2], ids[0], ids[count - 1], ...ids.slice(1, -2)];
+  await expect(preview).toHaveCount(count);
+  await expect(preview.nth(2)).toHaveAttribute("id", ids[count - 1]);
+
+  try {
+    await saveSection(page);
+    await page.reload();
+    await expect(preview.first()).toHaveAttribute("id", reordered[0]);
+    for (const [path, selector, expected] of [
+      ["/forum", "#cac-phien article", reordered],
+      ["/", "#phien-noi-bat article", reordered.slice(0, 4)],
+    ] as const) {
+      await site.goto(path, { waitUntil: "domcontentloaded" });
+      const articles = site.locator(selector);
+      await expect(articles).toHaveCount(expected.length);
+      expect(await articles.evaluateAll((els) => els.map((el) => el.id))).toEqual(expected);
+    }
+  } finally {
+    await positions.first().selectOption(String(count));
+    await positions.nth(1).selectOption(String(count));
+    await expect(preview.first()).toHaveAttribute("id", ids[0]);
+    await saveSection(page);
+    await site.close();
+  }
+});
+
+test("xem trước tải lại được và giữ nội dung chương trình đang chỉnh", async ({ page }) => {
+  await page.clock.install();
+  let firstPreview = true;
+  await page.route("**/admin-preview/*/event", (route) => {
+    if (!firstPreview) return route.continue();
+    firstPreview = false;
+    return route.abort();
+  });
+  const preview = await openSection(page, "home", "event");
+  const title = "Bản nháp chương trình khi tải lại";
+  await page.getByLabel("Tiêu đề chương trình").fill(title);
+  await expect.poll(() => firstPreview).toBe(false);
+  await page.clock.fastForward(13_000);
+  await expect(page.getByText("Bản xem trước đang tải lâu hơn bình thường…")).toBeVisible();
+  await page.getByRole("button", { name: "Tải lại xem trước" }).click();
+  await expect(preview.getByRole("heading", { name: title })).toBeVisible();
+  await expect(page.getByLabel("Tiêu đề chương trình")).toHaveValue(title);
+
+  await expect(preview.locator("#phien-noi-bat article").first()).toBeVisible();
+});
+
 test("khung xem trước căn giữa FAQ trên máy tính, điện thoại và trong khung phóng to", async ({ page }) => {
   const preview = await openSection(page, "contact", "faq");
   const panel = page.locator("#cms-section-preview");

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "@/components/ui/app-link";
 import { Dialog } from "@base-ui/react/dialog";
-import { ExternalLink, Maximize2, Monitor, Smartphone, X } from "lucide-react";
+import { ExternalLink, Maximize2, Monitor, RotateCw, Smartphone, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { LoadingStatus } from "@/components/ui/loading";
 
@@ -32,8 +32,9 @@ function PreviewViewport({ src, mode, changes }: {
   const containerRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const sentChanges = useRef(false);
-  const [ready, setReady] = useState(false);
-  const [timedOut, setTimedOut] = useState(false);
+  const [status, setStatus] = useState<"loading" | "slow" | "timed-out" | "ready">("loading");
+  const [attempt, setAttempt] = useState(0);
+  const ready = status === "ready";
   const [availableWidth, setAvailableWidth] = useState(0);
   const viewport = viewports[mode];
   const width = Math.max(viewport.minWidth, Math.min(viewport.width, Math.floor(availableWidth)));
@@ -59,22 +60,28 @@ function PreviewViewport({ src, mode, changes }: {
       if (event.origin !== window.location.origin || event.source !== frameRef.current?.contentWindow) return;
       if (event.data?.type === "hef:preview:ready") {
         window.clearInterval(connection);
+        window.clearTimeout(slowNotice);
         window.clearTimeout(deadline);
-        setReady(true);
+        setStatus("ready");
       }
     }
 
     // The preview and the editor can finish loading in either order.
     const connection = window.setInterval(connect, 300);
-    const deadline = window.setTimeout(() => setTimedOut(true), 20_000);
+    const slowNotice = window.setTimeout(() => setStatus("slow"), 12_000);
+    const deadline = window.setTimeout(() => {
+      window.clearInterval(connection);
+      setStatus("timed-out");
+    }, 60_000);
     window.addEventListener("message", receiveReady);
     connect();
     return () => {
       window.clearInterval(connection);
+      window.clearTimeout(slowNotice);
       window.clearTimeout(deadline);
       window.removeEventListener("message", receiveReady);
     };
-  }, []);
+  }, [attempt]);
 
   useEffect(() => {
     if (!ready || (!sentChanges.current && Object.keys(changes).length === 0)) return;
@@ -86,13 +93,14 @@ function PreviewViewport({ src, mode, changes }: {
   }, [changes, ready]);
 
   return (
-    <div ref={containerRef} aria-busy={!ready && !timedOut} className="relative flex min-h-56 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted/30">
+    <div ref={containerRef} aria-busy={!ready && status !== "timed-out"} className="relative flex min-h-56 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted/30">
       <div className="relative shrink-0 overflow-hidden bg-background" style={{
         width: width * scale,
         height: height * scale,
         maxHeight: "max(14rem, calc(100dvh - var(--cms-preview-reserved)))",
       }}>
         <iframe
+          key={attempt}
           ref={frameRef}
           src={src}
           title={`Xem trước trên ${name.toLowerCase()}`}
@@ -103,8 +111,23 @@ function PreviewViewport({ src, mode, changes }: {
       </div>
       {!ready && (
         <div className="absolute inset-0 grid place-items-center bg-background p-4">
-          {timedOut ? <p role="alert" className="text-sm text-destructive">Chưa tải được bản xem trước. Hãy thử mở lại phần này.</p>
-            : <LoadingStatus label="Đang mở bản xem trước…" />}
+          <div className="flex flex-col items-center gap-3 text-center">
+            {status === "timed-out" ? (
+              <p role="alert" className="text-sm text-destructive">Chưa tải được bản xem trước.</p>
+            ) : (
+              <LoadingStatus label={status === "slow" ? "Bản xem trước đang tải lâu hơn bình thường…" : "Đang mở bản xem trước…"} />
+            )}
+            {status !== "loading" && (
+              <Button type="button" size="sm" variant="outline" onClick={() => {
+                sentChanges.current = false;
+                setStatus("loading");
+                setAttempt((current) => current + 1);
+              }}>
+                <RotateCw aria-hidden />
+                Tải lại xem trước
+              </Button>
+            )}
+          </div>
         </div>
       )}
     </div>

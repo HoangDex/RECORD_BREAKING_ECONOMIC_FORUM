@@ -12,6 +12,9 @@ import { Compass, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HefIcon } from "@/components/icons";
 import { FadeIn, StaggerContainer, StaggerItem, InteractiveCard } from "@/components/animations";
+import { brandLogoUrlSchema } from "@/features/site-settings/schemas/site-settings.schema";
+import { cn } from "@/lib/utils";
+import { defaultIntroMedia } from "../data/intro-media";
 import type { QuickIntro, Pillar } from "../types/home.types";
 import { UiText, TranslatedText, useLanguage } from "@/features/i18n/client";
 
@@ -32,6 +35,11 @@ export function IntroPillarsSection({ intro, pillars }: IntroPillarsSectionProps
   const language = useLanguage();
   const videoLabel = "Video giới thiệu";
   const videoRef = useRef<HTMLVideoElement>(null);
+  const image = brandLogoUrlSchema.safeParse(intro.imageUrl ?? defaultIntroMedia.imageUrl).data;
+  const videoUrl = intro.introMediaType === "image"
+    ? undefined
+    : brandLogoUrlSchema.safeParse(intro.videoUrl ?? defaultIntroMedia.videoUrl).data;
+  const hasMedia = Boolean(videoUrl || image);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -50,14 +58,14 @@ export function IntroPillarsSection({ intro, pillars }: IntroPillarsSectionProps
     );
     observer.observe(video);
     return () => observer.disconnect();
-  }, []);
+  }, [videoUrl]);
 
   return (
     <section className="py-14 sm:py-20 bg-linear-to-b from-card to-brand-soft border-b border-border">
       <div className="w-full max-w-[1840px] 2xl:max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* CỘT TRÁI (40% DESKTOP): GIỚI THIỆU NHANH & ĐỊNH HƯỚNG */}
-          <FadeIn direction="right" className="lg:col-span-5 space-y-5">
+          <FadeIn direction="right" className={cn("space-y-5", hasMedia ? "lg:col-span-5" : "lg:col-span-full")}>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-accent-light text-brand-on-accent-light text-xs font-bold uppercase tracking-wider">
               <Compass className="w-3.5 h-3.5" />
               <span>
@@ -94,19 +102,25 @@ export function IntroPillarsSection({ intro, pillars }: IntroPillarsSectionProps
             </div>
           </FadeIn>
 
-          <div className="min-w-0 lg:col-span-7">
-            {/* Cảnh Ninh Bình của Glowplug Media, Pexels 31659059. */}
-            <video
-              ref={videoRef}
-              src="/videos/ninh-binh-intro.mp4"
-              poster="/videos/ninh-binh-intro.webp"
-              aria-label={language?.t(videoLabel) ?? videoLabel}
-              className="block aspect-video w-full rounded-2xl border border-border bg-foreground object-contain shadow-sm"
-              muted
-              playsInline
-              preload="metadata"
-            />
-          </div>
+          {hasMedia && (
+            <div className="relative aspect-video min-w-0 overflow-hidden rounded-2xl border border-border bg-foreground shadow-sm lg:col-span-7">
+              {videoUrl ? (
+                <video
+                  key={videoUrl}
+                  ref={videoRef}
+                  src={videoUrl}
+                  poster={image || undefined}
+                  aria-label={language?.t(videoLabel) ?? videoLabel}
+                  className="block size-full object-contain"
+                  muted
+                  playsInline
+                  preload="metadata"
+                />
+              ) : image && (
+                <Image src={image} alt="" fill sizes="(min-width: 1024px) 55vw, 100vw" unoptimized={!image.startsWith("/")} className="object-cover" />
+              )}
+            </div>
+          )}
 
           <div className="min-w-0 space-y-4 lg:col-span-full">
             <div className="flex items-center justify-between pb-2 border-b border-border">

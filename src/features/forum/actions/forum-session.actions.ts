@@ -13,6 +13,7 @@ import {
 function revalidateProgram() {
   revalidatePublicContent();
   revalidatePath("/admin/data");
+  revalidatePath("/");
   revalidatePath("/forum");
   revalidatePath("/forum/[slug]", "page");
 }

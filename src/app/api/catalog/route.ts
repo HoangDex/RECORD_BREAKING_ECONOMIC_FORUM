@@ -11,13 +11,16 @@ import { masterDataService } from "@/features/pages/services/master-data.service
 import { masterDataRepository } from "@/features/pages/repositories/master-data.repository";
 import { cmsApiAccess } from "@/features/auth/services/cms-session";
 import { forumSessionRepository } from "@/features/forum/repositories/forum-session.repository";
-import { HEF_2026_EDITION } from "@/features/forum/data/forum-fallback.data";
 
 export async function GET(request: Request) {
   const denied = await cmsApiAccess();
   if (denied) return denied;
   try {
     const include = new URL(request.url).searchParams.get("include");
+    if (include === "speakers") {
+      return apiSuccess({ speakers: await masterDataRepository.getSpeakers(false) });
+    }
+
     if (include === "about-personnel") {
       const [speakers, about] = await Promise.all([
         masterDataRepository.getSpeakers(false),
@@ -32,11 +35,16 @@ export async function GET(request: Request) {
       });
     }
 
-    const [overview, forumSessions] = await Promise.all([
-      masterDataService.getMasterDataOverview(false),
-      include === "forum-sessions" ? forumSessionRepository.list(HEF_2026_EDITION.year) : undefined,
-    ]);
-    return apiSuccess({ ...overview, forumSessions }, {
+    if (include === "forum-sessions") {
+      const [speakers, forumSessions] = await Promise.all([
+        masterDataRepository.getSpeakers(false),
+        forumSessionRepository.list(),
+      ]);
+      return apiSuccess({ speakers, forumSessions });
+    }
+
+    const overview = await masterDataService.getMasterDataOverview(false);
+    return apiSuccess(overview, {
       message: "Lấy danh mục dữ liệu dùng chung thành công",
     });
   } catch (error) {

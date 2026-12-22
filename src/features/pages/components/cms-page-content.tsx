@@ -9,6 +9,7 @@ import type { ForumEdition } from "@/features/forum/types/forum-edition.types";
 import { ProjectsHero } from "@/features/heritage/components/projects-hero";
 import { ProjectsDirectoryView } from "@/features/heritage/components/projects-directory-view";
 import { HomePageView } from "@/features/home/components/home-page-view";
+import { EventHighlightSection } from "@/features/home/components/event-highlight-section";
 import { TranslatedText } from "@/features/i18n/client";
 import { NewsPageView } from "@/features/news/components/news-page-view";
 import { LogoGroupsSection } from "@/features/partner-logos/logo-groups-section";
@@ -25,6 +26,7 @@ import {
   readContactContent,
   readForumContent,
   readHomeContent,
+  readHomeEvent,
   readNewsContent,
   readProjectList,
 } from "../services/public-page-data.service";
@@ -56,6 +58,10 @@ async function CmsPageView({ page, previewSection, previewPage, forumEdition, pa
 
   switch (page.slug) {
     case "home": {
+      if (previewSection === "event") {
+        const event = await readHomeEvent(page);
+        return <PublicPageSections {...sectionProps} blocks={{ event: <EventHighlightSection event={event} /> }} />;
+      }
       const awardVisibleIds = page.props.showcase?.awardVisibleIds;
       const [initialData, awards] = await Promise.all([
         (preview ? readHomeContent : publicPageData.home)(page),

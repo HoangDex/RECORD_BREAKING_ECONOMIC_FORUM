@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { LoadingStatus } from "@/components/ui/loading";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { getPublicSiteSettings } from "@/features/site-settings/services/site-settings.service";
@@ -31,7 +33,11 @@ export default async function SectionPreviewPage({
       fullPage={fullPage}
       header={settings && <Header settings={settings} previewPath={previewPath} />}
       footer={settings && <Footer settings={settings} />}
-      initialContent={<CmsPageContent page={page} previewSection={fullPage ? undefined : section} previewPage={fullPage} />}
+      initialContent={(
+        <Suspense fallback={<LoadingStatus label="Đang tải nội dung…" className="justify-center p-6" />}>
+          <CmsPageContent page={page} previewSection={fullPage ? undefined : section} previewPage={fullPage} />
+        </Suspense>
+      )}
     />
   );
 }

@@ -6,6 +6,7 @@ const relatedPages = new Map([
   ["trang-chu", ["/", "/about", "/forum"]],
   ["about", ["/about/council", "/about/executive"]],
   ["awards", ["/"]],
+  ["forum", ["/"]],
 ]);
 
 export function revalidatePageAndPublic(slug: string, pageId?: string) {

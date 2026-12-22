@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition, type FormEvent } from "react";
 import Link from "@/components/ui/app-link";
 import { useRouter } from "next/navigation";
 import { Dialog } from "@base-ui/react/dialog";
-import { Info, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { ArrowUpDown, Info, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { LoadingStatus } from "@/components/ui/loading";
@@ -149,10 +149,18 @@ function CatalogPanel({ tab, data }: { tab: CatalogTab; data: MasterDataOverview
             </Link>
           </div>
         ) : newFields && (
-          <Button type="button" className="h-10" disabled={pending} onClick={() => open({ kind: "form", fields: newFields() })}>
-            <Plus className="size-4" aria-hidden />
-            Thêm {catalog.singular}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {tab === "forum-sessions" && (
+              <Link href="/admin/pages/forum?section=sessions" className={buttonVariants({ variant: "outline", className: "h-10" })}>
+                <ArrowUpDown className="size-4" aria-hidden />
+                Sắp xếp phiên
+              </Link>
+            )}
+            <Button type="button" className="h-10" disabled={pending} onClick={() => open({ kind: "form", fields: newFields() })}>
+              <Plus className="size-4" aria-hidden />
+              Thêm {catalog.singular}
+            </Button>
+          </div>
         )}
       </div>
       <label className="relative block max-w-sm">

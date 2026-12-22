@@ -3,6 +3,8 @@
  * Định vị điểm vào chính, kỳ diễn đàn đang diễn ra và ba tuyến chuyển đổi: tham dự, đề cử, hợp tác
  */
 
+import type { IntroMediaType } from "../data/intro-media";
+
 export interface HomeHeroMetric {
   value: number;
   suffix?: string;
@@ -37,6 +39,9 @@ export interface HomeHero {
 }
 
 export interface QuickIntro {
+  introMediaType?: IntroMediaType;
+  imageUrl?: string;
+  videoUrl?: string;
   title?: string;
   badge?: string;
   content: string;
@@ -94,6 +99,10 @@ export interface EventHighlight {
   description: string;
   bannerUrl: string;
   sessions: EventSession[];
+  agendaTitle?: string;
+  agendaDescription?: string;
+  forumPublished?: boolean;
+  scaleDescription?: string;
   attendeesExpected: number;
   registrationDeadline: string;
   registrationUrl: string;

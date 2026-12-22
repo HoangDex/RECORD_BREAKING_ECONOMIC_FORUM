@@ -19,6 +19,9 @@ import { selectVisibleItems } from "@/features/pages/data/visible-items";
 import { MOCK_NEWS_ARTICLES } from "@/features/news/data/news-fallback.data";
 import { formatDateTimeVN } from "@/lib/format-date";
 import { fallbackHomePageData } from "../data/home-fallback.data";
+import { homeAgendaHeading, homeAgendaSessions } from "../data/home-event-agenda";
+import { forumService } from "@/features/forum/services/forum.service";
+import { defaultForumYear } from "@/features/forum/data/forum-event-details";
 
 const LATEST_NEWS_COUNT = 6;
 
@@ -51,6 +54,7 @@ const fallbackNews = uniqueArticles(
 
 const fallbackHome: HomePageData = {
   ...fallbackHomePageData,
+  activeEvent: { ...fallbackHomePageData.activeEvent, sessions: [] },
   latestNews: fallbackNews.slice(0, LATEST_NEWS_COUNT),
 };
 
@@ -120,7 +124,7 @@ export class HomeRepository implements IHomeRepository {
       const newsIds = newsSec.visibleIds ?? newsSec.ids ?? [];
       const manualNews = newsSec.visibleIds != null;
 
-      const [resolvedMasterProjects, newsFeed, partners] = await Promise.all([
+      const [resolvedMasterProjects, newsFeed, partners, activeEvent] = await Promise.all([
         !projectIds.length ? Promise.resolve([]) : showcaseSec.visibleIds != null
           ? masterDataRepository.getProjects().then((items) => selectVisibleItems(items, showcaseSec.visibleIds, ({ id, slug }) => [id, slug]))
           : masterDataRepository.getProjectsByIds(projectIds),
@@ -131,6 +135,7 @@ export class HomeRepository implements IHomeRepository {
             }))
           : masterDataRepository.getPublishedNewsFeed(newsIds, LATEST_NEWS_COUNT + 1),
         this.resolvePartners(props.partners),
+        this.resolveActiveEvent(eventSec),
       ]);
 
       // Map Projects từ danh mục theo mảng `ids`
@@ -219,38 +224,6 @@ export class HomeRepository implements IHomeRepository {
             }))
           : fallbackHomePageData.pillars;
 
-      // Map Event universal props -> HomePageData.activeEvent
-      const eventGroups = Array.isArray(eventSec.groups) ? eventSec.groups : [];
-      const eventOverview = eventGroups[0] || {};
-      const eventAgenda = eventGroups[1] || {};
-      const eventStats = Array.isArray(eventOverview.stats) ? eventOverview.stats : [];
-      const agendaCards = Array.isArray(eventAgenda.cards) ? eventAgenda.cards : [];
-
-      const resolvedSessions =
-        Array.isArray(eventAgenda.cards)
-          ? agendaCards.map((card, idx) => {
-              const fallbackSess =
-                fallbackHomePageData.activeEvent.sessions[idx] ||
-                fallbackHomePageData.activeEvent.sessions[0];
-              const [timePart, datePart] = (card.subtitle || "").split("|").map((s) => s.trim());
-              return {
-                ...fallbackSess,
-                id: `sess_${idx + 1}`,
-                order: idx + 1,
-                time: timePart || fallbackSess.time,
-                date: datePart || fallbackSess.date,
-                title: card.title || fallbackSess.title,
-                subTitle: card.badge
-                  ? `${card.badge} • ${card.subBadge || fallbackSess.room}`
-                  : fallbackSess.subTitle,
-                description: card.description || fallbackSess.description,
-                room: card.subBadge || fallbackSess.room,
-                chairperson:
-                  (card.note || "").replace(/^Chủ trì phiên:\s*/i, "") || fallbackSess.chairperson,
-              };
-            })
-          : fallbackHomePageData.activeEvent.sessions;
-
       // Map Award universal props (từ showcase.groups[0]) -> HomePageData.award
       const awardCards = Array.isArray(awardGroup.cards) ? awardGroup.cards : [];
       const awardActions = Array.isArray(awardGroup.actions) ? awardGroup.actions : [];
@@ -289,34 +262,13 @@ export class HomeRepository implements IHomeRepository {
             pillarsSec.title || "Không Gian Đối Thoại & Chuyển Hóa Nguồn Lực Di Sản",
           content: pillarsSec.description || fallbackHomePageData.quickIntro.content,
           actionIcon: pillarsSec.actions?.[0]?.icon,
+          introMediaType: pillarsSec.introMediaType,
+          imageUrl: pillarsSec.imageUrl,
+          videoUrl: pillarsSec.videoUrl,
           subContent: pillarsSec.quote || fallbackHomePageData.quickIntro.subContent,
         },
         pillars: resolvedPillars,
-        activeEvent: {
-          ...fallbackHomePageData.activeEvent,
-          id: String((eventSec.ids && eventSec.ids[0]) || fallbackHomePageData.activeEvent.id),
-          edition: eventSec.badge || fallbackHomePageData.activeEvent.edition,
-          heading: eventSec.title || "Kỳ Diễn Đàn Nổi Bật 2026",
-          subHeading:
-            eventSec.subtitle ||
-            "Không gian hội tụ các nhà khoa học, nhà quản lý và doanh nghiệp",
-          statusBadge: eventSec.subBadge || fallbackHomePageData.activeEvent.statusBadge,
-          title: eventOverview.title || fallbackHomePageData.activeEvent.title,
-          theme: eventOverview.quote || fallbackHomePageData.activeEvent.theme,
-          description:
-            eventOverview.description || fallbackHomePageData.activeEvent.description,
-          bannerUrl: eventOverview.imageUrl || fallbackHomePageData.activeEvent.bannerUrl,
-          dates: eventStats[0]?.value || fallbackHomePageData.activeEvent.dates,
-          location: eventStats[1]?.value || fallbackHomePageData.activeEvent.location,
-          registrationDeadline:
-            (eventStats[3]?.value || "").replace(/^Trước ngày\s*/i, "") ||
-            fallbackHomePageData.activeEvent.registrationDeadline,
-          registrationUrl:
-            eventSec.actions?.[0]?.href || fallbackHomePageData.activeEvent.registrationUrl,
-          sessions: resolvedSessions,
-          registrationIcon: eventSec.actions?.[0]?.icon,
-          forumIcon: eventSec.actions?.[1]?.icon,
-        },
+        activeEvent,
         award: {
           ...fallbackHomePageData.award,
           badge: awardGroup.badge || fallbackHomePageData.award.badge,
@@ -369,9 +321,52 @@ export class HomeRepository implements IHomeRepository {
     }
   }
 
-  async getActiveEvent(): Promise<EventHighlight> {
-    const data = await this.getHomePageData();
-    return data.activeEvent || fallbackHomePageData.activeEvent;
+  private async resolveActiveEvent(eventSec: UniversalSectionProps = {}): Promise<EventHighlight> {
+    const eventGroups = Array.isArray(eventSec.groups) ? eventSec.groups : [];
+    const eventOverview = eventGroups[0] ?? {};
+    const eventAgenda = eventGroups[1] ?? {};
+    const forum = await pageRepository.findBySlug("forum");
+    const edition = forum?.isPublished ? await forumService.getActiveEdition(forum.props) : null;
+    const sessions = edition && forum?.props.sessions?.isVisible !== false
+      ? homeAgendaSessions(edition.sessions)
+      : [];
+    const editionLabel = edition?.year === defaultForumYear ? forum?.props.hero?.badge : undefined;
+    const eventStats = eventOverview.stats ?? [];
+
+    return {
+      ...fallbackHomePageData.activeEvent,
+      id: String((eventSec.ids && eventSec.ids[0]) || fallbackHomePageData.activeEvent.id),
+      edition: edition ? editionLabel || "Kỳ " + edition.year : eventSec.badge || fallbackHomePageData.activeEvent.edition,
+      forumPublished: Boolean(edition),
+      heading: eventSec.title || edition?.title || "Kỳ Diễn Đàn Nổi Bật",
+      subHeading:
+        eventSec.subtitle ||
+        "Không gian hội tụ các nhà khoa học, nhà quản lý và doanh nghiệp",
+      statusBadge: eventSec.subBadge || fallbackHomePageData.activeEvent.statusBadge,
+      title: eventOverview.title || fallbackHomePageData.activeEvent.title,
+      theme: edition?.theme || eventOverview.quote || fallbackHomePageData.activeEvent.theme,
+      description:
+        eventOverview.description || fallbackHomePageData.activeEvent.description,
+      bannerUrl: eventOverview.imageUrl || fallbackHomePageData.activeEvent.bannerUrl,
+      dates: edition?.datesText ?? eventStats[0]?.value ?? "",
+      location: edition?.venueName ?? eventStats[1]?.value ?? "",
+      scaleDescription: edition?.scaleDescription ?? eventStats[2]?.value,
+      registrationDeadline:
+        (eventStats[3]?.value || "").replace(/^Trước ngày\s*/i, "") ||
+        fallbackHomePageData.activeEvent.registrationDeadline,
+      registrationUrl:
+        eventSec.actions?.[0]?.href || fallbackHomePageData.activeEvent.registrationUrl,
+      sessions,
+      agendaTitle: eventAgenda.title ?? homeAgendaHeading.title,
+      agendaDescription: eventAgenda.subtitle ?? homeAgendaHeading.subtitle,
+      registrationIcon: eventSec.actions?.[0]?.icon,
+      forumIcon: eventSec.actions?.[1]?.icon,
+    };
+  }
+
+  async getActiveEvent(page?: PageEntity): Promise<EventHighlight> {
+    const home = page ?? await pageRepository.findBySlug("home");
+    return this.resolveActiveEvent(home?.props.event);
   }
 
   async getFeaturedProjects(): Promise<FeaturedProject[]> {

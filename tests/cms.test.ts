@@ -14,6 +14,8 @@ import {
   findContactRequestOption,
 } from "../src/features/contact/data/contact-request-types";
 import { forumEventDetailsSchema, getForumDates, emptyForumCalendar } from "../src/features/forum/data/forum-event-details";
+import { buildForumProgram } from "../src/features/forum/data/forum-program";
+import { homeAgendaSessions } from "../src/features/home/data/home-event-agenda";
 import { createForumSessionSchema } from "../src/features/forum/schemas/forum-session.schema";
 import { mapAwardsPropsToPageData } from "../src/features/awards/data/awards-mapper";
 import { ConversionCtaSection } from "../src/features/home/components/conversion-cta-section";
@@ -126,6 +128,31 @@ test("bài viết cho phép lưu nháp, giữ Markdown và đọc HTML đã làm
     content,
   });
   assert.equal(article.status, "DRAFT");
+});
+
+test("Trang chủ lấy đúng bốn phiên đầu đã sắp xếp, cùng kỳ và diễn giả với Diễn đàn", () => {
+  const records = Array.from({ length: 8 }, (_, index) => ({
+    id: String(index), title: "Tên " + index, subTitle: "", description: "", timeRange: "09:00",
+    room: "Hội trường", date: "2026-12-10", speakerIds: index === 5 ? ["99"] : [],
+    editionYear: index === 7 ? null : index === 6 ? 2027 : 2026, createdAt: "", updatedAt: "",
+  }));
+  const speaker = { id: "99", name: "An", slug: "an", title: "", organization: "", avatarUrl: "", bio: "", sessionTitle: "", topicSummary: "" };
+  const section = {
+    cards: [{ id: "5", title: "Phiên cũ" }],
+    sessionDisplayByYear: { "2026": { order: ["5", "3", "3", "đã xóa", "1", "2", "0"], hidden: ["3"] } },
+  };
+  const { sessions } = buildForumProgram(section, [speaker], [], records);
+  assert.deepEqual(sessions.map(({ id }) => id), ["5", "1", "2", "0", "4"]);
+  const home = homeAgendaSessions(sessions);
+  assert.deepEqual(home.map(({ order }) => order), [1, 2, 3, 4]);
+  assert.deepEqual(home.map(({ id }) => id), ["5", "1", "2", "0"]);
+  assert.equal(home[0].time, sessions[0].timeRange);
+  assert.deepEqual(homeAgendaSessions([]), []);
+  assert.equal(sessions[0].title, "Tên 5");
+  assert.equal(sessions[0].speakers[0].name, "An");
+  assert.deepEqual(buildForumProgram(section, [], [], records, null, 2027).sessions.map(({ id }) => id), ["6"]);
+  assert.equal(buildForumProgram({ cards: [], visibleIds: [] }, [], [], records).sessions.length, 0);
+  assert.deepEqual(buildForumProgram({ cards: [], visibleIds: ["4", "2"] }, [], [], records).sessions.map(({ id }) => id), ["4", "2"]);
 });
 
 test("phiên diễn đàn lưu được khi chưa gắn kỳ hoặc diễn giả", () => {

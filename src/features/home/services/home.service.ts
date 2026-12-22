@@ -6,11 +6,15 @@
 import type { PageEntity } from "@/features/pages/types/page.types";
 import { homeRepository } from "../repositories/home.repository";
 import { newsletterSubscriptionSchema } from "../schemas/home.schema";
-import type { IHomeService, HomePageData, HomePartner } from "../types/home.types";
+import type { EventHighlight, IHomeService, HomePageData, HomePartner } from "../types/home.types";
 
 export class HomeService implements IHomeService {
   async getHomePageData(page?: PageEntity): Promise<HomePageData> {
     return homeRepository.getHomePageData(page);
+  }
+
+  async getActiveEvent(page: PageEntity): Promise<EventHighlight> {
+    return homeRepository.getActiveEvent(page);
   }
 
   async getPartners(selection?: Parameters<typeof homeRepository.getPartners>[0]): Promise<HomePartner[]> {

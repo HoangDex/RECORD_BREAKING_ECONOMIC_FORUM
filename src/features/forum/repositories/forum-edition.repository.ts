@@ -33,11 +33,12 @@ export class ForumEditionRepository implements IForumRepository {
       const catalog = speakers.map(toForumSpeaker);
 
       const program = buildForumProgram(
-        isLegacyYear ? props.sessions ?? props.FORUM_SESSIONS : { cards: [] },
+        props.sessions ?? props.FORUM_SESSIONS,
         catalog,
         speakerIds,
         managedSessions,
-        props.speakers?.visibleIds
+        props.speakers?.visibleIds,
+        year,
       );
 
       const heroStats = Array.isArray(heroSec.stats) ? heroSec.stats : [];
@@ -63,7 +64,7 @@ export class ForumEditionRepository implements IForumRepository {
         organizerUrl: details?.organizerUrl,
         notice: details?.notice,
         noticeVisible: details?.noticeVisible,
-        scaleDescription: heroStats[3]?.value || HEF_2026_EDITION.scaleDescription,
+        scaleDescription: heroStats.find((stat) => /quy mô/i.test(stat.label ?? ""))?.value || heroStats[3]?.value || HEF_2026_EDITION.scaleDescription,
         timeline: !isLegacyYear ? [] : props.timeline?.groups?.flatMap((group, day) =>
           (group.cards ?? []).map((card, index): ForumTimelineSlot => ({
             id: `timeline-${day + 1}-${index + 1}`,
