@@ -1,3 +1,4 @@
+import { loadEnvFile } from "node:process";
 import { Client } from "pg";
 import { getPostgresConnectionOptions, getPostgresSchema } from "../lib/postgres-connection.mjs";
 
@@ -39,6 +40,12 @@ function supabaseProject(url) {
 }
 
 async function check() {
+  try {
+    loadEnvFile(".env");
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw new Error("Không đọc được cấu hình từ .env.");
+  }
+
   const migration = process.argv.includes("--migration");
   const runtime = readUrl(process.env.DATABASE_URL, "DATABASE_URL");
   const direct = process.env.DIRECT_URL ? readUrl(process.env.DIRECT_URL, "DIRECT_URL") : undefined;
@@ -58,6 +65,10 @@ async function check() {
       "Đặt DIRECT_URL thành Direct connection hoặc Session pooler cổng 5432 trước khi chạy migration."
     );
   }
+
+  const schemaSource = runtime.searchParams.get("schema") ? "DATABASE_URL" : "mặc định";
+  const deployment = process.env.VERCEL_ENV ? ` trên Vercel ${process.env.VERCEL_ENV}` : "";
+  console.log(`Kiểm tra schema PostgreSQL ${JSON.stringify(schema)} (${schemaSource})${deployment}.`);
 
   const client = new Client({
     ...getPostgresConnectionOptions(target.href),
@@ -86,7 +97,8 @@ async function check() {
   }
   if (missing.length) {
     throw new Error(
-      `Thiếu bảng CMS: ${missing.join(", ")}. Chạy pnpm exec prisma migrate deploy cho môi trường này.`
+      `Schema ${JSON.stringify(schema)} thiếu bảng CMS: ${missing.join(", ")}. ` +
+      "Đối chiếu DATABASE_URL với schema chứa dữ liệu CMS trước khi chạy migration."
     );
   }
   console.log(

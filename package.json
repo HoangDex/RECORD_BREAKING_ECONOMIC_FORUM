@@ -21,7 +21,7 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:validate": "prisma validate",
     "prisma:studio": "prisma studio",
-    "db:check": "node --env-file-if-exists=.env src/scripts/check-deploy-database.mjs",
+    "db:check": "node src/scripts/check-deploy-database.mjs",
     "db:seed": "tsx --env-file-if-exists=.env src/prisma/seed.ts",
     "cms:provision-admin": "tsx --env-file-if-exists=.env src/scripts/provision-cms-admin.ts",
     "demo:prisma": "tsx src/scripts/demo-prisma.ts",
