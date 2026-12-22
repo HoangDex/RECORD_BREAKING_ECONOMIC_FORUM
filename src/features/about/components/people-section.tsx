@@ -34,24 +34,24 @@ function PersonCard({
       aria-haspopup="dialog"
       onClick={() => onOpen(person)}
       className={cn(
-        "flex h-full w-full min-w-0 cursor-pointer items-center gap-3 rounded-xl border p-3 text-left transition-colors hover:border-hef-gold hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-hef-jade focus-visible:ring-offset-2 focus-visible:outline-none",
+        "flex h-full w-full min-w-0 cursor-pointer items-center gap-3 rounded-xl border p-3 text-left sm:gap-4 sm:p-4 lg:gap-5 transition-colors hover:border-hef-gold hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-hef-jade focus-visible:ring-offset-2 focus-visible:outline-none",
         featured ? "border-hef-gold/65 bg-brand-soft" : "border-brand-divider bg-card"
       )}
     >
-      <span className="relative aspect-[4/5] w-12 shrink-0 overflow-hidden rounded-lg bg-background">
+      <span className="relative aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-lg bg-background sm:w-20 lg:w-[5.5rem]">
         <Image
           src={person.avatarUrl}
           alt={portraitAlt(person.fullName, person.altText || person.fullName)}
           fill
-          sizes="48px"
+          sizes="(min-width: 1024px) 88px, (min-width: 640px) 80px, 64px"
           className="object-cover"
         />
       </span>
-      <span className="min-w-0 space-y-0.5">
-        <span className="block text-sm leading-snug font-bold wrap-break-word text-brand-primary-text">
+      <span className="min-w-0 space-y-1">
+        <span className="block text-base leading-snug font-bold wrap-break-word text-brand-primary-text sm:text-lg">
           {personName(person.fullName)}
         </span>
-        <span className="block text-xs leading-snug wrap-break-word text-muted-foreground">
+        <span className="block text-sm leading-snug wrap-break-word text-muted-foreground">
           <TranslatedText>{person.positionTitle}</TranslatedText>
         </span>
       </span>
@@ -90,9 +90,9 @@ export function PeopleSection({
           )}
         </div>
 
-        <div className="mx-auto max-w-7xl space-y-6">
-          {lead && <div className="mx-auto w-full max-w-72 space-y-3">
-            <h3 className="text-center text-sm font-semibold text-brand-primary-text">
+        <div className="mx-auto max-w-7xl space-y-8">
+          {lead && <div className="mx-auto w-full max-w-[26rem] space-y-3">
+            <h3 className="text-center text-base font-semibold text-brand-primary-text">
               <TranslatedText>{leadTitle}</TranslatedText>
             </h3>
             <PersonCard person={lead} onOpen={onOpenPersonModal} featured />
@@ -101,7 +101,7 @@ export function PeopleSection({
             .filter(({ people }) => people.length > 0)
             .map(({ id, title, people }) => (
               <div key={id} className={cn("space-y-3", styles.group)}>
-                <h3 className="text-center text-sm font-semibold text-brand-primary-text">
+                <h3 className="text-center text-base font-semibold text-brand-primary-text">
                   <TranslatedText>{title}</TranslatedText>
                 </h3>
                 <ul className={styles.cards}>

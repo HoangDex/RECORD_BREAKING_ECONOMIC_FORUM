@@ -6,7 +6,7 @@
 "use client";
 
 import { PageHero, pageHeroDescription, pageHeroTitle } from "@/components/common/page-hero";
-import { BrandLogo, HefIcon } from "@/components/icons";
+import { HefIcon } from "@/components/icons";
 import { replaceLegacySiteName, siteConfig } from "@/config/site";
 import type { UniversalSectionProps } from "@/features/pages/types/page.types";
 import type { AboutTab } from "../hooks/use-about";
@@ -45,11 +45,8 @@ export function AboutBanner({ lastUpdated, content }: AboutBannerProps) {
       </p>
 
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1.5">
-          <BrandLogo size="sm" showSubtitle={false} />
-          <span>
-            <TranslatedText>{content?.organizationStatusText ?? "Cơ cấu tổ chức chính thức"}</TranslatedText>
-          </span>
+        <span>
+          <TranslatedText>{content?.organizationStatusText ?? "Cơ cấu tổ chức chính thức"}</TranslatedText>
         </span>
         {content?.effectiveDateText !== "" && (
           <>

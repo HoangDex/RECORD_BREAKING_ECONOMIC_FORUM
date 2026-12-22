@@ -42,6 +42,7 @@ function renderPartnerIcon(name: string, role?: string) {
 interface PartnerLogoCardProps {
   partner: PartnerLogoItem;
   className?: string;
+  size?: "default" | "large";
 }
 
 /**
@@ -52,7 +53,13 @@ interface PartnerLogoCardProps {
  * - Căn giữa tự nhiên, hover phóng to nhẹ mượt mà
  * - Click mở website chính thức của đơn vị
  */
-export function PartnerLogoCard({ partner, className = "" }: PartnerLogoCardProps) {
+export function PartnerLogoCard({ partner, className = "", size = "default" }: PartnerLogoCardProps) {
+  const large = size === "large";
+  const cardHeight = large ? "h-[4.5rem] sm:h-20 lg:h-24" : "h-10 sm:h-12 md:h-14 lg:h-16";
+  const imageSize = large
+    ? "h-14 max-w-full sm:h-16 lg:h-20"
+    : "h-9 max-w-[90px] sm:h-11 sm:max-w-[120px] md:h-13 md:max-w-[140px] lg:h-15 lg:max-w-[160px]";
+
   const name = useOrganizationName(partner.name);
   const shortName = useOrganizationName(partner.shortName ?? partner.name);
   const [failedLogoUrl, setFailedLogoUrl] = useState<string>();
@@ -60,16 +67,16 @@ export function PartnerLogoCard({ partner, className = "" }: PartnerLogoCardProp
 
   const cardContent = (
     <div
-      className={`group relative flex items-center justify-center w-full h-10 sm:h-12 md:h-14 lg:h-16 transition-transform duration-300 hover:scale-108 cursor-pointer ${className}`}
+      className={`group relative flex items-center justify-center w-full ${cardHeight} transition-transform duration-300 hover:scale-108 cursor-pointer ${className}`}
       title={name}
     >
       {logo && logo !== failedLogoUrl ? (
         <Image
           src={logo}
           alt={name}
-          width={180}
-          height={64}
-          className="h-9 sm:h-11 md:h-13 lg:h-15 w-auto max-w-[90px] sm:max-w-[120px] md:max-w-[140px] lg:max-w-[160px] object-contain transition-all duration-300 filter group-hover:brightness-105"
+          width={large ? 240 : 180}
+          height={large ? 96 : 64}
+          className={`w-auto object-contain transition-all duration-300 filter group-hover:brightness-105 ${imageSize}`}
           unoptimized={!logo.startsWith("/")}
           onError={() => setFailedLogoUrl(logo)}
         />

@@ -30,9 +30,11 @@ export function LogoGroupsSection({
               {logos.map((logo) => (
                 <li
                   key={logo.id}
-                  className="flex w-1/3 max-w-40 justify-center px-2 sm:w-1/5 sm:px-3 lg:w-1/8"
+                  className={id === "organizers"
+                    ? "flex w-1/2 max-w-48 justify-center px-3 sm:w-1/4 lg:w-1/6"
+                    : "flex w-1/3 max-w-40 justify-center px-2 sm:w-1/5 sm:px-3 lg:w-1/8"}
                 >
-                  <PartnerLogoCard partner={logo} />
+                  <PartnerLogoCard partner={logo} size={id === "organizers" ? "large" : "default"} />
                 </li>
               ))}
             </ul>
