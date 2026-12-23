@@ -1,6 +1,6 @@
 /**
  * COMPONENT: FORUM HERO (BANNER KỲ DIỄN ĐÀN THEO ĐÚNG WIREFRAME PRD)
- * Thể hiện tên, chủ đề, thời gian, địa điểm, quy mô, bộ chọn năm và cảnh báo xác nhận lịch
+ * Thể hiện tên, chủ đề, trạng thái lịch và các nút hành động
  */
 
 "use client";
@@ -28,10 +28,6 @@ export function ForumHero({ edition, content }: ForumHeroProps) {
   const isLegacyYear = edition.year === defaultForumYear;
   const notice = isLegacyYear ? content?.note ?? defaultForumNotice : edition.notice ?? "";
   const showNotice = ((isLegacyYear ? content?.noticeVisible : edition.noticeVisible) ?? !edition.isDateConfirmed) && notice.trim();
-  const venue = [edition.venueName, edition.showVenueAddress ? edition.venueAddress : "", edition.locality].filter(Boolean).join(" · ");
-  const details = content?.stats?.length === 0 && !edition.hasStructuredSchedule && !edition.showVenueAddress
-    ? []
-    : [edition.datesText, venue, edition.scaleDescription, replaceLegacySiteName(edition.organizer)].filter(Boolean);
   const isConcluded = edition.status === "concluded";
   const [registration, program, documents] = forumHeroActions(content?.actions);
   const registrationUrl = publicLinkSchema.safeParse(registration.href);
@@ -82,16 +78,6 @@ export function ForumHero({ edition, content }: ForumHeroProps) {
           <strong><UiText>Lưu ý:</UiText></strong>{" "}
           <TranslatedText>{notice}</TranslatedText>
         </p>
-      )}
-
-      {details.length > 0 && (
-        <ul className="flex flex-wrap justify-center gap-2.5 pt-1 text-xs" aria-label="Thông tin kỳ diễn đàn">
-          {details.map((detail, index) => (
-            <li key={index} className="rounded-xl border border-brand-divider bg-card px-3.5 py-2 font-medium text-foreground shadow-2xs">
-              <TranslatedText>{detail}</TranslatedText>
-            </li>
-          ))}
-        </ul>
       )}
 
       {/* Nút hành động chính (Wireframe Mobile: Full width, Desktop: Inline) */}

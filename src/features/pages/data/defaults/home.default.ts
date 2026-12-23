@@ -6,6 +6,7 @@
  */
 
 import { siteConfig } from "@/config/site";
+import { defaultHomeNewsletter } from "@/features/home/data/home-newsletter";
 import {
   pagePropsToSections,
   type PagePropsMap,
@@ -297,16 +298,7 @@ export const DEFAULT_HOME_PROPS: PagePropsMap = {
         href: "/contact?loai=hop-tac#contact-form",
       },
     ],
-    groups: [
-      {
-        badge: "BẢN TIN DIỄN ĐÀN & KỶ YẾU KHOA HỌC",
-        title: "Đăng Ký Nhận Báo Cáo Nghiên Cứu Định Kỳ",
-        description:
-          "Cập nhật sớm nhất tài liệu diễn đàn, kết quả thẩm định giải thưởng và cơ hội hợp tác kinh tế di sản.",
-        note: "Nhập địa chỉ email của bạn...",
-        actions: [{ label: "Nhận tin", href: "/contact#newsletter", icon: "Send" }],
-      },
-    ],
+    groups: [defaultHomeNewsletter],
   },
 };
 

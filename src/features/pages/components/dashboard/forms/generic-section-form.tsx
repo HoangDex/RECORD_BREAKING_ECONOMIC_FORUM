@@ -17,6 +17,7 @@ import { ImageField } from "@/features/media/components/image-field";
 import { VideoField } from "@/features/media/components/video-field";
 import { defaultIntroMedia } from "@/features/home/data/intro-media";
 import { homeAgendaHeading, homeSessionLimit } from "@/features/home/data/home-event-agenda";
+import { homeNewsletterContent } from "@/features/home/data/home-newsletter";
 import { HefIcon } from "@/components/icons/hef-icon";
 import { IconPicker } from "@/components/icons/icon-picker";
 import { Input } from "@/components/ui/input";
@@ -345,6 +346,11 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange, 
     }
   };
   const groups = (Array.isArray(propsData.groups) ? propsData.groups : []) as GroupItem[];
+  const homeCta = pageSlug === "home" && sectionKey === "cta";
+  const newsletter = homeNewsletterContent(homeCta ? groups[0] : undefined);
+  const updateNewsletter = (patch: Partial<GroupItem>) => onChange("groups", [
+    { ...groups[0], ...patch }, ...groups.slice(1),
+  ]);
   const homeAgenda = groups[1];
   const updateAgenda = (patch: Partial<GroupItem>) => onChange("groups", [
     groups[0] ?? {}, { ...homeAgenda, ...patch }, ...groups.slice(2),
@@ -781,10 +787,26 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange, 
         </EditorPanel>
       )}
 
-      {groups.length > 0 && (
+      {homeCta && (
+        <EditorPanel title="Bản tin" icon={Layers}>
+          <ContentInput label="Dòng chữ nhỏ" value={newsletter.badge} onChange={(badge) => updateNewsletter({ badge })} />
+          <ContentInput label="Tiêu đề bản tin" value={newsletter.title} onChange={(title) => updateNewsletter({ title })} />
+          <ContentInput label="Mô tả bản tin" value={newsletter.description} multiline onChange={(description) => updateNewsletter({ description })} />
+          <ContentInput label="Lời gợi ý trong ô email" value={newsletter.note} onChange={(note) => updateNewsletter({ note })} />
+          <ContentInput
+            label="Nhãn nút nhận tin"
+            value={newsletter.action.label}
+            onChange={(label) => updateNewsletter({
+              actions: [{ ...newsletter.action, label }, ...(groups[0]?.actions?.slice(1) ?? [])],
+            })}
+          />
+        </EditorPanel>
+      )}
+
+      {groups.length > (homeCta ? 1 : 0) && (
         <EditorPanel title="Các nhóm trong phần này" icon={Layers}>
           {groups.map((group, index) => {
-            if (homeEvent && index === 1) return null;
+            if ((homeEvent && index === 1) || (homeCta && index === 0)) return null;
             const update = (patch: Partial<GroupItem>) => onChange("groups", groups.map((item, position) => position === index ? { ...item, ...patch } : item));
 
             return (

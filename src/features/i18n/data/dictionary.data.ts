@@ -197,6 +197,7 @@ export const STATIC_VI_TO_EN_DICTIONARY: Record<string, string> = {
   "Bài tiếp theo →": "Next Article →",
   "Bạn có thắc mắc khác?": "Have another question?",
   "Bản Tin Diễn Đàn & Kỷ Yếu Khoa Học": "Forum News & Research Proceedings",
+  "BẢN TIN DIỄN ĐÀN & KỶ YẾU KHOA HỌC": "Forum News & Research Proceedings",
   "Bộ Máy Vận Hành": "Operations Team",
   "Cam kết hành động": "Action Commitments",
   "Chia sẻ bài viết": "Share Article",

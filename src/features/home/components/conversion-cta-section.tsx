@@ -11,16 +11,17 @@ import { ArrowRight, Sparkles, Mail, Send } from "lucide-react";
 import { HefIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { FadeIn, StaggerContainer, StaggerItem, InteractiveCard } from "@/components/animations";
+import { homeNewsletterContent } from "../data/home-newsletter";
 import type { HomeConversionCta } from "../types/home.types";
-import { UiText, TranslatedText, useLanguage } from "@/features/i18n/client";
+import { UiText, TranslatedText, useTranslation } from "@/features/i18n/client";
 
 interface ConversionCtaSectionProps {
   cta?: HomeConversionCta;
 }
 
 export function ConversionCtaSection({ cta }: ConversionCtaSectionProps) {
-  const language = useLanguage();
-  const translateLabel = (text: string) => language?.t(text) ?? text;
+  const newsletter = homeNewsletterContent(cta?.newsletter);
+  const emailPlaceholder = useTranslation(newsletter.note);
   const title = cta?.title || "Cùng Kiến Tạo Giá Trị Di Sản";
   const subtitle =
     cta?.subtitle ||
@@ -143,16 +144,13 @@ export function ConversionCtaSection({ cta }: ConversionCtaSectionProps) {
             <div className="space-y-1 text-center md:text-left">
               <span className="text-xs font-bold uppercase tracking-widest text-brand-primary-text flex items-center justify-center md:justify-start gap-1.5">
                 <Mail className="w-3.5 h-3.5" />
-                <UiText> Bản Tin Diễn Đàn &amp; Kỷ Yếu Khoa Học</UiText>
+                <TranslatedText>{newsletter.badge}</TranslatedText>
               </span>
               <h3 className="text-lg sm:text-xl font-serif font-bold text-brand-primary-text">
-                <UiText>Đăng Ký Nhận Báo Cáo Nghiên Cứu Định Kỳ</UiText>
+                <TranslatedText>{newsletter.title}</TranslatedText>
               </h3>
               <p className="text-xs sm:text-sm text-muted-foreground max-w-lg">
-                <TranslatedText>
-                  Cập nhật sớm nhất tài liệu diễn đàn, kết quả thẩm định giải thưởng và cơ hội hợp
-                  tác kinh tế di sản.
-                </TranslatedText>
+                <TranslatedText>{newsletter.description}</TranslatedText>
               </p>
             </div>
 
@@ -166,7 +164,7 @@ export function ConversionCtaSection({ cta }: ConversionCtaSectionProps) {
               <input
                 type="email"
                 required
-                placeholder={translateLabel("Nhập địa chỉ email của bạn...")}
+                placeholder={emailPlaceholder}
                 className="h-11 px-4 rounded-xl bg-card border border-input text-foreground placeholder:text-muted-foreground text-xs sm:text-sm focus:outline-none focus:border-hef-gold flex-1 min-w-[200px]"
               />
               <Button
@@ -174,7 +172,7 @@ export function ConversionCtaSection({ cta }: ConversionCtaSectionProps) {
                 className="h-11 px-5 rounded-xl bg-hef-gold hover:bg-brand-accent-dark text-secondary-foreground font-bold text-xs sm:text-sm shrink-0 cursor-pointer shadow-md"
               >
                 <span>
-                  <UiText>Nhận tin</UiText>
+                  <TranslatedText>{newsletter.action.label}</TranslatedText>
                 </span>
                 <Send className="w-3.5 h-3.5 ml-1.5" />
               </Button>

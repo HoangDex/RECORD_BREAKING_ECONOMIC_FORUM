@@ -19,6 +19,8 @@ import { homeAgendaSessions } from "../src/features/home/data/home-event-agenda"
 import { createForumSessionSchema } from "../src/features/forum/schemas/forum-session.schema";
 import { mapAwardsPropsToPageData } from "../src/features/awards/data/awards-mapper";
 import { ConversionCtaSection } from "../src/features/home/components/conversion-cta-section";
+import { defaultHomeNewsletter } from "../src/features/home/data/home-newsletter";
+import type { UniversalSectionProps } from "../src/features/pages/types/page.types";
 import { newsSlugFromTitle } from "../src/features/news/data/news-slug";
 import { newsEditorHtml, sanitizeNewsContent } from "../src/features/news/services/news-content";
 import { selectVisibleItems } from "../src/features/pages/data/visible-items";
@@ -195,6 +197,30 @@ test("khối tham gia giữ danh sách trống sau khi xóa hết ô nội dung"
   }));
   assert.match(markup, /Nội dung đã lưu/);
   assert.doesNotMatch(markup, /Tuyến 0[1-3]/);
+  assert.ok(markup.includes(defaultHomeNewsletter.title));
+});
+
+test("khối bản tin hiển thị các trường văn bản đã lưu trong CMS", () => {
+  const result = validateSectionPropsContract("home", "cta", {
+    groups: [{
+      badge: "Bản tin thử",
+      title: "Tiêu đề thử",
+      description: "Mô tả thử",
+      note: "Email thử",
+      actions: [{ label: "Nút thử", href: "/contact#newsletter" }],
+    }],
+  });
+  assert.equal(result.success, true);
+  const props = result.data as UniversalSectionProps;
+  const markup = renderToStaticMarkup(createElement(ConversionCtaSection, {
+    cta: { newsletter: props.groups?.[0] },
+  }));
+  assert.match(markup, /Bản tin thử/);
+  assert.match(markup, /Tiêu đề thử/);
+  assert.match(markup, /Mô tả thử/);
+  assert.match(markup, /placeholder="Email thử"/);
+  assert.match(markup, /Nút thử/);
+  assert.ok(!markup.includes(defaultHomeNewsletter.title));
 });
 
 test("tài khoản phân biệt Admin và Manager, xác nhận mật khẩu trước khi lưu", async () => {

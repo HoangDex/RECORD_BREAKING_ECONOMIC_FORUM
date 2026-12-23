@@ -3,6 +3,7 @@
  * Định vị điểm vào chính, kỳ diễn đàn đang diễn ra và ba tuyến chuyển đổi: tham dự, đề cử, hợp tác
  */
 
+import type { GroupItem } from "@/features/pages/types/page.types";
 import type { IntroMediaType } from "../data/intro-media";
 
 export interface HomeHeroMetric {
@@ -172,6 +173,7 @@ export interface HomeConversionCta {
   title?: string;
   subtitle?: string;
   cards?: HomeConversionCtaCard[];
+  newsletter?: GroupItem;
 }
 
 export interface HomePageData {

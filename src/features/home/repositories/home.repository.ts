@@ -296,6 +296,7 @@ export class HomeRepository implements IHomeRepository {
         latestNews,
         partners,
         conversionCta: {
+          newsletter: ctaSec.groups?.[0],
           title: ctaSec.title || fallbackHomePageData.conversionCta?.title || "",
           subtitle:
             ctaSec.description ||
