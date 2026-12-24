@@ -97,13 +97,13 @@ export class ContactRepository implements IContactRepository {
         const formSec = props.form || {};
 
         const infoStats = Array.isArray(infoSec.stats) ? infoSec.stats : [];
-        const rawQuestions = Array.isArray(faqSec.cards)
-          ? faqSec.cards.map((c) => ({
+        const rawQuestions = Array.isArray(faqSec.questions)
+          ? faqSec.questions
+          : Array.isArray(faqSec.cards)
+            ? faqSec.cards.map((c) => ({
                 question: c.title || "",
                 answer: c.description || "",
               }))
-          : Array.isArray(faqSec.questions)
-            ? faqSec.questions
             : Array.isArray(infoSec.cards)
               ? infoSec.cards.map((c) => ({
                   question: c.title || "",

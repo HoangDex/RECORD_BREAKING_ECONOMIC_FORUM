@@ -3,6 +3,11 @@ import type { SiteSettings } from "../types/site-settings.types";
 import { defaultLogoScale, defaultSiteAppearance } from "./site-appearance";
 
 export const defaultSiteSettings: SiteSettings = {
+  updateToast: {
+    enabled: true,
+    title: "Nội dung đã cập nhật",
+    message: "Trang đã tự làm mới với thông tin mới nhất.",
+  },
   appearance: defaultSiteAppearance,
   brand: {
     title: siteConfig.name.toUpperCase(),

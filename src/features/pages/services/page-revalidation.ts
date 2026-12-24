@@ -7,10 +7,11 @@ const relatedPages = new Map([
   ["about", ["/about/council", "/about/executive"]],
   ["awards", ["/"]],
   ["forum", ["/"]],
+  ["contact", ["/forum"]],
 ]);
 
-export function revalidatePageAndPublic(slug: string, pageId?: string) {
-  revalidatePublicContent();
+export async function revalidatePageAndPublic(slug: string, pageId?: string) {
+  await revalidatePublicContent();
   revalidatePagePaths(slug, pageId);
 }
 

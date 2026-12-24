@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useOperationFeedback } from "@/components/ui/operation-feedback";
 import { Tabs } from "@base-ui/react/tabs";
 import { IconPicker } from "@/components/icons/icon-picker";
 import { useShowNavigationLoading } from "@/components/ui/navigation-loading";
@@ -107,6 +108,7 @@ export function SiteSettingsForm({
   const [conflict, setConflict] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error: boolean }>();
   const [pending, startTransition] = useTransition();
+  const operations = useOperationFeedback();
   const { uploading, reportUpload } = useImageUploadStatus();
   const updateBrand = (patch: Partial<SiteSettings["brand"]>) => {
     setSettings((current) => ({ ...current, brand: { ...current.brand, ...patch } }));
@@ -137,8 +139,11 @@ export function SiteSettingsForm({
         if (pending || uploading) return;
         setNotice(undefined);
         startTransition(async () => {
+          const operation = operations?.begin("Đang lưu cấu hình website…");
           try {
             const result = await saveSiteSettingsAction(settings, revision);
+            if (result.success) operation?.success("Đã cập nhật cấu hình website");
+            else operation?.error("Lưu cấu hình thất bại");
             setConflict(Boolean(result.conflict));
             if (result.success && result.data) {
               setSettings(result.data.settings);
@@ -149,6 +154,7 @@ export function SiteSettingsForm({
               text: result.success ? "Đã lưu thay đổi" : (result.error ?? "Chưa lưu được thay đổi"),
             });
           } catch {
+            operation?.error("Lưu cấu hình thất bại");
             setNotice({ error: true, text: "Chưa lưu được thay đổi. Hãy kiểm tra kết nối và thử lại." });
           }
         });
@@ -181,10 +187,43 @@ export function SiteSettingsForm({
             <Tabs.Tab value="navigation" className={tabClass}>
               Menu
             </Tabs.Tab>
+            <Tabs.Tab value="update-toast" className={tabClass}>
+              Thông báo cập nhật
+            </Tabs.Tab>
             <Tabs.Tab value="footer" className={tabClass}>
               Chân trang
             </Tabs.Tab>
           </Tabs.List>
+          <Tabs.Panel value="update-toast">
+            <section className={panel}>
+              <h2 className={heading}>Thông báo khi website tự cập nhật</h2>
+              <p className="text-sm text-muted-foreground">Thông báo xuất hiện cho người đang xem website khi có nội dung mới.</p>
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <input type="checkbox" checked={settings.updateToast.enabled}
+                  onChange={(event) => {
+                    const enabled = event.target.checked;
+                    setSettings((current) => ({ ...current, updateToast: { ...current.updateToast, enabled } }));
+                  }} />
+                Hiện thông báo trên website
+              </label>
+              <label className="block space-y-1 text-sm font-medium">
+                <span>Tiêu đề thông báo</span>
+                <Input value={settings.updateToast.title} maxLength={100} required
+                  onChange={(event) => {
+                    const title = event.target.value;
+                    setSettings((current) => ({ ...current, updateToast: { ...current.updateToast, title } }));
+                  }} />
+              </label>
+              <label className="block space-y-1 text-sm font-medium">
+                <span>Nội dung thông báo</span>
+                <Input value={settings.updateToast.message} maxLength={240}
+                  onChange={(event) => {
+                    const message = event.target.value;
+                    setSettings((current) => ({ ...current, updateToast: { ...current.updateToast, message } }));
+                  }} />
+              </label>
+            </section>
+          </Tabs.Panel>
           <Tabs.Panel value="brand">
             <SiteBrandStyle
               appearance={settings.appearance}

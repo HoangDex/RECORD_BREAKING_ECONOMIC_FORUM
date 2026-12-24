@@ -76,7 +76,7 @@ export async function POST(request: Request) {
     const created = await heritageService.createProject(validation.data);
 
     // 3. Trả về HTTP 201 Created chuẩn
-    revalidatePublicContent();
+    await revalidatePublicContent();
     return apiSuccess(created, {
       statusCode: 201,
       message: "Tạo dự án kinh tế di sản thành công",

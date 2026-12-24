@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useRef, useState } from "react"
 import { ImagePlus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useOperationFeedback } from "@/components/ui/operation-feedback";
 import { imageAccept } from "../image-upload";
 import { uploadCmsImage } from "../upload-cms-image";
 import { ContentThumbnail } from "./content-thumbnail";
@@ -21,6 +22,7 @@ export function useImageUploadStatus() {
 function UploadButton({ label, onUpload }: { label: string; onUpload: (url: string) => void }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const reportUpload = useContext(ImageUploadScope);
+  const feedback = useOperationFeedback();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -28,10 +30,13 @@ function UploadButton({ label, onUpload }: { label: string; onUpload: (url: stri
     setError(undefined);
     reportUpload(true);
     setUploading(true);
+    const operation = feedback?.begin("Đang tải ảnh…");
     try {
-      onUpload(await uploadCmsImage(file));
+      onUpload(await uploadCmsImage(file, undefined, operation?.progress));
+      operation?.success("Đã tải ảnh lên");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Chưa tải được ảnh. Hãy thử lại.");
+      operation?.error("Tải ảnh thất bại");
     } finally {
       reportUpload(false);
       setUploading(false);

@@ -35,7 +35,7 @@ export async function POST(request: Request, context: RouteContext) {
       return apiError("Không tìm thấy trang để thêm section", 404);
     }
 
-    revalidatePublicContent();
+    await revalidatePublicContent();
     return apiSuccess(updatedPage, {
       statusCode: 201,
       message: "Thêm section vào trang thành công",
@@ -67,7 +67,7 @@ export async function PUT(request: Request, context: RouteContext) {
       return apiError("Không tìm thấy trang", 404);
     }
 
-    revalidatePublicContent();
+    await revalidatePublicContent();
     return apiSuccess(updatedPage, {
       message: "Đã cập nhật thứ tự các section thành công",
     });

@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const created = await masterDataRepository.createProject(body);
-    revalidatePublicContent();
+    await revalidatePublicContent();
     return apiSuccess(created, {
       statusCode: 201,
       message: "Tạo dự án kinh tế di sản thành công",

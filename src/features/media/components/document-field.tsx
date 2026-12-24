@@ -4,6 +4,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { FileUp, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useOperationFeedback } from "@/components/ui/operation-feedback";
 import type { CardItem } from "@/features/pages/types/page.types";
 import { documentAccept } from "../document-upload";
 import { uploadCmsDocument } from "../upload-cms-document";
@@ -14,6 +15,7 @@ export function DocumentField({ value, onChange }: {
   onChange: (patch: Pick<CardItem, "href" | "badge" | "subBadge">) => void;
 }) {
   const reportUpload = useContext(ImageUploadScope);
+  const feedback = useOperationFeedback();
   const input = useRef<HTMLInputElement>(null);
   const request = useRef<AbortController | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -28,12 +30,21 @@ export function DocumentField({ value, onChange }: {
     setError("");
     setUploading(true);
     reportUpload(true);
+    const operation = feedback?.begin("Đang tải tài liệu…");
     try {
-      const document = await uploadCmsDocument(file, controller.signal);
-      if (!controller.signal.aborted) onChange(document);
+      const document = await uploadCmsDocument(file, controller.signal, operation?.progress);
+      if (!controller.signal.aborted) {
+        onChange(document);
+        operation?.success("Đã tải tài liệu lên");
+      }
     } catch (cause) {
-      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Chưa tải được tài liệu.");
+      if (!controller.signal.aborted) {
+        const message = cause instanceof Error ? cause.message : "Chưa tải được tài liệu.";
+        setError(message);
+        operation?.error("Tải tài liệu thất bại");
+      }
     } finally {
+      if (controller.signal.aborted) operation?.dismiss();
       request.current = null;
       reportUpload(false);
       if (!controller.signal.aborted) setUploading(false);

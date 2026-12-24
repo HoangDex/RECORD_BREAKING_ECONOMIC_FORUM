@@ -8,6 +8,7 @@ import { ArrowUpDown, Info, Pencil, Plus, Search, Trash2, X } from "lucide-react
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { LoadingStatus } from "@/components/ui/loading";
+import { useOperationFeedback } from "@/components/ui/operation-feedback";
 import { ImageUploadScope, useImageUploadStatus } from "@/features/media/components/image-field";
 import { articleAdsCatalogPath } from "@/features/news/data/news-advertisements";
 import { ContentThumbnail } from "@/features/media/components/content-thumbnail";
@@ -56,6 +57,7 @@ function CatalogPanel({ tab, data }: { tab: CatalogTab; data: MasterDataOverview
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
+  const operations = useOperationFeedback();
   const { uploading, reportUpload } = useImageUploadStatus();
   const dialogError = error || (dialog?.kind === "form" ? dialog.loadError : undefined);
   const detail = dialog?.kind === "detail"
@@ -98,16 +100,20 @@ function CatalogPanel({ tab, data }: { tab: CatalogTab; data: MasterDataOverview
 
     setError("");
     startTransition(async () => {
+      const operation = operations?.begin(id ? "Đang lưu danh mục…" : "Đang tạo mục mới…");
       try {
         const result = await save(id, values);
         if (!result.success) {
           setError(result.error || "Chưa lưu được thay đổi.");
+          operation?.error("Lưu danh mục thất bại");
           return;
         }
+        operation?.success(id ? "Đã cập nhật mục trong danh mục" : "Đã tạo mục mới");
         router.refresh();
         setDialog(null);
         setNotice(id ? "Đã lưu thay đổi." : "Đã thêm vào danh mục.");
       } catch {
+        operation?.error("Lưu danh mục thất bại");
         setError("Chưa lưu được thay đổi. Kiểm tra kết nối và thử lại.");
       }
     });
@@ -117,16 +123,20 @@ function CatalogPanel({ tab, data }: { tab: CatalogTab; data: MasterDataOverview
     if (pending) return;
     setError("");
     startTransition(async () => {
+      const operation = operations?.begin("Đang xóa mục khỏi danh mục…");
       try {
         const result = await catalog.remove(record.id);
         if (!result.success) {
+          operation?.error("Xóa danh mục thất bại");
           setError(result.error || "Chưa xóa được mục này.");
           return;
         }
+        operation?.success("Đã xóa mục");
         router.refresh();
         setDialog(null);
         setNotice("Đã xóa khỏi danh mục.");
       } catch {
+        operation?.error("Xóa danh mục thất bại");
         setError("Chưa xóa được mục này. Kiểm tra kết nối và thử lại.");
       }
     });

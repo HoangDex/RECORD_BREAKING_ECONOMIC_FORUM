@@ -12,5 +12,19 @@ export const createForumSessionSchema = z.object({
 });
 
 export const updateForumSessionSchema = createForumSessionSchema.partial();
+
+const sessionClock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Chọn giờ hợp lệ.");
+export const forumScheduleInputSchema = z.object({
+  id: z.string().min(1).max(200),
+  year: z.number().int().min(2000).max(2100),
+  source: z.enum(["catalog", "page"]),
+  revision: z.iso.datetime(),
+  date: z.iso.date(),
+  start: sessionClock,
+  end: z.union([sessionClock, z.literal("")]),
+}).refine(({ start, end }) => !end || end > start, {
+  path: ["end"],
+  message: "Giờ kết thúc phải sau giờ bắt đầu.",
+});
 export type CreateForumSessionInput = z.infer<typeof createForumSessionSchema>;
 export type UpdateForumSessionInput = z.infer<typeof updateForumSessionSchema>;

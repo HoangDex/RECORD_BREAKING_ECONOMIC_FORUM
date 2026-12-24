@@ -1,6 +1,7 @@
 import { documentSizeLabel, documentUploadLimit, isDocumentFormat } from "./document-upload";
+import { postUpload } from "./post-upload";
 
-export async function uploadCmsDocument(file: File, signal?: AbortSignal) {
+export async function uploadCmsDocument(file: File, signal?: AbortSignal, onProgress?: (percent: number) => void) {
   const format = file.name.split(".").at(-1)?.toLowerCase() ?? "";
   if (!file.size || !isDocumentFormat(format)) throw new Error("Hãy chọn tài liệu PDF hoặc DOCX.");
   if (file.size > documentUploadLimit) throw new Error("Tài liệu phải nhỏ hơn hoặc bằng 50 MB.");
@@ -22,10 +23,9 @@ export async function uploadCmsDocument(file: File, signal?: AbortSignal) {
   for (const [name, value] of Object.entries(fields)) body.set(name, value);
   body.set("file", file);
 
-  const response = await fetch(uploadUrl, { method: "POST", body, signal });
-  const uploaded = await response.json().catch(() => null);
+  const { ok, data: uploaded } = await postUpload<{ secure_url?: string; resource_type?: string; public_id?: string }>(uploadUrl, body, signal, onProgress);
   const url = uploaded?.secure_url;
-  if (!response.ok || uploaded?.resource_type !== "raw" || uploaded?.public_id !== fields.public_id ||
+  if (!ok || uploaded?.resource_type !== "raw" || uploaded?.public_id !== fields.public_id ||
       typeof url !== "string" || !url.startsWith(deliveryPrefix) || !url.endsWith(`/${fields.public_id}`)) {
     throw new Error("Chưa tải được tài liệu. Kiểm tra dung lượng và thử lại.");
   }

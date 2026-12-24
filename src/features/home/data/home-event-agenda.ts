@@ -2,8 +2,14 @@ import type { ForumSession } from "@/features/forum/types/forum-edition.types";
 
 export const homeSessionLimit = 4;
 
-export function homeAgendaSessions(sessions: ForumSession[]) {
-  return sessions.slice(0, homeSessionLimit).map(({ timeRange, ...session }) => ({
+export function selectHomeSessions(sessions: ForumSession[], selected?: string[]) {
+  if (!selected) return sessions.slice(0, homeSessionLimit);
+  const ids = new Set(selected);
+  return sessions.filter(({ id }) => ids.has(id));
+}
+
+export function homeAgendaSessions(sessions: ForumSession[], selected?: string[]) {
+  return selectHomeSessions(sessions, selected).map(({ timeRange, ...session }) => ({
     ...session,
     time: timeRange,
   }));

@@ -6,6 +6,15 @@
 import { siteConfig } from "@/config/site";
 
 export const STATIC_VI_TO_EN_DICTIONARY: Record<string, string> = {
+  "Nội dung đã cập nhật": "Content updated",
+  "Trang đã tự làm mới với thông tin mới nhất.": "This page now shows the latest information.",
+  "Chưa có câu hỏi thường gặp.": "No frequently asked questions yet.",
+
+  "Chương trình theo ngày và giờ của từng phiên diễn đàn.": "The program follows each session's date and time.",
+  "Lịch trình kỳ này đang được cập nhật.": "The schedule for this edition is being updated.",
+  "Chưa xác định ngày": "Date to be announced",
+  "Chưa có giờ": "Time to be announced",
+
   // Header Navigation
   "Trang chủ": "Home",
   "Giới thiệu": "About",

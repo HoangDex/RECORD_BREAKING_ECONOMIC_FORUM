@@ -4,6 +4,10 @@ import type { ReactNode } from "react";
 import { AboutPageView } from "@/features/about/components/about-page-view";
 import { AwardsPageView } from "@/features/awards/components/awards-page-view";
 import { ContactPageView } from "@/features/contact/components/contact-page-view";
+import { selectHomeSessions } from "@/features/home/data/home-event-agenda";
+import { resolveActiveForumYear } from "@/features/forum/data/forum-event-details";
+import { pageRepository } from "../repositories/page.repository";
+import { getPublicPage } from "../services/public-page.service";
 import { ForumPageView } from "@/features/forum/components/forum-page-view";
 import type { ForumEdition } from "@/features/forum/types/forum-edition.types";
 import { ProjectsHero } from "@/features/heritage/components/projects-hero";
@@ -73,8 +77,21 @@ async function CmsPageView({ page, previewSection, previewPage, forumEdition, pa
       return <AboutPageView {...sectionProps} banner={page.props.banner} vision={page.props.vision} councilTitle={page.props.council?.title} initialData={await (preview ? readAboutContent : publicPageData.about)(page.props)} partnerLogos={partnerLogos} />;
     }
     case "forum": {
-      const edition = forumEdition ?? await (preview ? readForumContent : publicPageData.forum)(page.props);
-      return <ForumPageView {...sectionProps} edition={edition} partnerLogos={partnerLogos} content={page.props} />;
+      const findPage = preview ? pageRepository.findBySlug.bind(pageRepository) : getPublicPage;
+      const [edition, contact, home] = await Promise.all([
+        forumEdition ?? (preview ? readForumContent : publicPageData.forum)(page.props),
+        !previewSection || previewSection === "faq" ? findPage("contact") : null,
+        !previewSection || previewSection === "sessions" ? findPage("home") : null,
+      ]);
+      const sharedFaqs = contact?.isPublished
+        ? (await (preview ? readContactContent : publicPageData.contact)(contact.props)).faqs
+        : [];
+      const homeSessionIds = home?.isPublished && home.props.event?.isVisible !== false &&
+        edition.year === resolveActiveForumYear(page.props.hero?.activeForumYear, page.props.hero?.forumCalendars)
+        ? selectHomeSessions(edition.sessions, home.props.event?.homeSessionIdsByYear?.[edition.year]).map(({ id }) => id)
+        : [];
+      return <ForumPageView {...sectionProps} edition={edition} partnerLogos={partnerLogos} content={page.props}
+        sharedFaqs={sharedFaqs} homeSessionIds={homeSessionIds} />;
     }
     case "awards":
       return <AwardsPageView {...sectionProps} heroImage={page.props.hero?.imageUrl} data={await (preview ? readAwardContent : publicPageData.awards)(page.props)} />;

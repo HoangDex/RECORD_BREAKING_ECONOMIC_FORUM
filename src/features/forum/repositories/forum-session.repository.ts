@@ -47,6 +47,22 @@ export const forumSessionRepository = {
     });
   },
 
+  async updateSchedule(id: string, year: number, revision: string, date: string, timeRange: string) {
+    const result = await prisma.forumSession.updateMany({
+      where: { id, editionYear: year, updatedAt: new Date(revision) },
+      data: { date, timeRange },
+    });
+    return result.count > 0;
+  },
+
+  async assignUnscheduled(id: string, editionYear: number) {
+    const result = await prisma.forumSession.updateMany({
+      where: { id, editionYear: null },
+      data: { editionYear },
+    });
+    return result.count > 0;
+  },
+
   async delete(id: string) {
     return (await prisma.forumSession.deleteMany({ where: { id } })).count > 0;
   },

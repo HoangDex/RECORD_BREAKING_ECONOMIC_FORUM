@@ -31,6 +31,13 @@ export function forumCalendarYears(calendars?: z.infer<typeof forumCalendarsSche
   return [...new Set([defaultForumYear, ...Object.keys(calendars ?? {}).map(Number)])].sort((a, b) => b - a);
 }
 
+export function resolveActiveForumYear(
+  year?: number | null,
+  calendars?: z.infer<typeof forumCalendarsSchema>,
+) {
+  return year != null && forumCalendarYears(calendars).includes(year) ? year : defaultForumYear;
+}
+
 export type ForumEventDetails = z.infer<typeof forumEventDetailsSchema>;
 
 export function getForumDates(details: ForumEventDetails) {

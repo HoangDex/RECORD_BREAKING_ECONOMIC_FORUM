@@ -69,7 +69,7 @@ async function handleUpdateNewsOrSection(request: NextRequest, context: SectionR
     if (!updated) {
       return apiError(`Không tìm thấy bài viết tin tức với ID: ${key}`, 404);
     }
-    revalidatePublicContent();
+    await revalidatePublicContent();
     return apiSuccess(updated, { message: "Cập nhật bài viết tin tức thành công" });
   } catch (error) {
     return apiError(
@@ -108,7 +108,7 @@ export async function DELETE(_request: NextRequest, context: SectionRouteContext
     if (!deleted) {
       return apiError(`Không tìm thấy bài viết tin tức với ID: ${id}`, 404);
     }
-    revalidatePublicContent();
+    await revalidatePublicContent();
     return apiSuccess({ id, deleted: true }, { message: "Đã xóa bài viết tin tức thành công" });
   } catch (error) {
     return apiError(

@@ -47,7 +47,7 @@ async function handleUpdate(request: NextRequest, context: RouteContext) {
       return apiError(`Không tìm thấy phân loại dự án với id: ${id}`, 404);
     }
 
-    revalidatePublicContent();
+    await revalidatePublicContent();
     return apiSuccess(updated, {
       message: "Cập nhật tên phân loại dự án thành công",
     });
@@ -83,7 +83,7 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
     if (!deleted) {
       return apiError(`Không tìm thấy phân loại dự án với id: ${id}`, 404);
     }
-    revalidatePublicContent();
+    await revalidatePublicContent();
     return apiSuccess({ id }, { message: "Đã xóa phân loại dự án thành công" });
   } catch (error) {
     return apiError(

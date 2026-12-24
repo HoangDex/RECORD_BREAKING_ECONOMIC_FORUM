@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     }
 
     const created = await masterDataService.createCategory(validation.data);
-    revalidatePublicContent();
+    await revalidatePublicContent();
     return apiSuccess(created, {
       statusCode: 201,
       message: "Tạo chuyên mục mới thành công",

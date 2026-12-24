@@ -12,66 +12,11 @@ import { FadeIn, StaggerContainer, StaggerItem } from "@/components/animations";
 import { UiText, TranslatedText } from "@/features/i18n/client";
 import type { UniversalSectionProps } from "@/features/pages/types/page.types";
 
-interface FaqItem {
-  id: string;
-  question: string;
-  answer: string;
-  category: string;
-}
+import type { ContactFaq } from "@/features/contact/types/contact.types";
 
-const FORUM_FAQS: FaqItem[] = [
-  {
-    id: "faq_1",
-    category: "Đối tượng",
-    question: "Ai có thể đăng ký tham dự Diễn đàn 2026?",
-    answer:
-      "Diễn đàn mở rộng cho các nhà quản lý, chính quyền địa phương sở hữu di sản, tổ chức quốc tế (UNESCO), doanh nghiệp du lịch - công nghệ và các chuyên gia học thuật trên toàn quốc.",
-  },
-  {
-    id: "faq_2",
-    category: "Hình thức",
-    question: "Diễn đàn diễn ra theo hình thức nào?",
-    answer:
-      "Tổ chức kết hợp (Hybrid): Trực tiếp tại Hoàng thành Thăng Long, Hà Nội; đồng thời phát sóng trực tuyến đa nền tảng cho đại biểu trong và ngoài nước.",
-  },
-  {
-    id: "faq_3",
-    category: "Đăng ký",
-    question: "Thời hạn và cách thức đăng ký tham dự?",
-    answer:
-      "Đăng ký trực tuyến trên website trước ngày 05/11/2026. Ban Thư ký sẽ gửi thư mời chính thức kèm mã QR định danh qua email sau khi xét duyệt hồ sơ.",
-  },
-  {
-    id: "faq_4",
-    category: "Kỷ yếu",
-    question: "Đại biểu có được tiếp cận Kỷ yếu nghiên cứu không?",
-    answer:
-      "Có. Toàn bộ Kỷ yếu xuất bản (chỉ số ISBN), Báo cáo chuyên đề và Tham luận diễn giả được mở quyền tải về miễn phí tại mục Kỷ yếu & Tài liệu ngay sau bế mạc.",
-  },
-  {
-    id: "faq_5",
-    category: "Tham luận",
-    question: "Quy trình gửi bài tham luận học thuật?",
-    answer:
-      "Gửi tóm tắt (Abstract) và toàn văn bài viết trước ngày 30/09/2026 tới Hội đồng Khoa học HEF để được phản biện kín độc lập (Peer-review) và in trong Kỷ yếu.",
-  },
-  {
-    id: "faq_6",
-    category: "Đồng hành",
-    question: "Doanh nghiệp tham gia tài trợ và đồng hành bằng cách nào?",
-    answer:
-      "Ban Tổ chức tiếp nhận các gói đồng hành linh hoạt: Đối tác Chiến lược, Đối tác Đồng hành, Nhà tài trợ và Bảo trợ Truyền thông. Liên hệ trực tiếp qua partnership@hef.vn.",
-  },
-];
-
-export function ForumFaqSection({ content }: { content?: UniversalSectionProps }) {
-  const [openIds, setOpenIds] = useState<string[]>(["faq_1"]);
-  const faqs = content?.cards?.map((card, index) => ({
-    id: `faq_${index + 1}`,
-    question: card.title,
-    answer: card.description ?? "",
-    category: card.badge ?? "",
-  })) ?? FORUM_FAQS;
+export function ForumFaqSection({ content, questions }: { content?: UniversalSectionProps; questions: ContactFaq[] }) {
+  const [openIds, setOpenIds] = useState<string[]>([]);
+  const faqs = questions.map((faq, index) => ({ ...faq, id: JSON.stringify([index, faq.question]) }));
 
   const toggleFaq = (id: string) => {
     setOpenIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
@@ -98,6 +43,7 @@ export function ForumFaqSection({ content }: { content?: UniversalSectionProps }
         </FadeIn>
 
         {/* Danh sách Accordion tinh gọn */}
+        {!faqs.length && <p className="text-center text-sm text-muted-foreground"><UiText>Chưa có câu hỏi thường gặp.</UiText></p>}
         <StaggerContainer className="space-y-2.5">
           {faqs.map((faq) => {
             const isOpen = openIds.includes(faq.id);
@@ -117,10 +63,7 @@ export function ForumFaqSection({ content }: { content?: UniversalSectionProps }
                     aria-expanded={isOpen}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      {faq.category && <span className="text-[10px] font-bold uppercase tracking-wider text-hef-gold bg-brand-soft px-2 py-0.5 rounded border border-brand-divider shrink-0">
-                        <TranslatedText>{faq.category}</TranslatedText>
-                      </span>}
-                      <h3 className="text-xs sm:text-sm font-serif font-bold text-foreground truncate">
+                      <h3 className="text-sm font-serif font-bold text-foreground">
                         <TranslatedText>{faq.question}</TranslatedText>
                       </h3>
                     </div>

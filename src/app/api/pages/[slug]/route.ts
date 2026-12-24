@@ -142,7 +142,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     // 4. Cập nhật trang
     const updatedPage = await pageService.updatePage(existingPage.id, metaValidation.data);
     if (!updatedPage) return apiError("Không tìm thấy trang", 404);
-    revalidatePublicContent();
+    await revalidatePublicContent();
     return apiSuccess(updatedPage, {
       message: `Cập nhật trang ${existingPage.name} thành công`,
     });

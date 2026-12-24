@@ -70,7 +70,7 @@ export function Header({ settings, previewPath }: { settings: SiteSettings; prev
                   className={cn(
                     "rounded-lg px-2 py-1.5 transition-colors",
                     current
-                      ? "bg-brand-accent-light font-bold text-brand-on-accent-light"
+                      ? "bg-primary font-bold text-primary-foreground shadow-sm ring-1 ring-primary/30"
                       : "text-muted-foreground hover:text-brand-primary-text"
                   )}
                 >

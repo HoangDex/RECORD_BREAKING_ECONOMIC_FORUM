@@ -37,6 +37,11 @@ const appearanceSchema = z.object({
 }).refine((value) => Boolean(value.customFontUrl) || ![value.bodyFont, value.headingFont].includes("custom"), { path: ["customFontUrl"], message: "Nhập đường dẫn WOFF2 để dùng font thương hiệu." });
 
 export const siteSettingsSchema = z.object({
+  updateToast: z.object({
+    enabled: z.boolean().default(true),
+    title: z.string().trim().min(1).max(100).default("Nội dung đã cập nhật"),
+    message: z.string().trim().max(240).default("Trang đã tự làm mới với thông tin mới nhất."),
+  }).prefault({}),
   appearance: appearanceSchema.default(defaultSiteAppearance),
   brand: z.object({
     title,

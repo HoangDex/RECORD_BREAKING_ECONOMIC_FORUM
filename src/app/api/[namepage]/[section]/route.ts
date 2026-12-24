@@ -126,7 +126,7 @@ async function handleUpsertSection(
       return apiError(`Không tìm thấy trang '${pageSlug}' để cập nhật section '${sectionKey}'`, 404);
     }
 
-    revalidatePageAndPublic(updatedPage.slug, updatedPage.id);
+    await revalidatePageAndPublic(updatedPage.slug, updatedPage.id);
 
     return apiSuccess(
       {

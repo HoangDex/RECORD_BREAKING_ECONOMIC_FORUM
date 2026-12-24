@@ -78,7 +78,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 
     const updatedPage = await pageRepository.updatePropsBySlug(cleanSlug, validation.data, page.updatedAt);
     if (!updatedPage) return apiError("Không tìm thấy trang", 404);
-    revalidatePublicContent();
+    await revalidatePublicContent();
     return apiSuccess(updatedPage?.props || validation.data, {
       message: `Cập nhật cấu trúc Props của trang ${page.name} thành công`,
     });

@@ -6,6 +6,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { markPublicContentChanged } from "@/lib/content-revision";
 import { PUBLIC_CONTENT_TAG } from "@/lib/public-content-cache";
 import { getCmsUser } from "@/features/auth/services/cms-session";
 import {
@@ -42,7 +43,7 @@ export async function createPageAction(input: CreatePageInput): Promise<ApiRespo
 
   try {
     const page = await pageService.createPage(validation.data);
-    revalidatePageAndPublic(page.slug, page.id);
+    await revalidatePageAndPublic(page.slug, page.id);
     return {
       success: true,
       data: page,
@@ -82,7 +83,7 @@ export async function updatePageAction(
     const updated = await pageService.updatePage(id, validation.data);
     if (!updated) return { success: false, error: "Không tìm thấy trang" };
 
-    revalidatePageAndPublic(updated.slug, id);
+    await revalidatePageAndPublic(updated.slug, id);
     return {
       success: true,
       data: updated,
@@ -117,7 +118,7 @@ export async function addSectionAction(
     const updated = await pageService.addSection(pageId, validation.data);
     if (!updated) return { success: false, error: "Không tìm thấy trang để thêm section" };
 
-    revalidatePageAndPublic(updated.slug, pageId);
+    await revalidatePageAndPublic(updated.slug, pageId);
     return {
       success: true,
       data: updated,
@@ -154,6 +155,7 @@ export async function saveSectionContentAction(
   try {
     const page = await pageService.updateSectionByKey(slug, sectionId, changes, true);
     if (!page) return { success: false, error: "Không tìm thấy trang hoặc phần nội dung" };
+    if (page.isPublished) await markPublicContentChanged();
     updateTag(PUBLIC_CONTENT_TAG);
     revalidatePagePaths(page.slug, page.id);
     return { success: true, data: page };
@@ -189,7 +191,7 @@ export async function updateSectionAction(
     const updated = await pageService.updateSection(pageId, sectionId, validation.data);
     if (!updated) return { success: false, error: "Không tìm thấy trang hoặc section" };
 
-    revalidatePageAndPublic(updated.slug, pageId);
+    await revalidatePageAndPublic(updated.slug, pageId);
     return {
       success: true,
       data: updated,
@@ -224,7 +226,7 @@ export async function reorderSectionsAction(
     const updated = await pageService.reorderSections(pageId, validation.data.sectionIds);
     if (!updated) return { success: false, error: "Không tìm thấy trang" };
 
-    revalidatePageAndPublic(updated.slug, pageId);
+    await revalidatePageAndPublic(updated.slug, pageId);
     return {
       success: true,
       data: updated,
@@ -252,7 +254,7 @@ export async function toggleSectionVisibilityAction(
     const updated = await pageService.toggleSection(pageId, sectionId, isVisible);
     if (!updated) return { success: false, error: "Không tìm thấy trang hoặc section" };
 
-    revalidatePageAndPublic(updated.slug, pageId);
+    await revalidatePageAndPublic(updated.slug, pageId);
     return {
       success: true,
       data: updated,
@@ -279,7 +281,7 @@ export async function removeSectionAction(
     const updated = await pageService.removeSection(pageId, sectionId);
     if (!updated) return { success: false, error: "Không tìm thấy trang hoặc section để xóa" };
 
-    revalidatePageAndPublic(updated.slug, pageId);
+    await revalidatePageAndPublic(updated.slug, pageId);
     return {
       success: true,
       data: updated,
@@ -305,7 +307,7 @@ export async function deletePageAction(id: string): Promise<ApiResponse<null>> {
     const deleted = await pageService.deletePage(id);
     if (!deleted) return { success: false, error: "Không tìm thấy trang để xóa" };
 
-    revalidatePageAndPublic(slug, id);
+    await revalidatePageAndPublic(slug, id);
     return {
       success: true,
       data: null,

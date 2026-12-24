@@ -47,9 +47,9 @@ import type {
 } from "../types/master-data.types";
 import type { ApiResponse } from "@/types";
 
-function revalidateMasterData(reusedPages: string[] = []) {
+async function revalidateMasterData(reusedPages: string[] = []) {
   try {
-    revalidatePublicContent();
+    await revalidatePublicContent();
     revalidatePath("/admin/data");
     revalidatePath("/");
     revalidatePath("/projects");
@@ -93,7 +93,7 @@ export async function saveProjectCategoryAction(id: string | null, input: Create
       ? await masterDataService.updateProjectCategory(id, validation.data)
       : await masterDataService.createProjectCategory(validation.data);
     if (!category) return { success: false, error: "Không tìm thấy phân loại dự án." };
-    revalidateMasterData(["/projects"]);
+    await revalidateMasterData(["/projects"]);
     return { success: true, data: category };
   } catch (error) {
     return { success: false, error: catalogError(error, "Không thể lưu phân loại dự án.") };
@@ -107,7 +107,7 @@ export async function deleteProjectCategoryAction(id: string) {
     if (!(await masterDataService.deleteProjectCategory(id))) {
       return { success: false, error: "Không tìm thấy phân loại dự án." };
     }
-    revalidateMasterData(["/projects"]);
+    await revalidateMasterData(["/projects"]);
     return { success: true };
   } catch (error) {
     return { success: false, error: catalogError(error, "Không thể xóa phân loại dự án.") };
@@ -132,7 +132,7 @@ export async function createProjectAction(
 
   try {
     const project = await masterDataService.createProject(validation.data as CreateProjectDTO);
-    revalidateMasterData(["/", "/projects"]);
+    await revalidateMasterData(["/", "/projects"]);
     return {
       success: true,
       data: project,
@@ -164,7 +164,7 @@ export async function updateProjectAction(
     const updated = await masterDataService.updateProject(id, validation.data as UpdateProjectDTO);
     if (!updated) return { success: false, error: "Không tìm thấy dự án" };
 
-    revalidateMasterData(["/", "/projects"]);
+    await revalidateMasterData(["/", "/projects"]);
     return {
       success: true,
       data: updated,
@@ -185,7 +185,7 @@ export async function deleteProjectAction(id: string): Promise<ApiResponse<null>
     const deleted = await masterDataService.deleteProject(id);
     if (!deleted) return { success: false, error: "Không thể xóa dự án hoặc không tìm thấy" };
 
-    revalidateMasterData(["/", "/projects"]);
+    await revalidateMasterData(["/", "/projects"]);
     return {
       success: true,
       data: null,
@@ -220,7 +220,7 @@ export async function createOrganizationAction(
       validation.data as CreateOrganizationDTO
     );
     revalidatePath("/admin/data");
-    revalidatePartnerLogos();
+    await revalidatePartnerLogos();
     return {
       success: true,
       data: org,
@@ -256,7 +256,7 @@ export async function updateOrganizationAction(
     if (!updated) return { success: false, error: "Không tìm thấy cơ quan/đối tác" };
 
     revalidatePath("/admin/data");
-    revalidatePartnerLogos();
+    await revalidatePartnerLogos();
     return {
       success: true,
       data: updated,
@@ -278,7 +278,7 @@ export async function deleteOrganizationAction(id: string): Promise<ApiResponse<
     if (!deleted) return { success: false, error: "Không thể xóa đối tác hoặc không tìm thấy" };
 
     revalidatePath("/admin/data");
-    revalidatePartnerLogos();
+    await revalidatePartnerLogos();
     return {
       success: true,
       data: null,
@@ -310,7 +310,7 @@ export async function createNewsAction(
 
   try {
     const news = await masterDataService.createNews(validation.data as CreateNewsDTO);
-    revalidateMasterData(["/", "/news"]);
+    await revalidateMasterData(["/", "/news"]);
     return {
       success: true,
       data: news,
@@ -342,7 +342,7 @@ export async function updateNewsAction(
     const updated = await masterDataService.updateNews(id, validation.data as UpdateNewsDTO);
     if (!updated) return { success: false, error: "Không tìm thấy bài viết" };
 
-    revalidateMasterData(["/", "/news"]);
+    await revalidateMasterData(["/", "/news"]);
     return {
       success: true,
       data: updated,
@@ -363,7 +363,7 @@ export async function deleteNewsAction(id: string): Promise<ApiResponse<null>> {
     const deleted = await masterDataService.deleteNews(id);
     if (!deleted) return { success: false, error: "Không thể xóa bài viết hoặc không tìm thấy" };
 
-    revalidateMasterData(["/", "/news"]);
+    await revalidateMasterData(["/", "/news"]);
     return {
       success: true,
       data: null,
@@ -395,7 +395,7 @@ export async function createSpeakerAction(
 
   try {
     const speaker = await masterDataService.createSpeaker(validation.data as CreateSpeakerDTO);
-    revalidateMasterData(["/", "/forum", "/about"]);
+    await revalidateMasterData(["/", "/forum", "/about"]);
     return {
       success: true,
       data: speaker,
@@ -430,7 +430,7 @@ export async function updateSpeakerAction(
     );
     if (!updated) return { success: false, error: "Không tìm thấy diễn giả" };
 
-    revalidateMasterData(["/", "/forum", "/about"]);
+    await revalidateMasterData(["/", "/forum", "/about"]);
     return {
       success: true,
       data: updated,
@@ -451,7 +451,7 @@ export async function deleteSpeakerAction(id: string): Promise<ApiResponse<null>
     const deleted = await masterDataService.deleteSpeaker(id);
     if (!deleted) return { success: false, error: "Không thể xóa diễn giả hoặc không tìm thấy" };
 
-    revalidateMasterData(["/", "/forum", "/about"]);
+    await revalidateMasterData(["/", "/forum", "/about"]);
     return {
       success: true,
       data: null,
@@ -483,7 +483,7 @@ export async function createAwardAction(
 
   try {
     const award = await masterDataService.createAward(validation.data as CreateAwardDTO);
-    revalidateMasterData(["/", "/awards"]);
+    await revalidateMasterData(["/", "/awards"]);
     return {
       success: true,
       data: award,
@@ -515,7 +515,7 @@ export async function updateAwardAction(
     const updated = await masterDataService.updateAward(id, validation.data as UpdateAwardDTO);
     if (!updated) return { success: false, error: "Không tìm thấy giải thưởng" };
 
-    revalidateMasterData(["/", "/awards"]);
+    await revalidateMasterData(["/", "/awards"]);
     return {
       success: true,
       data: updated,
@@ -536,7 +536,7 @@ export async function deleteAwardAction(id: string): Promise<ApiResponse<null>> 
     const deleted = await masterDataService.deleteAward(id);
     if (!deleted) return { success: false, error: "Không thể xóa giải thưởng hoặc không tìm thấy" };
 
-    revalidateMasterData(["/", "/awards"]);
+    await revalidateMasterData(["/", "/awards"]);
     return {
       success: true,
       data: null,
@@ -568,7 +568,7 @@ export async function createCategoryAction(
 
   try {
     const cat = await masterDataService.createCategory(validation.data);
-    revalidateMasterData(["/", "/news"]);
+    await revalidateMasterData(["/", "/news"]);
     return {
       success: true,
       data: cat,
@@ -600,7 +600,7 @@ export async function updateCategoryAction(
     const updated = await masterDataService.updateCategory(id, validation.data);
     if (!updated) return { success: false, error: "Không tìm thấy danh mục" };
 
-    revalidateMasterData(["/", "/news"]);
+    await revalidateMasterData(["/", "/news"]);
     return {
       success: true,
       data: updated,
@@ -621,7 +621,7 @@ export async function deleteCategoryAction(id: string): Promise<ApiResponse<null
     const deleted = await masterDataService.deleteCategory(id);
     if (!deleted) return { success: false, error: "Không tìm thấy danh mục để xóa" };
 
-    revalidateMasterData(["/", "/news"]);
+    await revalidateMasterData(["/", "/news"]);
     return {
       success: true,
       data: null,
@@ -653,7 +653,7 @@ export async function createAwardCategoryAction(
 
   try {
     const cat = await masterDataService.createAwardCategory(validation.data);
-    revalidateMasterData(["/", "/awards"]);
+    await revalidateMasterData(["/", "/awards"]);
     return {
       success: true,
       data: cat,
@@ -685,7 +685,7 @@ export async function updateAwardCategoryAction(
     const updated = await masterDataService.updateAwardCategory(id, validation.data);
     if (!updated) return { success: false, error: "Không tìm thấy hạng mục giải thưởng" };
 
-    revalidateMasterData(["/", "/awards"]);
+    await revalidateMasterData(["/", "/awards"]);
     return {
       success: true,
       data: updated,
@@ -706,7 +706,7 @@ export async function deleteAwardCategoryAction(id: string): Promise<ApiResponse
     const deleted = await masterDataService.deleteAwardCategory(id);
     if (!deleted) return { success: false, error: "Không tìm thấy hạng mục giải thưởng để xóa" };
 
-    revalidateMasterData(["/", "/awards"]);
+    await revalidateMasterData(["/", "/awards"]);
     return {
       success: true,
       data: null,

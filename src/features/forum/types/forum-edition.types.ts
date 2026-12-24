@@ -82,7 +82,6 @@ export interface ForumEdition {
   status: ForumEditionStatus;
   outcomesSummary?: string; // Dành riêng cho kỳ đã kết thúc (kết quả, tuyên bố chung)
   sessions: ForumSession[];
-  timeline: ForumTimelineSlot[];
   speakers: Speaker[];
   resources: ForumResource[];
   gallery?: ForumGalleryItem[];

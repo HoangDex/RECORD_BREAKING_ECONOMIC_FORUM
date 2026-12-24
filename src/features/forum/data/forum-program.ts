@@ -58,6 +58,31 @@ export function getForumSessionAssignments(section?: UniversalSectionProps) {
   });
 }
 
+export function updateLegacyForumSchedule(section: UniversalSectionProps, id: string, date: string, timeRange: string) {
+  const legacy = legacySessionsSchema.safeParse(section.sessions);
+  if (legacy.success && Array.isArray(section.sessions)) {
+    const index = legacy.data.findIndex((session) => session.id === id);
+    if (index < 0) return null;
+    return {
+      sessions: section.sessions.map((session, position) =>
+        position === index ? { ...(session as object), date, timeRange } : session),
+    };
+  }
+  if (section.cards) {
+    const index = section.cards.findIndex((card, position) => (card.id ?? `session-${position + 1}`) === id);
+    if (index < 0) return null;
+    return {
+      cards: section.cards.map((card, position) =>
+        position === index ? { ...card, subtitle: `${timeRange} | Ngày ${date}` } : card),
+    };
+  }
+  const assignments = getForumSessionAssignments(section);
+  if (!assignments.some(({ session }) => session.id === id)) return null;
+  return {
+    sessions: assignments.map(({ session }) => session.id === id ? { ...session, date, timeRange } : session),
+  };
+}
+
 export function getOrderedForumSessions(
   section: UniversalSectionProps | undefined,
   managed: ForumSessionRecord[],
@@ -95,6 +120,7 @@ export function buildForumProgram(
   managedSessions: ForumSessionRecord[] = [],
   speakerVisibility?: string[] | null,
   year = defaultForumYear,
+  speakerOrder: string[] = [],
 ) {
   const assignments = getOrderedForumSessions(section, managedSessions, year);
   const profiles = [
@@ -150,5 +176,7 @@ export function buildForumProgram(
     sessionTitle: sessionTitles.get(speaker.id)?.join(" · ") ?? "",
   }));
 
-  return { sessions, speakers };
+  const byVisibleId = new Map(speakers.map((speaker) => [speaker.id, speaker]));
+  const orderedIds = new Set([...speakerOrder, ...byVisibleId.keys()]);
+  return { sessions, speakers: [...orderedIds].flatMap((id) => byVisibleId.get(id) ?? []) };
 }

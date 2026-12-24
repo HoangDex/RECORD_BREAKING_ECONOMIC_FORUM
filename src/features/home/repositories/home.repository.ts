@@ -329,7 +329,7 @@ export class HomeRepository implements IHomeRepository {
     const forum = await pageRepository.findBySlug("forum");
     const edition = forum?.isPublished ? await forumService.getActiveEdition(forum.props) : null;
     const sessions = edition && forum?.props.sessions?.isVisible !== false
-      ? homeAgendaSessions(edition.sessions)
+      ? homeAgendaSessions(edition.sessions, eventSec.homeSessionIdsByYear?.[edition.year])
       : [];
     const editionLabel = edition?.year === defaultForumYear ? forum?.props.hero?.badge : undefined;
     const eventStats = eventOverview.stats ?? [];

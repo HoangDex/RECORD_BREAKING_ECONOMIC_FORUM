@@ -39,7 +39,7 @@ export async function DELETE(request: Request, context: RouteContext) {
       return apiError("Không tìm thấy dự án để xóa", 404);
     }
 
-    revalidatePublicContent();
+    await revalidatePublicContent();
     return apiSuccess({ deleted: true }, { message: "Đã xóa dự án thành công" });
   } catch (error) {
     return apiError(error instanceof Error ? error.message : "Lỗi khi xóa dự án", 500);

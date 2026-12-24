@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import Image from "next/image";
 import Link from "@/components/ui/app-link";
-import { homeSessionLimit } from "@/features/home/data/home-event-agenda";
 import { HefIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { UiText, TranslatedText, PersonName } from "@/features/i18n/client";
@@ -13,7 +12,7 @@ import type { ForumSession } from "../types/forum-edition.types";
 import type { UniversalSectionProps } from "@/features/pages/types/page.types";
 import { forumSessionAnchor, forumSessionHref, forumSessionTitle } from "./forum-session-link";
 
-export function ForumSessionsSection({ sessions, content }: { sessions: ForumSession[]; content?: UniversalSectionProps }) {
+export function ForumSessionsSection({ sessions, content, homeSessionIds = [] }: { sessions: ForumSession[]; content?: UniversalSectionProps; homeSessionIds?: string[] }) {
   const [expandedSessionId, setExpandedSessionId] = useState<string | null>(
     sessions[0]?.id ?? null
   );
@@ -46,7 +45,7 @@ export function ForumSessionsSection({ sessions, content }: { sessions: ForumSes
             <TranslatedText>{content?.badge ?? "Chương Trình Trọng Tâm"}</TranslatedText>
           </div>
           <h2 className="font-serif text-2xl font-bold tracking-tight text-foreground sm:text-4xl">
-            <TranslatedText>{(content?.title ?? "00 Phiên Nghị Sự Chuyên Đề").replace(/^\d+(?=\s+phiên\b)/i, String(sessions.length).padStart(2, "0"))}</TranslatedText>
+            <TranslatedText>{content?.title?.trim() || `${String(sessions.length).padStart(2, "0")} Phiên Nghị Sự Chuyên Đề`}</TranslatedText>
           </h2>
           <p className="max-w-2xl text-sm leading-relaxed text-brand-subtle-text">
             <TranslatedText>
@@ -99,11 +98,6 @@ export function ForumSessionsSection({ sessions, content }: { sessions: ForumSes
                             <HefIcon name="MapPin" size="xs" variant="gold" aria-hidden="true" />
                             <TranslatedText>{session.room}</TranslatedText>
                           </span>}
-                          {!hasSpeakers && !isExpanded && (
-                            <span className="rounded-full bg-hef-ivory px-2 py-0.5">
-                              <UiText>Chưa có diễn giả</UiText>
-                            </span>
-                          )}
                         </span>
                         <span className="block font-serif text-base leading-snug font-bold text-foreground sm:text-xl">
                           <TranslatedText>{forumSessionTitle(session.title)}</TranslatedText>
@@ -121,6 +115,55 @@ export function ForumSessionsSection({ sessions, content }: { sessions: ForumSes
                   </button>
                 </h3>
 
+                <div className="space-y-2 border-t border-brand-divider/60 px-4 py-3 sm:px-5 sm:py-4">
+                  <h4 className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-brand-caption uppercase">
+                    <HefIcon name="Users" size="xs" variant="gold" aria-hidden="true" />
+                    <UiText>Diễn Giả Tham Luận & Tọa Đàm</UiText>
+                  </h4>
+                  {hasSpeakers ? (
+                    <ul className="grid gap-2 sm:grid-cols-2">
+                      {session.speakers.map((speaker) => (
+                        <li
+                          key={speaker.id}
+                          className="flex items-start gap-3 rounded-xl border border-brand-divider bg-card p-3"
+                        >
+                          <span className="relative grid h-12 w-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-primary/10">
+                            {speaker.avatarUrl ? (
+                              <Image src={speaker.avatarUrl} alt="" fill sizes="40px" unoptimized className="object-cover object-top" />
+                            ) : (
+                              <HefIcon name="UserRound" size="sm" variant="jade" aria-hidden="true" />
+                            )}
+                          </span>
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <h5 className="text-sm font-semibold text-foreground">
+                                <PersonName>{speaker.name}</PersonName>
+                              </h5>
+                              {speaker.degree && (
+                                <Badge className="bg-hef-jade px-1.5 py-0 text-primary-foreground">
+                                  <TranslatedText>{speaker.degree}</TranslatedText>
+                                </Badge>
+                              )}
+                            </div>
+                            {speaker.title && <p className="text-xs text-muted-foreground">
+                              <TranslatedText>{speaker.title}</TranslatedText>
+                            </p>}
+                            {speaker.topicSummary && (
+                              <p className="text-xs text-brand-primary-text italic">
+                                <TranslatedText>{speaker.topicSummary}</TranslatedText>
+                              </p>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="rounded-xl bg-hef-ivory px-3 py-2 text-sm text-brand-subtle-text">
+                      <UiText>Phiên này chưa có diễn giả. Danh sách sẽ được cập nhật sau.</UiText>
+                    </p>
+                  )}
+                </div>
+
                 <div
                   id={`${anchor}-details`}
                   hidden={!isExpanded}
@@ -135,55 +178,6 @@ export function ForumSessionsSection({ sessions, content }: { sessions: ForumSes
                     </p>
                   </div>
 
-                  <div className="space-y-2 border-t border-brand-divider/50 pt-3">
-                    <h4 className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-brand-caption uppercase">
-                      <HefIcon name="Users" size="xs" variant="gold" aria-hidden="true" />
-                      <UiText>Diễn Giả Tham Luận & Tọa Đàm</UiText>
-                    </h4>
-                    {hasSpeakers ? (
-                      <ul className="grid gap-2 sm:grid-cols-2">
-                        {session.speakers.map((speaker) => (
-                          <li
-                            key={speaker.id}
-                            className="flex items-start gap-3 rounded-xl border border-brand-divider bg-card p-3"
-                          >
-                            <span className="relative grid h-12 w-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-primary/10">
-                              {speaker.avatarUrl ? (
-                                <Image src={speaker.avatarUrl} alt="" fill sizes="40px" unoptimized className="object-cover object-top" />
-                              ) : (
-                                <HefIcon name="UserRound" size="sm" variant="jade" aria-hidden="true" />
-                              )}
-                            </span>
-                            <div className="min-w-0 space-y-1">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <h5 className="text-sm font-semibold text-foreground">
-                                  <PersonName>{speaker.name}</PersonName>
-                                </h5>
-                                {speaker.degree && (
-                                  <Badge className="bg-hef-jade px-1.5 py-0 text-primary-foreground">
-                                    <TranslatedText>{speaker.degree}</TranslatedText>
-                                  </Badge>
-                                )}
-                              </div>
-                              {speaker.title && <p className="text-xs text-muted-foreground">
-                                <TranslatedText>{speaker.title}</TranslatedText>
-                              </p>}
-                              {speaker.topicSummary && (
-                                <p className="text-xs text-brand-primary-text italic">
-                                  <TranslatedText>{speaker.topicSummary}</TranslatedText>
-                                </p>
-                              )}
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="rounded-xl bg-hef-ivory px-3 py-2 text-sm text-brand-subtle-text">
-                        <UiText>Phiên này chưa có diễn giả. Danh sách sẽ được cập nhật sau.</UiText>
-                      </p>
-                    )}
-                  </div>
-
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-brand-subtle-text">
                     {session.room && <span className="flex items-center gap-1.5">
                       <HefIcon name="MapPin" size="xs" variant="gold" aria-hidden="true" />
@@ -192,7 +186,7 @@ export function ForumSessionsSection({ sessions, content }: { sessions: ForumSes
                         <TranslatedText>{session.room}</TranslatedText>
                       </span>
                     </span>}
-                    <Link href={session.order <= homeSessionLimit ? `/${forumSessionHref(session.id)}` : "/#phien-noi-bat"}
+                    <Link href={homeSessionIds.includes(session.id) ? `/${forumSessionHref(session.id)}` : "/#phien-noi-bat"}
                       className="inline-flex items-center gap-1 font-semibold text-brand-primary-text hover:underline">
                       <HefIcon name="ArrowLeft" size="xs" aria-hidden />
                       <UiText>Về chương trình trên Trang chủ</UiText>

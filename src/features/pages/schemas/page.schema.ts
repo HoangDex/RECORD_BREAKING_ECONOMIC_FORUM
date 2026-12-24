@@ -192,6 +192,9 @@ export const universalSectionPropsSchema = z
     stats: z.array(statItemSchema).optional(),
     cards: z.array(cardItemSchema).optional(),
     visibleIds: z.array(z.string()).nullish(),
+    speakerOrder: z.array(z.string()).optional(),
+    timelineSessionIdsByYear: z.record(z.string().regex(/^(?:20\d{2}|2100)$/), z.array(z.string())).optional(),
+    homeSessionIdsByYear: z.record(z.string().regex(/^(?:20\d{2}|2100)$/), z.array(z.string())).optional(),
     sessionDisplayByYear: z.record(z.string().regex(/^(?:20\d{2}|2100)$/), z.object({
       order: z.array(z.string()),
       hidden: z.array(z.string()),

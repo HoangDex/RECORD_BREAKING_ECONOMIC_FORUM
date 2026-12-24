@@ -3,7 +3,7 @@
  * Cung cấp dữ liệu chuẩn mực theo Đề án Mục 07. DIỄN ĐÀN – FORUM
  */
 
-import type { ForumEdition, ForumResource, ForumTimelineSlot, IForumRepository } from "../types/forum-edition.types";
+import type { ForumEdition, ForumResource, IForumRepository } from "../types/forum-edition.types";
 import type { PagePropsMap } from "@/features/pages/types/page.types";
 import { defaultForumYear, forumCalendarYears, forumEventDetailsSchema, getForumDates } from "../data/forum-event-details";
 import { forumDownloadUrl, forumResourceCategory } from "../data/forum-editor-content";
@@ -39,6 +39,7 @@ export class ForumEditionRepository implements IForumRepository {
         managedSessions,
         props.speakers?.visibleIds,
         year,
+        props.speakers?.speakerOrder,
       );
 
       const heroStats = Array.isArray(heroSec.stats) ? heroSec.stats : [];
@@ -65,18 +66,6 @@ export class ForumEditionRepository implements IForumRepository {
         notice: details?.notice,
         noticeVisible: details?.noticeVisible,
         scaleDescription: heroStats.find((stat) => /quy mô/i.test(stat.label ?? ""))?.value || heroStats[3]?.value || HEF_2026_EDITION.scaleDescription,
-        timeline: !isLegacyYear ? [] : props.timeline?.groups?.flatMap((group, day) =>
-          (group.cards ?? []).map((card, index): ForumTimelineSlot => ({
-            id: `timeline-${day + 1}-${index + 1}`,
-            period: Number(card.subtitle?.match(/^\s*(\d{1,2})[:h]/i)?.[1] ?? 0) >= 12 ? "afternoon" : "morning",
-            title: card.title ?? "",
-            time: card.subtitle ?? "",
-            speakerOrChair: card.note ?? "",
-            room: card.subBadge ?? "",
-            dayLabel: [group.badge, group.title].filter(Boolean).join(" · "),
-            sessionOrder: index + 1,
-          })).filter(({ title }) => title)
-        ) ?? HEF_2026_EDITION.timeline,
         resources: props.resources?.cards?.map((card, index): ForumResource => {
           const type = resourceTypes.find((item) => item === card.badge?.toLowerCase()) ?? "pdf";
           return {

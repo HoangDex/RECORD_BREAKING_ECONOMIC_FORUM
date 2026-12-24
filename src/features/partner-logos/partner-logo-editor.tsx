@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { LogoGroupsSection } from "./logo-groups-section";
 import { getVisibleLogoGroups, type PartnerLogoGroup } from "./partner-logo-groups";
 import { savePartnerLogoGroupsAction } from "./partner-logos.actions";
+import { useOperationFeedback } from "@/components/ui/operation-feedback";
 
 type LogoPage = { slug: string; name: string };
 type Feedback = { message: string; error?: boolean };
@@ -39,6 +40,7 @@ export function PartnerLogoEditor({
   const [feedback, setFeedback] = useState<Feedback>();
   const [saving, setSaving] = useState(false);
   const [addingLogo, setAddingLogo] = useState(false);
+  const operations = useOperationFeedback();
   const { uploading, reportUpload } = useImageUploadStatus();
   const selected = groups.find(({ id }) => id === selectedId) ?? groups[0];
   const dirty = JSON.stringify(groups) !== JSON.stringify(saved);
@@ -64,6 +66,7 @@ export function PartnerLogoEditor({
     if (saving || addingLogo || uploading) return;
     setSaving(true);
     setFeedback(undefined);
+    const operation = operations?.begin("Đang lưu nhóm logo…");
     try {
       const result = await savePartnerLogoGroupsAction(
         groups.map((group) => ({
@@ -72,13 +75,16 @@ export function PartnerLogoEditor({
         }))
       );
       if (!result.success) {
+        operation?.error("Lưu logo thất bại");
         setFeedback({ message: result.error, error: true });
         return;
       }
       setSaved(result.data);
       setGroups(result.data);
       setFeedback({ message: "Đã lưu các nhóm logo." });
+      operation?.success("Đã cập nhật nhóm logo");
     } catch {
+      operation?.error("Lưu logo thất bại");
       setFeedback({ message: "Chưa lưu được nhóm logo. Hãy thử lại.", error: true });
     } finally {
       setSaving(false);

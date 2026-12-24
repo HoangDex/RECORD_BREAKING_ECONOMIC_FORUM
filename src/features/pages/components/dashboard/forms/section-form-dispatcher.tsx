@@ -11,17 +11,24 @@ import { PartnersSectionForm } from "./partners-section-form";
 import { CtaSectionForm } from "./cta-section-form";
 import { AboutSectionsForm } from "./about-sections-form";
 import { GenericSectionForm } from "./generic-section-form";
+import { ForumTimelineForm } from "./forum-timeline-form";
+import type { UniversalSectionProps } from "../../../types/page.types";
 import { AwardsNomineesForm } from "./awards-nominees-form";
 
 interface SectionFormDispatcherProps {
   pageSlug: string;
   type: string;
   activeForumYear?: number;
+  onPreviewRefresh?: () => void;
   propsData: Record<string, unknown>;
   onChange: (key: string, value: unknown) => void;
 }
 
-export function SectionFormDispatcher({ pageSlug, type, propsData, onChange, activeForumYear }: SectionFormDispatcherProps) {
+export function SectionFormDispatcher({ pageSlug, type, propsData, onChange, activeForumYear, onPreviewRefresh }: SectionFormDispatcherProps) {
+  if (pageSlug === "forum" && type === "timeline") {
+    return <ForumTimelineForm section={propsData as UniversalSectionProps} onChange={onChange} onPreviewRefresh={onPreviewRefresh} />;
+  }
+
   switch (type) {
     // Legacy typed forms (nếu dữ liệu cũ vẫn dùng mã IN_HOA)
     case "HOME_HERO":
@@ -51,6 +58,6 @@ export function SectionFormDispatcher({ pageSlug, type, propsData, onChange, act
 
     // Universal short section keys (hero, pillars, event, showcase, news, partners, cta, banner, vision, council, executive, ...)
     default:
-      return <GenericSectionForm activeForumYear={activeForumYear} pageSlug={pageSlug} sectionKey={type} propsData={propsData} onChange={onChange} />;
+      return <GenericSectionForm activeForumYear={activeForumYear} pageSlug={pageSlug} sectionKey={type} propsData={propsData} onChange={onChange} onPreviewRefresh={onPreviewRefresh} />;
   }
 }

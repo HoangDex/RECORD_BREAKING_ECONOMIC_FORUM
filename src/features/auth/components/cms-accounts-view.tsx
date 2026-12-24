@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
+import { useOperationFeedback } from "@/components/ui/operation-feedback";
 import { useRouter } from "next/navigation";
 import { useReplaceWithLoading } from "@/components/ui/navigation-loading";
 import { Dialog } from "@base-ui/react/dialog";
@@ -20,6 +21,7 @@ export function CmsAccountsView({ accounts, currentUserId }: { accounts: CmsAcco
   const [feedback, setFeedback] = useState("");
   const [notice, setNotice] = useState("");
   const [pending, startTransition] = useTransition();
+  const operations = useOperationFeedback();
   const editing = dialog?.account;
   const ownAccount = editing?.id === currentUserId;
 
@@ -41,14 +43,17 @@ export function CmsAccountsView({ accounts, currentUserId }: { accounts: CmsAcco
     };
     setFeedback("");
     startTransition(async () => {
+      const operation = operations?.begin(editing ? "Đang lưu tài khoản…" : "Đang tạo tài khoản…");
       try {
         const result = editing
           ? await updateCmsAccountAction(editing.id, { ...details, enabled: ownAccount || form.get("status") === "enabled", updatedAt: editing.updatedAt })
           : await createCmsAccountAction(details);
         if ("error" in result) {
+          operation?.error("Lưu tài khoản thất bại");
           setFeedback(result.error);
           return;
         }
+        operation?.success(editing ? "Đã cập nhật tài khoản" : "Tài khoản mới đã được tạo");
         setDialog(null);
         if (result.reauthenticate) {
           replace("/login");
@@ -57,6 +62,7 @@ export function CmsAccountsView({ accounts, currentUserId }: { accounts: CmsAcco
         setNotice(editing ? "Đã lưu thay đổi tài khoản." : "Đã tạo tài khoản.");
         router.refresh();
       } catch {
+        operation?.error("Lưu tài khoản thất bại");
         setFeedback("Chưa lưu được tài khoản. Hãy thử lại.");
       }
     });

@@ -53,7 +53,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       return apiError(`Không tìm thấy trang để cập nhật: ${id}`, 404);
     }
 
-    revalidatePublicContent();
+    await revalidatePublicContent();
     return apiSuccess(updated, { message: `Cập nhật trang ${updated.name} thành công` });
   } catch (error) {
     return apiError(
@@ -75,7 +75,7 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
       return apiError(`Không tìm thấy trang để xóa: ${id}`, 404);
     }
 
-    revalidatePublicContent();
+    await revalidatePublicContent();
     return apiSuccess({ deletedId: id }, { message: "Xóa trang thành công" });
   } catch (error) {
     return apiError(

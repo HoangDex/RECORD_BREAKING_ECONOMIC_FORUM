@@ -85,28 +85,7 @@ export const DEFAULT_FORUM_PROPS: PagePropsMap = {
   timeline: {
     badge: "LỊCH TRÌNH TOÀN KHÓA",
     title: "Trục Thời Gian Lịch Trình Chi Tiết",
-    subtitle: "Lịch trình toàn khóa diễn ra trong 03 ngày làm việc",
-    groups: [
-      {
-        badge: "18/11/2026",
-        title: "Ngày Khai Mạc & Đối Thoại Chính Sách Cấp Cao",
-        cards: [
-          { subtitle: "08:00 - 08:30", title: "Đón tiếp đại biểu và phát tài liệu" },
-          { subtitle: "08:30 - 09:15", title: "Phiên Khai mạc trọng thể và phát biểu chỉ đạo" },
-          { subtitle: "09:30 - 11:30", title: "Phiên 1 - Thể chế và chính sách kinh tế di sản" },
-          { subtitle: "14:00 - 17:00", title: "Phiên 2 - Hợp tác công tư và đầu tư bảo tồn" },
-        ],
-      },
-      {
-        badge: "19/11/2026",
-        title: "Chuyên Đề Công Nghệ, Du Lịch & Bế Mạc",
-        cards: [
-          { subtitle: "08:30 - 11:30", title: "Phiên 3 - Kinh tế sáng tạo và chuyển đổi số" },
-          { subtitle: "14:00 - 16:30", title: "Phiên 4 - Du lịch di sản và sinh kế cộng đồng" },
-          { subtitle: "16:30 - 17:30", title: "Phiên Bế mạc & Công bố Thông điệp Diễn đàn 2026" },
-        ],
-      },
-    ],
+    subtitle: "Chương trình theo ngày và giờ của từng phiên diễn đàn.",
   },
   speakers: {
     badge: "DIỄN GIẢ & CHUYÊN GIA",

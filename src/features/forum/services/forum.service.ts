@@ -4,14 +4,14 @@
 
 import type { PagePropsMap } from "@/features/pages/types/page.types";
 import { pageRepository } from "@/features/pages/repositories/page.repository";
-import { defaultForumYear } from "../data/forum-event-details";
+import { defaultForumYear, resolveActiveForumYear } from "../data/forum-event-details";
 import { forumEditionRepository } from "../repositories/forum-edition.repository";
 import type { ForumEdition, IForumService } from "../types/forum-edition.types";
 
 export class ForumService implements IForumService {
   async getActiveEdition(props?: PagePropsMap): Promise<ForumEdition> {
     const pageProps = props ?? (await pageRepository.findBySlug("forum"))?.props ?? {};
-    const year = pageProps.hero?.activeForumYear ?? defaultForumYear;
+    const year = resolveActiveForumYear(pageProps.hero?.activeForumYear, pageProps.hero?.forumCalendars);
     const edition = await forumEditionRepository.getEditionByYear(year, pageProps) ??
       await forumEditionRepository.getEditionByYear(defaultForumYear, pageProps);
     if (!edition) {

@@ -4,12 +4,14 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { Trash2, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useOperationFeedback } from "@/components/ui/operation-feedback";
 import { uploadCmsVideo } from "../upload-cms-video";
 import { videoAccept } from "../video-upload";
 import { ImageUploadScope } from "./image-field";
 
 export function VideoField({ value, onChange }: { value: string; onChange: (url: string) => void }) {
   const reportUpload = useContext(ImageUploadScope);
+  const feedback = useOperationFeedback();
   const input = useRef<HTMLInputElement>(null);
   const request = useRef<AbortController | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -24,12 +26,21 @@ export function VideoField({ value, onChange }: { value: string; onChange: (url:
     setError("");
     setUploading(true);
     reportUpload(true);
+    const operation = feedback?.begin("Đang tải video…");
     try {
-      const url = await uploadCmsVideo(file, controller.signal);
-      if (!controller.signal.aborted) onChange(url);
+      const url = await uploadCmsVideo(file, controller.signal, operation?.progress);
+      if (!controller.signal.aborted) {
+        onChange(url);
+        operation?.success("Đã tải video lên");
+      }
     } catch (cause) {
-      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Chưa tải được video.");
+      if (!controller.signal.aborted) {
+        const message = cause instanceof Error ? cause.message : "Chưa tải được video.";
+        setError(message);
+        operation?.error("Tải video thất bại");
+      }
     } finally {
+      if (controller.signal.aborted) operation?.dismiss();
       request.current = null;
       reportUpload(false);
       if (!controller.signal.aborted) setUploading(false);

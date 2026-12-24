@@ -35,7 +35,7 @@ export async function createHeritageProjectAction(
     const project = await heritageService.createProject(validation.data);
 
     // 3. Revalidate App Router caches
-    revalidatePublicContent();
+    await revalidatePublicContent();
     revalidatePath("/heritage");
     revalidatePath("/");
 
@@ -67,7 +67,7 @@ export async function deleteHeritageProjectAction(id: string): Promise<ApiRespon
       return { success: false, error: "Không tìm thấy dự án để xóa" };
     }
 
-    revalidatePublicContent();
+    await revalidatePublicContent();
     revalidatePath("/heritage");
     return { success: true, message: "Đã xóa dự án thành công" };
   } catch (error) {

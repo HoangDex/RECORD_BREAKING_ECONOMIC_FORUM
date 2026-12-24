@@ -3,6 +3,8 @@ import { Be_Vietnam_Pro } from "next/font/google";
 import "./globals.css";
 import { PublicLayoutShell } from "@/components/layout/public-layout-shell";
 import { NavigationLoadingProvider } from "@/components/ui/navigation-loading";
+import { OperationFeedbackProvider } from "@/components/ui/operation-feedback";
+import { getCachedContentRevision } from "@/lib/public-content-cache";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { siteConfig } from "@/config/site";
 import { SiteBrandProvider } from "@/features/site-settings/components/site-brand-provider";
@@ -39,7 +41,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const settings = await getPublicSiteSettings();
+  const [settings, revision] = await Promise.all([
+    getPublicSiteSettings(),
+    getCachedContentRevision().catch(() => null),
+  ]);
 
   return (
     <html
@@ -52,7 +57,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <QueryProvider>
           <NavigationLoadingProvider>
             <SiteBrandProvider brand={settings.brand}>
-              <PublicLayoutShell settings={settings}>{children}</PublicLayoutShell>
+              <OperationFeedbackProvider>
+                <PublicLayoutShell settings={settings} revision={revision}>{children}</PublicLayoutShell>
+              </OperationFeedbackProvider>
             </SiteBrandProvider>
           </NavigationLoadingProvider>
         </QueryProvider>

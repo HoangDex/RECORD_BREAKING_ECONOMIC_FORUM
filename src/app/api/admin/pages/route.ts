@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     }
 
     const created = await pageService.createPage(validation.data);
-    revalidatePublicContent();
+    await revalidatePublicContent();
     return apiSuccess(created, {
       statusCode: 201,
       message: "Tạo trang CMS thành công",

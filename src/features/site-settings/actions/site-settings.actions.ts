@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { PUBLIC_BRAND_TAG } from "@/lib/public-content-cache";
+import { PUBLIC_BRAND_TAG, PUBLIC_CONTENT_TAG } from "@/lib/public-content-cache";
+import { markPublicContentChanged } from "@/lib/content-revision";
 import { getCmsUser } from "@/features/auth/services/cms-session";
 import { z } from "zod";
 import { siteSettingsSchema } from "../schemas/site-settings.schema";
@@ -30,7 +31,9 @@ export async function saveSiteSettingsAction(
       error: "Không thể lưu cấu hình vào PostgreSQL. Kiểm tra kết nối và migration.",
     };
   }
+  await markPublicContentChanged();
   updateTag(PUBLIC_BRAND_TAG);
+  updateTag(PUBLIC_CONTENT_TAG);
   revalidatePath("/", "layout");
   return { success: true, data: { settings: parsed.data, revision: saved } };
 }

@@ -204,6 +204,9 @@ export type UpdateAwardDTO = Partial<CreateAwardDTO>;
 export interface MasterDataOverview {
   newsAdvertisements?: AdvertisementCatalogRecord[];
   forumSessions?: ForumSessionRecord[];
+  forumAgenda?: { year: number; sessions: { id: string; title: string; date: string }[] };
+  forumSpeakerOrder?: string[];
+  homeSessionIdsByYear?: Record<string, string[]>;
   forumEditions?: Array<{ id: string; name: string }>;
   projects: MasterDataProject[];
   projectCategories?: MasterDataProjectCategory[];

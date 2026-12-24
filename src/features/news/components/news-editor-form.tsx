@@ -9,6 +9,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { newsSlugFromTitle } from "../data/news-slug";
 import { LoadingStatus } from "@/components/ui/loading";
+import { useOperationFeedback } from "@/components/ui/operation-feedback";
 import { brandLogoUrlSchema } from "@/features/site-settings/schemas/site-settings.schema";
 import { ImageUploadScope, useImageUploadStatus } from "@/features/media/components/image-field";
 import { saveNewsEditor, type CatalogField } from "@/features/pages/components/master-data-catalog-config";
@@ -46,6 +47,7 @@ export function NewsEditorForm({ id, initialSlug, fields, settings, articles, ad
 }) {
   const replace = useReplaceWithLoading();
   const [pending, startTransition] = useTransition();
+  const operations = useOperationFeedback();
   const [error, setError] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
   const [preview, setPreview] = useState<ArticlePreview>();
@@ -139,14 +141,18 @@ export function NewsEditorForm({ id, initialSlug, fields, settings, articles, ad
 
     setError("");
     startTransition(async () => {
+      const operation = operations?.begin("Đang lưu bài viết…");
       try {
         const result = await saveNewsEditor(id ?? null, values);
         if (!result.success) {
+          operation?.error("Lưu bài viết thất bại");
           setError(result.error || "Chưa lưu được bài viết.");
           return;
         }
+        operation?.success("Đã lưu bài viết");
         replace(newsCatalogPath);
       } catch {
+        operation?.error("Lưu bài viết thất bại");
         setError("Chưa lưu được bài viết. Kiểm tra kết nối và thử lại.");
       }
     });

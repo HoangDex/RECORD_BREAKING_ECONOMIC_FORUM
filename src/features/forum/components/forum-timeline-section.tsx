@@ -1,132 +1,84 @@
-/**
- * COMPONENT: FORUM TIMELINE SECTION (LỊCH TRÌNH NGHỊ SỰ TINH GỌN)
- * Bố cục trực quan, dễ quét mắt (scannable), loại bỏ nhãn chữ dư thừa
- */
-
-import { Clock, MapPin, CalendarDays, User, Sparkles } from "lucide-react";
-import type { ForumTimelineSlot } from "../types/forum-edition.types";
+import { ArrowUpRight, CalendarDays, Clock, MapPin } from "lucide-react";
 import type { UniversalSectionProps } from "@/features/pages/types/page.types";
-import { UiText, TranslatedText, ContributorName } from "@/features/i18n/client";
+import { PersonName, TranslatedText, UiText } from "@/features/i18n/client";
+import { formatTimelineDay, groupTimelineSessions, timelineSubtitle } from "../data/forum-timeline";
+import type { ForumSession } from "../types/forum-edition.types";
+import { ForumSessionLink, forumSessionTitle } from "./forum-session-link";
 
-interface ForumTimelineSectionProps {
-  timeline: ForumTimelineSlot[];
+export function ForumTimelineSection({ sessions, year, content, linkToSessions }: {
+  sessions: ForumSession[];
+  year: number;
   content?: UniversalSectionProps;
-}
-
-export function ForumTimelineSection({ timeline, content }: ForumTimelineSectionProps) {
-  const morningSlots = timeline.filter((s) => s.period === "morning");
-  const afternoonSlots = timeline.filter((s) => s.period === "afternoon");
+  linkToSessions: boolean;
+}) {
+  const days = groupTimelineSessions(sessions, content?.timelineSessionIdsByYear?.[year]);
 
   return (
-    <section
-      id="timeline"
-      className="py-12 sm:py-16 bg-brand-soft border-y border-brand-divider scroll-mt-28"
-    >
-      <div className="container mx-auto px-4 sm:px-8 max-w-6xl space-y-8">
-        {/* Tiêu đề ngắn gọn */}
+    <section id="timeline" className="scroll-mt-28 border-y border-brand-divider bg-brand-soft py-12 sm:py-16">
+      <div className="container mx-auto max-w-6xl space-y-7 px-4 sm:px-8">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-hef-gold/15 text-brand-primary-text">
-            <Sparkles className="w-3.5 h-3.5 text-hef-gold" />
-            <span>
-              <TranslatedText>{content?.badge ?? "Khung Giờ Hoạt Động"}</TranslatedText>
-            </span>
-          </div>
-          <h2 className="text-2xl sm:text-4xl font-serif font-bold text-foreground tracking-tight">
-            <TranslatedText>{content?.title ?? "Lịch Trình Chi Tiết"}</TranslatedText>
+          <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-primary-text">
+            <CalendarDays className="size-3.5" aria-hidden />
+            <TranslatedText>{content?.badge ?? "Lịch trình toàn khóa"}</TranslatedText>
+          </span>
+          <h2 className="font-serif text-2xl font-bold tracking-tight sm:text-4xl">
+            <TranslatedText>{content?.title || "Lịch Trình Chi Tiết"}</TranslatedText>
           </h2>
-          <p className="text-sm text-brand-subtle-text max-w-2xl">
-            <TranslatedText>
-              {content?.subtitle ?? "Các mốc thời gian làm việc của kỳ diễn đàn."}
-            </TranslatedText>
+          <p className="max-w-2xl text-sm text-brand-subtle-text">
+            <TranslatedText>{timelineSubtitle(content?.subtitle)}</TranslatedText>
           </p>
         </div>
 
-        {/* Khung 2 cột Sáng & Chiều - Dạng Timeline gọn gàng */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Buổi sáng */}
-          <div className="space-y-3.5">
-            <div className="flex items-center gap-2 pb-2.5 border-b-2 border-hef-jade text-brand-primary-text font-bold text-base font-serif">
-              <CalendarDays className="w-4 h-4 text-brand-primary-text" />
-              <span>
-                <UiText>Phiên Buổi Sáng (08:00 – 12:00)</UiText>
-              </span>
-            </div>
+        {days.length === 0 && (
+          <p className="rounded-lg border border-brand-divider bg-card p-4 text-sm text-muted-foreground">
+            <UiText>Lịch trình kỳ này đang được cập nhật.</UiText>
+          </p>
+        )}
 
-            <div className="relative pl-5 space-y-3 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-brand-divider">
-              {morningSlots.map((slot) => (
-                <div key={slot.id} className="relative group">
-                  <div className="absolute -left-[19px] top-3.5 w-2.5 h-2.5 rounded-full bg-hef-jade ring-4 ring-brand-soft" />
-                  <div className="bg-card p-3.5 rounded-xl border border-brand-divider hover:border-hef-gold shadow-2xs space-y-1.5 transition-colors">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-primary-text">
-                        <Clock className="w-3 h-3 text-hef-gold" />
-                        {slot.time}
-                      </span>
-                      {slot.room && <span className="inline-flex items-center gap-1 text-[11px] text-brand-subtle-text bg-background px-2 py-0.5 rounded">
-                        <MapPin className="w-3 h-3 text-hef-gold" />
-                        <TranslatedText>{slot.room}</TranslatedText>
-                      </span>}
+        {days.map(({ date, sessions: entries }) => (
+          <div key={date || "undated"} data-timeline-day={date || "undated"} className="overflow-hidden rounded-xl border border-brand-divider bg-card">
+            <h3 className="flex items-center gap-2 border-b border-brand-divider bg-primary/5 px-4 py-3 text-sm font-bold text-brand-primary-text sm:px-5 sm:text-base">
+              <CalendarDays className="size-4" aria-hidden />
+              {date ? <time dateTime={date}>{formatTimelineDay(date)}</time> : <UiText>Chưa xác định ngày</UiText>}
+            </h3>
+            <ol className="space-y-3 p-3 sm:space-y-4 sm:p-5">
+              {entries.map((session) => {
+                const title = <TranslatedText>{forumSessionTitle(session.title)}</TranslatedText>;
+                return (
+                  <li key={session.id} data-timeline-session={session.id} className="relative pl-6 before:absolute before:inset-y-0 before:left-1.5 before:w-px before:bg-brand-divider">
+                    <span aria-hidden className="absolute left-0 top-4 grid size-3.5 place-items-center rounded-full border-2 border-primary bg-card" />
+                    <div className="grid gap-x-5 gap-y-1 rounded-lg border border-brand-divider p-3 sm:grid-cols-[9rem_minmax(0,1fr)]">
+                      <div className="flex items-start gap-1.5 text-sm font-semibold tabular-nums text-brand-primary-text">
+                        <Clock className="mt-0.5 size-4 shrink-0" aria-hidden />
+                        {session.timeRange || <UiText>Chưa có giờ</UiText>}
+                      </div>
+                      <div className="min-w-0 space-y-1">
+                        <h4 className="text-sm font-bold leading-snug sm:text-base">
+                          {linkToSessions ? (
+                            <ForumSessionLink sessionId={session.id} className="inline-flex items-start gap-1.5 text-brand-primary-text hover:underline">
+                              <span>{title}</span>
+                              <ArrowUpRight className="mt-0.5 size-4 shrink-0" aria-hidden />
+                            </ForumSessionLink>
+                          ) : title}
+                        </h4>
+                        {session.room && <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <MapPin className="size-3.5 shrink-0" aria-hidden />
+                          <TranslatedText>{session.room}</TranslatedText>
+                        </p>}
+                        {session.speakers.length > 0 && <p className="text-xs leading-relaxed text-muted-foreground">
+                          {session.speakers.slice(0, 3).map(({ id, name }, index) => (
+                            <span key={id}>{index > 0 && " · "}<PersonName>{name}</PersonName></span>
+                          ))}
+                          {session.speakers.length > 3 && ` · +${session.speakers.length - 3}`}
+                        </p>}
+                      </div>
                     </div>
-
-                    <h3 className="font-serif font-bold text-foreground text-sm leading-snug">
-                      <TranslatedText>{slot.title}</TranslatedText>
-                    </h3>
-
-                    {slot.dayLabel && <p className="text-xs text-brand-subtle-text"><TranslatedText>{slot.dayLabel}</TranslatedText></p>}
-                    {slot.speakerOrChair && <div className="flex items-center gap-1.5 text-xs text-brand-subtle-text">
-                      <User className="w-3 h-3 text-hef-gold shrink-0" />
-                      <span className="font-medium text-foreground truncate">
-                        <ContributorName>{slot.speakerOrChair}</ContributorName>
-                      </span>
-                    </div>}
-                  </div>
-                </div>
-              ))}
-            </div>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
-
-          {/* Buổi chiều */}
-          <div className="space-y-3.5">
-            <div className="flex items-center gap-2 pb-2.5 border-b-2 border-hef-gold text-brand-primary-text font-bold text-base font-serif">
-              <CalendarDays className="w-4 h-4 text-hef-gold" />
-              <span>
-                <UiText>Phiên Buổi Chiều (13:30 – 17:30)</UiText>
-              </span>
-            </div>
-
-            <div className="relative pl-5 space-y-3 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-brand-divider">
-              {afternoonSlots.map((slot) => (
-                <div key={slot.id} className="relative group">
-                  <div className="absolute -left-[19px] top-3.5 w-2.5 h-2.5 rounded-full bg-hef-gold ring-4 ring-brand-soft" />
-                  <div className="bg-card p-3.5 rounded-xl border border-brand-divider hover:border-hef-gold shadow-2xs space-y-1.5 transition-colors">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-primary-text">
-                        <Clock className="w-3 h-3 text-hef-gold" />
-                        {slot.time}
-                      </span>
-                      {slot.room && <span className="inline-flex items-center gap-1 text-[11px] text-brand-subtle-text bg-background px-2 py-0.5 rounded">
-                        <MapPin className="w-3 h-3 text-hef-gold" />
-                        <TranslatedText>{slot.room}</TranslatedText>
-                      </span>}
-                    </div>
-
-                    <h3 className="font-serif font-bold text-foreground text-sm leading-snug">
-                      <TranslatedText>{slot.title}</TranslatedText>
-                    </h3>
-
-                    {slot.dayLabel && <p className="text-xs text-brand-subtle-text"><TranslatedText>{slot.dayLabel}</TranslatedText></p>}
-                    {slot.speakerOrChair && <div className="flex items-center gap-1.5 text-xs text-brand-subtle-text">
-                      <User className="w-3 h-3 text-hef-gold shrink-0" />
-                      <span className="font-medium text-foreground truncate">
-                        <ContributorName>{slot.speakerOrChair}</ContributorName>
-                      </span>
-                    </div>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        ))}
       </div>
     </section>
   );

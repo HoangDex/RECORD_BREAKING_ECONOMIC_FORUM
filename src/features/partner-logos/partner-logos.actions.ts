@@ -15,6 +15,6 @@ export async function savePartnerLogoGroupsAction(input: unknown) {
   } catch {
     return { success: false as const, error: "Chưa lưu được nhóm logo. Hãy thử lại." };
   }
-  revalidatePartnerLogos();
+  await revalidatePartnerLogos();
   return { success: true as const, data: parsed.data };
 }

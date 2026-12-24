@@ -5,6 +5,7 @@ import { ImagePlus, Video } from "lucide-react";
 import JoditEditor from "jodit-react";
 import { Button } from "@/components/ui/button";
 import { LoadingStatus } from "@/components/ui/loading";
+import { useOperationFeedback } from "@/components/ui/operation-feedback";
 import { ImageUploadScope } from "@/features/media/components/image-field";
 import { imageAccept } from "@/features/media/image-upload";
 import { uploadCmsImage } from "@/features/media/upload-cms-image";
@@ -48,6 +49,7 @@ export default function NewsJodit({
   disabled: boolean;
 }) {
   const reportUpload = useContext(ImageUploadScope);
+  const feedback = useOperationFeedback();
   const editor = useRef<Editor | null>(null);
   const baseline = useRef<string | undefined>(undefined);
   const selection = useRef<Range | null>(null);
@@ -101,11 +103,12 @@ export default function NewsJodit({
     setError(undefined);
     setUploading(kind);
     reportUpload(true);
+    const operation = feedback?.begin(kind === "image" ? "Đang tải ảnh vào bài viết…" : "Đang tải video vào bài viết…");
 
     try {
       const url = await (kind === "image"
-        ? uploadCmsImage(file, request.signal)
-        : uploadCmsVideo(file, request.signal));
+        ? uploadCmsImage(file, request.signal, operation?.progress)
+        : uploadCmsVideo(file, request.signal, operation?.progress));
       if (request.signal.aborted || instance.isInDestruct) return;
       instance.s.focus();
       const range = selection.current;
@@ -130,10 +133,14 @@ export default function NewsJodit({
         instance.s.insertNode(video);
       }
       updateContent(instance.value);
+      operation?.success("Đã chèn tệp vào bài viết");
     } catch (cause) {
-      if (!request.signal.aborted)
+      if (!request.signal.aborted) {
         setError(cause instanceof Error ? cause.message : "Chưa tải được tệp. Hãy thử lại.");
+        operation?.error("Tải tệp thất bại");
+      }
     } finally {
+      operation?.dismiss();
       controller.current = null;
       if (!request.signal.aborted) setUploading(undefined);
       reportUpload(false);

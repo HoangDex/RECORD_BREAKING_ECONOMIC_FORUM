@@ -211,6 +211,9 @@ export interface UniversalSectionProps {
   awards?: unknown[];
   members?: unknown[];
   speakerIdsBySession?: Record<string, Array<string | number>>;
+  speakerOrder?: string[];
+  homeSessionIdsByYear?: Record<string, string[]>;
+  timelineSessionIdsByYear?: Record<string, string[]>;
   [key: string]: unknown;
 }
 

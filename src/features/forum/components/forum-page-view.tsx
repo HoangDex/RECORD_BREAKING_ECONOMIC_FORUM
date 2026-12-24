@@ -20,7 +20,6 @@ import {
 import { replaceLegacySiteName } from "@/config/site";
 import { Compass, Calendar, MapPin, Users, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
-import { defaultForumYear } from "../data/forum-event-details";
 import { defaultForumOverview } from "../data/forum-editor-content";
 import { ForumHero } from "./forum-hero";
 import { ForumOutcomesSection } from "./forum-outcomes-section";
@@ -31,6 +30,7 @@ import { ForumResourcesSection } from "./forum-resources-section";
 import type { PagePropsMap } from "@/features/pages/types/page.types";
 import { ForumFaqSection } from "./forum-faq-section";
 import { FadeIn, InteractiveCard } from "@/components/animations";
+import type { ContactFaq } from "@/features/contact/types/contact.types";
 import type { ForumEdition } from "../types/forum-edition.types";
 import { UiText, TranslatedText } from "@/features/i18n/client";
 
@@ -40,9 +40,11 @@ interface ForumPageViewProps {
   edition: ForumEdition;
   partnerLogos: ReactNode;
   content?: PagePropsMap;
+  sharedFaqs: ContactFaq[];
+  homeSessionIds: string[];
 }
 
-export function ForumPageView({ edition, sections, previewSection, partnerLogos, content }: ForumPageViewProps) {
+export function ForumPageView({ edition, sections, previewSection, partnerLogos, content, sharedFaqs, homeSessionIds }: ForumPageViewProps) {
   const isConcluded = edition.status === "concluded";
 
   // Cấu trúc Schema.org Event chuẩn SEO (Timezone Asia/Ho_Chi_Minh)
@@ -174,14 +176,15 @@ export function ForumPageView({ edition, sections, previewSection, partnerLogos,
               {isConcluded && <ForumOutcomesSection edition={edition} />}
             </>
           ),
-          sessions: <ForumSessionsSection sessions={edition.sessions} content={content?.sessions} />,
-          timeline: <ForumTimelineSection timeline={edition.timeline} content={edition.year === defaultForumYear ? content?.timeline : undefined} />,
+          sessions: <ForumSessionsSection sessions={edition.sessions} content={content?.sessions} homeSessionIds={homeSessionIds} />,
+          timeline: <ForumTimelineSection sessions={edition.sessions} year={edition.year} content={content?.timeline}
+            linkToSessions={sections?.find(({ id }) => id === "sessions")?.isVisible !== false} />,
           speakers: (
             <ForumSpeakersSection speakers={edition.speakers} sessions={edition.sessions} content={content?.speakers} />
           ),
           resources: <ForumResourcesSection resources={edition.resources} content={content?.resources} />,
           partners: partnerLogos,
-          faq: <ForumFaqSection content={content?.faq} />,
+          faq: <ForumFaqSection content={content?.faq} questions={sharedFaqs} />,
         }}
       />
     </div>

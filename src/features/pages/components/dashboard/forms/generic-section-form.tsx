@@ -43,12 +43,14 @@ import type {
 } from "../../../types/page.types";
 import type { MasterDataOverview } from "../../../types/master-data.types";
 import { ForumSessionOrder } from "./forum-session-order";
+import { SpeakerOrder } from "./speaker-order";
 import { ForumSessionAssignmentsForm } from "./forum-session-assignments-form";
 
 interface GenericSectionFormProps {
   pageSlug: string;
   sectionKey: string;
   activeForumYear?: number;
+  onPreviewRefresh?: () => void;
   propsData: Record<string, unknown>;
   onChange: (key: string, value: unknown) => void;
 }
@@ -277,7 +279,7 @@ function RemoveItem({ label, onClick }: { label: string; onClick: () => void }) 
   );
 }
 
-export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange, activeForumYear = defaultForumYear }: GenericSectionFormProps) {
+export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange, activeForumYear = defaultForumYear, onPreviewRefresh }: GenericSectionFormProps) {
   const forumHero = pageSlug === "forum" && sectionKey === "hero";
   const forumCalendars = propsData.forumCalendars as Record<string, ForumEventDetails> | undefined;
   const currentForumYear = Number(propsData.activeForumYear ?? defaultForumYear);
@@ -302,12 +304,15 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange, 
   const chooseAward = pageSlug === "awards" && sectionKey === "hero";
   const newsDirectory = pageSlug === "news" && ["filter", "feed"].includes(sectionKey);
   const homeEvent = pageSlug === "home" && sectionKey === "event";
-  const usesCatalog = chooseArticle || chooseAward || projectDirectory || newsDirectory || Boolean(catalogLink);
+  const forumSpeakers = pageSlug === "forum" && sectionKey === "speakers";
+  const forumFaq = pageSlug === "forum" && sectionKey === "faq";
+  const usesCatalog = homeEvent || chooseArticle || chooseAward || projectDirectory || newsDirectory || Boolean(catalogLink);
+  const catalogInclude = homeEvent ? "forum-agenda" : forumSpeakers ? "forum-speaker-order" : isSessions ? "forum-sessions" : "";
 
   useEffect(() => {
     if (!usesCatalog || personnelSection) return;
     const controller = new AbortController();
-    const catalogUrl = isSessions ? "/api/catalog?include=forum-sessions" : "/api/catalog";
+    const catalogUrl = catalogInclude ? "/api/catalog?include=" + catalogInclude : "/api/catalog";
     fetch(catalogUrl, { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error("Catalog unavailable");
@@ -321,7 +326,7 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange, 
         if (!controller.signal.aborted) setCatalogError(true);
       });
     return () => controller.abort();
-  }, [usesCatalog, isSessions, personnelSection, catalogAttempt]);
+  }, [usesCatalog, catalogInclude, personnelSection, catalogAttempt]);
 
   const ids = Array.isArray(propsData.ids) ? propsData.ids.map(String) : [];
   const selected = (propsData as UniversalSectionProps).visibleIds;
@@ -329,11 +334,9 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange, 
   const stats = (Array.isArray(propsData.stats) ? propsData.stats : []) as StatItem[];
   const contactFaq = pageSlug === "contact" && sectionKey === "faq";
   const questions = (propsData as UniversalSectionProps).questions;
-  const rawCards = Array.isArray(propsData.cards)
-    ? propsData.cards as CardItem[]
-    : contactFaq
-      ? (questions ?? []).map(({ question, answer }) => ({ title: question, description: answer } as CardItem))
-      : [];
+  const rawCards = contactFaq && questions
+    ? questions.map(({ question, answer }) => ({ title: question, description: answer } as CardItem))
+    : Array.isArray(propsData.cards) ? propsData.cards as CardItem[] : [];
   const cards = isSessions ? rawCards.map((card, index) => ({
     ...card,
     id: card.id ?? `session-${index + 1}`,
@@ -352,6 +355,8 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange, 
     { ...groups[0], ...patch }, ...groups.slice(1),
   ]);
   const homeAgenda = groups[1];
+  const forumAgenda = catalog?.forumAgenda;
+  const homeSelections = (propsData as UniversalSectionProps).homeSessionIdsByYear ?? {};
   const updateAgenda = (patch: Partial<GroupItem>) => onChange("groups", [
     groups[0] ?? {}, { ...homeAgenda, ...patch }, ...groups.slice(2),
   ]);
@@ -614,9 +619,28 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange, 
                 setCatalogError(false);
                 setCatalogAttempt((attempt) => attempt + 1);
               }}>Tải lại danh sách</Button>
-            </div> : catalog ? <ForumSessionOrder section={propsData as UniversalSectionProps} year={activeForumYear} sessions={catalog.forumSessions ?? []} onChange={onChange} />
+            </div> : catalog ? <ForumSessionOrder
+              section={propsData as UniversalSectionProps}
+              year={activeForumYear}
+              sessions={catalog.forumSessions ?? []}
+              homeSessionIds={catalog.homeSessionIdsByYear?.[activeForumYear]}
+              onChange={onChange}
+              onAssigned={(id) => {
+                setCatalog((current) => current && ({
+                  ...current,
+                  forumSessions: current.forumSessions?.map((session) => session.id === id ? { ...session, editionYear: activeForumYear } : session),
+                }));
+                onPreviewRefresh?.();
+              }}
+            />
               : <p className="text-sm">Đang tải danh sách phiên…</p>
           ) : visibility}
+          {forumSpeakers && catalog && options && <SpeakerOrder
+            options={options}
+            visibleIds={selected ?? catalog.forumSpeakerOrder ?? []}
+            order={(propsData as UniversalSectionProps).speakerOrder ?? catalog.forumSpeakerOrder ?? []}
+            onChange={(order) => onChange("speakerOrder", order)}
+          />}
           <Link className="text-xs font-medium text-primary underline" href={`/admin/data?tab=${catalogLink.tab}`}>
             {catalogLink.label} trong Danh mục
           </Link>
@@ -712,7 +736,13 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange, 
         </EditorPanel>
       )}
 
-      {(!isSessions || (activeForumYear === defaultForumYear && cards.length > 0)) && (Array.isArray(propsData.cards) || contactFaq || resources || vision) && (
+      {forumFaq && <EditorPanel title="Câu hỏi dùng chung" icon={Layers}>
+        <p className="text-sm text-muted-foreground">Danh sách câu hỏi và câu trả lời được dùng chung với trang Liên hệ.</p>
+        <Link href="/admin/pages/contact?section=faq" className="text-sm font-semibold text-primary underline">
+          Sửa câu hỏi ở trang Liên hệ
+        </Link>
+      </EditorPanel>}
+      {!forumFaq && (!isSessions || (activeForumYear === defaultForumYear && cards.length > 0)) && (Array.isArray(propsData.cards) || contactFaq || resources || vision) && (
         <EditorPanel title={resources ? "Danh sách tài liệu" : vision ? "Các giá trị cốt lõi" : "Các ô nội dung"} icon={LayoutGrid} addLabel={resources ? "Thêm tài liệu" : vision ? "Thêm giá trị" : "Thêm ô nội dung"} onAdd={() => updateCards([...cards, {
           ...(isSessions ? { id: `session-${crypto.randomUUID()}` } : {}),
           ...(resources ? { category: "tham-luan", badge: "PDF", title: "Tài liệu mới" }
@@ -777,11 +807,26 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange, 
       {homeEvent && (
         <EditorPanel title="Chương trình các phiên nghị sự" icon={Layers}>
           <p className="text-sm text-muted-foreground">
-            Tên kỳ, chủ đề, lịch, địa điểm, quy mô và các phiên lấy từ trang Diễn đàn. Trang chủ hiển thị tối đa {homeSessionLimit} phiên theo thứ tự đã lưu.
+            Các phiên lấy từ kỳ đang hiển thị trên trang Diễn đàn. Mặc định Trang chủ dùng {homeSessionLimit} phiên đầu. Bật tùy chọn bên dưới để chọn thêm hoặc thay thế, thứ tự vẫn theo trang Diễn đàn.
           </p>
           <Link href="/admin/pages/forum?section=sessions" className="inline-block text-sm font-semibold text-primary underline">
             Sắp xếp phiên và chọn phiên hiển thị
           </Link>
+          {forumAgenda ? <CatalogVisibility
+            options={forumAgenda.sessions.map(({ id, title, date }) => ({ id, label: title, detail: date }))}
+            selected={homeSelections[forumAgenda.year]}
+            defaults={forumAgenda.sessions.slice(0, homeSessionLimit).map(({ id }) => id)}
+            error={catalogError}
+            onChange={(value) => {
+              const next = { ...homeSelections };
+              if (value == null) delete next[forumAgenda.year];
+              else next[forumAgenda.year] = value;
+              onChange("homeSessionIdsByYear", next);
+            }}
+          /> : catalogError ? <Button type="button" variant="outline" onClick={() => {
+            setCatalogError(false);
+            setCatalogAttempt((attempt) => attempt + 1);
+          }}>Tải lại danh sách phiên</Button> : <p className="text-sm text-muted-foreground">Đang tải các phiên…</p>}
           <ContentInput label="Tiêu đề chương trình" value={homeAgenda?.title ?? homeAgendaHeading.title} onChange={(title) => updateAgenda({ title })} />
           <ContentInput label="Mô tả chương trình" value={homeAgenda?.subtitle ?? homeAgendaHeading.subtitle} multiline onChange={(subtitle) => updateAgenda({ subtitle })} />
         </EditorPanel>
@@ -821,27 +866,6 @@ export function GenericSectionForm({ pageSlug, sectionKey, propsData, onChange, 
                 </div>
                 {group.description !== undefined && <ContentInput label="Mô tả nhóm" value={group.description} multiline onChange={(description) => update({ description })} />}
                 {pageSlug === "home" && sectionKey === "event" && index === 0 && <ImageField label="Ảnh minh họa" value={group.imageUrl ?? ""} onChange={(imageUrl) => update({ imageUrl })} />}
-                {pageSlug === "forum" && sectionKey === "timeline" && (
-                  <div className="space-y-2">
-                    {(group.cards ?? []).map((card, position) => {
-                      const updateSlot = (patch: Partial<CardItem>) => update({
-                        cards: group.cards?.map((item, slot) => slot === position ? { ...item, ...patch } : item),
-                      });
-                      return (
-                        <div key={position} className="grid gap-2 rounded-lg border border-border p-3 @sm:grid-cols-2">
-                          <ContentInput label="Hoạt động" value={card.title} onChange={(title) => updateSlot({ title })} />
-                          <ContentInput label="Giờ diễn ra" value={card.subtitle} onChange={(subtitle) => updateSlot({ subtitle })} />
-                          <ContentInput label="Địa điểm" value={card.subBadge} onChange={(subBadge) => updateSlot({ subBadge })} />
-                          <ContentInput label="Người phụ trách" value={card.note} onChange={(note) => updateSlot({ note })} />
-                          <RemoveItem label="Xóa hoạt động" onClick={() => update({ cards: group.cards?.filter((_, slot) => slot !== position) })} />
-                        </div>
-                      );
-                    })}
-                    <Button type="button" size="sm" variant="outline" onClick={() => update({ cards: [...(group.cards ?? []), { title: "", subtitle: "" }] })}>
-                      Thêm hoạt động
-                    </Button>
-                  </div>
-                )}
                 {pageSlug === "home" && sectionKey === "showcase" && group.actions?.map((action, position) => (
                   <IconPicker key={position} label={`Biểu tượng nút ${action.label}`} value={action.icon} onChange={(icon) => update({
                     actions: group.actions?.map((item, current) => current === position ? { ...item, icon } : item),

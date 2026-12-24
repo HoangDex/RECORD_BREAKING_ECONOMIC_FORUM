@@ -1,7 +1,8 @@
 import type { StandardApiResponse } from "@/lib/api-response";
+import { postUpload } from "./post-upload";
 import { isVideoFormat, videoUploadLimit, type VideoUploadAuthorization } from "./video-upload";
 
-export async function uploadCmsVideo(file: File, signal?: AbortSignal): Promise<string> {
+export async function uploadCmsVideo(file: File, signal?: AbortSignal, onProgress?: (percent: number) => void): Promise<string> {
   if (!isVideoFormat(file.type) || !file.size) throw new Error("Hãy chọn video MP4 hoặc WebM.");
   if (file.size > videoUploadLimit) throw new Error("Video phải nhỏ hơn hoặc bằng 50 MB.");
 
@@ -23,11 +24,10 @@ export async function uploadCmsVideo(file: File, signal?: AbortSignal): Promise<
   for (const [name, value] of Object.entries(fields)) body.set(name, value);
   body.set("file", file);
 
-  const response = await fetch(uploadUrl, { method: "POST", body, signal });
-  const uploaded = await response.json().catch(() => null);
+  const { ok, data: uploaded } = await postUpload<{ secure_url?: string; resource_type?: string }>(uploadUrl, body, signal, onProgress);
   const url = uploaded?.secure_url;
   if (
-    !response.ok ||
+    !ok ||
     uploaded?.resource_type !== "video" ||
     typeof url !== "string" ||
     !url.startsWith(deliveryPrefix)

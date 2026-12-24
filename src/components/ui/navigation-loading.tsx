@@ -24,8 +24,13 @@ export function NavigationLoadingProvider({ children }: { children: ReactNode })
   }, []);
 
   const track = useCallback(() => {
+    let finished = false;
     setPendingCount((count) => count + 1);
-    return () => setPendingCount((count) => count - 1);
+    return () => {
+      if (finished) return;
+      finished = true;
+      setPendingCount((count) => Math.max(0, count - 1));
+    };
   }, []);
 
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -38,11 +43,18 @@ export function NavigationLoadingProvider({ children }: { children: ReactNode })
       {visible && (
         <div
           data-navigation-pending
-          className="fixed inset-0 z-[120] grid touch-none place-items-center overscroll-contain bg-foreground/30 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-[120] grid touch-none place-items-center overscroll-contain bg-background/65 p-4 backdrop-blur-sm"
         >
-          <div role="status" className="flex min-w-44 flex-col items-center gap-3 rounded-2xl border border-border bg-card px-6 py-5 text-center text-sm font-semibold text-brand-primary-text shadow-xl">
-            <LoadingSpinner className="size-9" />
-            <span>{document.documentElement.lang === "en" ? "Loading…" : "Đang tải…"}</span>
+          <div role="status" className="w-full max-w-64 rounded-2xl border border-brand-divider bg-card px-5 py-4 shadow-xl">
+            <div className="flex items-center gap-3 text-sm font-semibold text-brand-primary-text">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10">
+                <LoadingSpinner className="size-6" />
+              </span>
+              <span>{document.documentElement.lang === "en" ? "Loading…" : "Đang tải…"}</span>
+            </div>
+            <div aria-hidden className="mt-4 h-1 overflow-hidden rounded-full bg-primary/10">
+              <div className="h-full w-2/3 rounded-full bg-primary motion-safe:animate-pulse" />
+            </div>
           </div>
         </div>
       )}

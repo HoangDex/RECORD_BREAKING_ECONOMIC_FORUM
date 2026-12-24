@@ -6,8 +6,8 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePublicContent } from "@/lib/public-content-cache";
 import { createAdvertisementSchema, updateAdvertisementSchema } from "../schemas/news-advertisements.schema";
 
-function refreshAdvertisements() {
-  revalidatePublicContent();
+async function refreshAdvertisements() {
+  await revalidatePublicContent();
   revalidatePath("/admin/data");
   revalidatePath("/admin/data/news/[id]", "page");
   revalidatePath("/admin/data/news/new");
@@ -40,7 +40,7 @@ export async function saveAdvertisementAction(id: string | null, input: unknown)
     return { success: false, error: "Chưa lưu được quảng cáo. Hãy thử lại." };
   }
 
-  refreshAdvertisements();
+  await refreshAdvertisements();
   return { success: true };
 }
 
@@ -54,6 +54,6 @@ export async function deleteAdvertisementAction(id: string) {
     return { success: false, error: "Chưa xóa được quảng cáo. Hãy thử lại." };
   }
 
-  refreshAdvertisements();
+  await refreshAdvertisements();
   return { success: true };
 }

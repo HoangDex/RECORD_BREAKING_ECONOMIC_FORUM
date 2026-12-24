@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
       return apiValidationError(validation.error);
     }
     const created = await masterDataRepository.createNews(validation.data);
-    revalidatePublicContent();
+    await revalidatePublicContent();
     return apiSuccess(created, {
       statusCode: 201,
       message: "Tạo bài viết tin tức mới thành công",
