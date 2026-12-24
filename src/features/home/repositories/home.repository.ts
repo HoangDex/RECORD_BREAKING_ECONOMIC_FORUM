@@ -216,11 +216,15 @@ export class HomeRepository implements IHomeRepository {
           ? pillarCards.map((c, idx) => ({
               id: `pillar_${idx + 1}`,
               orderNumber: (c.badge || `0${idx + 1}`).replace(/[^0-9]/g, "") || `0${idx + 1}`,
-              title: c.title || "",
-              subtitle: c.subtitle || "",
-              description: c.description || "",
+              badge: c.badge,
+              title: c.title ?? "",
+              subtitle: c.subtitle ?? "",
+              description: c.description ?? "",
               iconName: c.icon || "BookOpen",
               imageUrl: c.imageUrl,
+              note: c.note,
+              actionLabel: c.actionLabel,
+              href: c.href,
             }))
           : fallbackHomePageData.pillars;
 
@@ -257,15 +261,16 @@ export class HomeRepository implements IHomeRepository {
           metrics: parsedMetrics,
         },
         quickIntro: {
-          badge: pillarsSec.badge || "ĐỊNH VỊ DIỄN ĐÀN",
-          title:
-            pillarsSec.title || "Không Gian Đối Thoại & Chuyển Hóa Nguồn Lực Di Sản",
-          content: pillarsSec.description || fallbackHomePageData.quickIntro.content,
-          actionIcon: pillarsSec.actions?.[0]?.icon,
+          badge: pillarsSec.badge ?? fallbackHomePageData.quickIntro.badge,
+          title: pillarsSec.title ?? fallbackHomePageData.quickIntro.title,
+          content: pillarsSec.description ?? fallbackHomePageData.quickIntro.content,
+          subContent: pillarsSec.quote ?? fallbackHomePageData.quickIntro.subContent,
+          pillarsBadge: pillarsSec.subBadge ?? fallbackHomePageData.quickIntro.pillarsBadge,
+          pillarsSubtitle: pillarsSec.subtitle ?? fallbackHomePageData.quickIntro.pillarsSubtitle,
+          actions: pillarsSec.actions ?? fallbackHomePageData.quickIntro.actions,
           introMediaType: pillarsSec.introMediaType,
           imageUrl: pillarsSec.imageUrl,
           videoUrl: pillarsSec.videoUrl,
-          subContent: pillarsSec.quote || fallbackHomePageData.quickIntro.subContent,
         },
         pillars: resolvedPillars,
         activeEvent,

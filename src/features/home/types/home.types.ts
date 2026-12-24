@@ -3,7 +3,7 @@
  * Định vị điểm vào chính, kỳ diễn đàn đang diễn ra và ba tuyến chuyển đổi: tham dự, đề cử, hợp tác
  */
 
-import type { GroupItem } from "@/features/pages/types/page.types";
+import type { ActionItem, GroupItem } from "@/features/pages/types/page.types";
 import type { IntroMediaType } from "../data/intro-media";
 
 export interface HomeHeroMetric {
@@ -43,21 +43,27 @@ export interface QuickIntro {
   introMediaType?: IntroMediaType;
   imageUrl?: string;
   videoUrl?: string;
-  title?: string;
-  badge?: string;
+  title: string;
+  badge: string;
   content: string;
   subContent: string;
-  actionIcon?: string;
+  pillarsBadge: string;
+  pillarsSubtitle: string;
+  actions: ActionItem[];
 }
 
 export interface Pillar {
   id: string;
   orderNumber: string;
+  badge?: string;
   title: string;
   subtitle: string;
   description: string;
   iconName: string;
   imageUrl?: string;
+  note?: string;
+  actionLabel?: string;
+  href?: string;
 }
 
 export interface EventSpeaker {

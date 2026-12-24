@@ -447,6 +447,8 @@ export const STATIC_VI_TO_EN_DICTIONARY: Record<string, string> = {
   "Tìm bài viết": "Find Articles",
   "Video nền: Non nước Di sản": "Background Video: Vietnam’s Heritage",
   "Video giới thiệu": "Introductory video",
+  "Xem video toàn màn hình": "Watch video in full screen",
+  "Đóng video": "Close video",
   "Chân dung": "Portrait of",
   "Xem hồ sơ": "View profile",
   "Xem hồ sơ chi tiết": "View full profile",

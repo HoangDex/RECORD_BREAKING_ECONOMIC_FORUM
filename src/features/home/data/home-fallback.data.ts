@@ -39,6 +39,11 @@ const fallbackContent: HomePageData = {
   },
 
   quickIntro: {
+    badge: "ĐỊNH VỊ DIỄN ĐÀN",
+    title: "Không Gian Đối Thoại & Chuyển Hóa Nguồn Lực Di Sản",
+    pillarsBadge: "NỀN TẢNG HÀNH ĐỘNG",
+    pillarsSubtitle: "05 Trụ Cột Chiến Lược",
+    actions: [{ label: "Tìm hiểu tôn chỉ & cơ cấu tổ chức", href: "/about" }],
     content:
       "Diễn đàn Kinh tế Di sản là không gian đối thoại liên ngành giữa nhà khoa học, nhà quản lý, doanh nghiệp và cộng đồng. Thông qua nghiên cứu, trao đổi chính sách, kết nối hợp tác và triển khai mô hình thực tiễn, Diễn đàn góp phần chuyển hóa nguồn lực di sản thành giá trị kinh tế, văn hóa và xã hội có trách nhiệm.",
     subContent:

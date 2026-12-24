@@ -12,8 +12,8 @@ const pages = [
 ];
 
 async function openSection(page: Page, slug: string, section: string) {
-  await page.goto(`/admin/pages/${slug}`);
-  await page.getByLabel("Vị trí trên trang").selectOption(section);
+  await page.goto(`/admin/pages/${slug}?section=${encodeURIComponent(section)}`, { waitUntil: "domcontentloaded" });
+  await expect(page.getByLabel("Vị trí trên trang")).toHaveValue(section);
   return page.frameLocator("#cms-section-preview iframe");
 }
 
@@ -88,6 +88,26 @@ test("ảnh và video giới thiệu đồng bộ với bản xem trước và T
     await site.goto("/", { waitUntil: "domcontentloaded" });
     const introduction = site.locator("section").filter({ has: site.getByRole("heading", { name: /Không Gian Đối Thoại/ }) });
     await expect(introduction.locator("video")).toHaveAttribute("src", videoUrl);
+    const openVideo = introduction.getByRole("button", { name: "Xem video toàn màn hình" });
+    const player = site.getByRole("dialog", { name: "Video giới thiệu" });
+    await expect(introduction.locator("video")).toHaveJSProperty("muted", true);
+    await openVideo.click();
+    await expect(player).toBeVisible();
+    await expect(player.locator("video")).toHaveJSProperty("muted", false);
+    await expect(player.locator("video")).toHaveJSProperty("controls", true);
+    await expect(player.locator("video")).toHaveJSProperty("paused", false);
+    await expect.poll(() => site.evaluate(() => Boolean(document.fullscreenElement))).toBe(true);
+    await player.getByRole("button", { name: "Đóng video" }).click();
+    await expect(player).toHaveCount(0);
+    await expect(introduction.locator("video")).toHaveJSProperty("muted", true);
+
+    await site.evaluate(() => Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: false }));
+    await openVideo.click();
+    await expect(player).toBeVisible();
+    await expect(player.locator("video")).toHaveJSProperty("muted", false);
+    await site.keyboard.press("Escape");
+    await expect(player).toHaveCount(0);
+
 
     await mode.selectOption("image");
     await expect(page.getByLabel("Ảnh giới thiệu")).toHaveValue(imageUrl);
@@ -102,6 +122,61 @@ test("ảnh và video giới thiệu đồng bộ với bản xem trước và T
     await videoInput.fill(originalVideo);
     await posterInput.fill(originalImage);
     await mode.selectOption(originalMode);
+    await saveSection(page);
+    await site.close();
+  }
+});
+
+test("Giới thiệu và các trụ cột dùng đúng nội dung CMS đã nhập", async ({ page, context }) => {
+  const preview = await openSection(page, "home", "pillars");
+  const actions = page.locator("section").filter({ has: page.getByRole("heading", { name: "Nút bấm", exact: true }) });
+  const card = page.locator("section").filter({ has: page.getByRole("heading", { name: "Các ô nội dung", exact: true }) }).locator("details").first();
+  const actionName = "Đọc giới thiệu từ CMS";
+  const actionHref = "/about#tam-nhin-su-menh";
+  const title = "Không gian kết nối từ CMS";
+  const subtitle = "Trụ cột chiến lược từ CMS";
+  const updates = [
+    [page.getByLabel("Tiêu đề hiển thị"), title],
+    [page.getByLabel("Dòng chữ dưới tiêu đề", { exact: true }).first(), subtitle],
+    [page.getByLabel("Dòng chữ nhỏ phía trên tiêu đề"), "Giới thiệu từ CMS"],
+    [page.getByLabel("Dòng chữ nhấn mạnh"), "Nền tảng từ CMS"],
+    [actions.getByLabel("Chữ trên nút"), actionName],
+    [actions.getByLabel("Đường dẫn khi bấm nút"), actionHref],
+    [card.getByLabel("Dòng chữ nhỏ", { exact: true }), "Trụ cột nghiên cứu 01"],
+    [card.getByLabel("Ghi chú"), "Ghi chú của trụ cột từ CMS"],
+  ] as const;
+  const originals = await Promise.all(updates.map(([field]) => field.inputValue()));
+  const site = await context.newPage();
+  const section = site.locator("section").filter({ has: site.getByRole("heading", { name: title, exact: true }) });
+
+  try {
+    for (const [field, value] of updates) await field.fill(value);
+
+    await expect(preview.getByRole("heading", { name: title, exact: true })).toBeVisible();
+    await expect(preview.getByRole("link", { name: actionName, exact: true })).toHaveAttribute("href", actionHref);
+    for (const [, value] of [updates[1], updates[2], updates[3], updates[6], updates[7]]) {
+      await expect(preview.getByText(value, { exact: true })).toBeAttached();
+    }
+
+    await saveSection(page);
+    await site.goto("/");
+    await expect(section).toBeVisible();
+    await expect(section.getByRole("link", { name: actionName, exact: true })).toHaveAttribute("href", actionHref);
+    for (const [, value] of [updates[1], updates[2], updates[3], updates[6], updates[7]]) {
+      await expect(section.getByText(value, { exact: true })).toBeAttached();
+    }
+
+    await updates[1][0].clear();
+    await updates[4][0].clear();
+    await expect(preview.getByText(subtitle, { exact: true })).toHaveCount(0);
+    await expect(preview.getByRole("link", { name: actionName, exact: true })).toHaveCount(0);
+    await saveSection(page);
+    await site.reload();
+    await expect(section).toBeVisible();
+    await expect(section.getByText("05 Trụ Cột Chiến Lược", { exact: true })).toHaveCount(0);
+    await expect(section.getByRole("link", { name: /Tìm hiểu tôn chỉ|Đọc giới thiệu từ CMS/ })).toHaveCount(0);
+  } finally {
+    for (const [index, [field]] of updates.entries()) await field.fill(originals[index]);
     await saveSection(page);
     await site.close();
   }
