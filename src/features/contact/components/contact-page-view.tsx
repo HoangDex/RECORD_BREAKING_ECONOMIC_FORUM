@@ -27,7 +27,7 @@ export function ContactPageView({ data, sections, previewSection, heroImage }: C
     ? previewSection === key
     : sections?.find(({ id }) => id === key)?.isVisible !== false;
   const showInfo = isVisible("info");
-  const showFaq = isVisible("faq");
+  const showFaq = isVisible("faq") && data.faqs.length > 0;
   const showForm = isVisible("form");
   const showSidebar = showInfo || showFaq;
   const previewDetails = previewSection === "info" || previewSection === "faq" || previewSection === "form";
@@ -62,8 +62,7 @@ export function ContactPageView({ data, sections, previewSection, heroImage }: C
         data-cms-preview-block={previewDetails ? "" : undefined}
         className="container mx-auto max-w-7xl px-4 py-10 sm:px-8 sm:py-16"
       >
-        {/* 2-Column Grid (Desktop 12 cols: Left 5 cols, Right 7 cols) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 xl:gap-8">
           {showSidebar && (
             <FadeIn
               direction="right"
@@ -75,6 +74,7 @@ export function ContactPageView({ data, sections, previewSection, heroImage }: C
                 faqs={data.faqs}
                 showInfo={showInfo}
                 showFaq={showFaq}
+                compactFaq={showForm}
               />
             </FadeIn>
           )}

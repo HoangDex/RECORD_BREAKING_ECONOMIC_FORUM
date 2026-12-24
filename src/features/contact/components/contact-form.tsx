@@ -176,7 +176,7 @@ export function ContactForm({ formConfig = DEFAULT_CONTACT_FORM_CONFIG }: Contac
       <form
         id={contactFormAnchor}
         onSubmit={handleSubmit}
-        className="scroll-mt-28 p-6 sm:p-8 bg-card rounded-3xl border border-brand-divider shadow-xs space-y-5"
+        className="scroll-mt-28 space-y-5 rounded-2xl border border-brand-divider bg-card p-5 shadow-xs sm:p-6"
       >
         <div className="space-y-1">
           <h3 className="text-xl font-bold text-brand-primary-text">
