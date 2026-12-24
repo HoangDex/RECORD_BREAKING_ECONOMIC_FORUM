@@ -14,7 +14,8 @@ import {
   findContactRequestOption,
 } from "../src/features/contact/data/contact-request-types";
 import { forumEventDetailsSchema, getForumDates, emptyForumCalendar } from "../src/features/forum/data/forum-event-details";
-import { buildForumProgram } from "../src/features/forum/data/forum-program";
+import { buildForumProgram, updateLegacyForumSchedule } from "../src/features/forum/data/forum-program";
+import { groupTimelineSessions, timelineClock, timelineDate } from "../src/features/forum/data/forum-timeline";
 import { homeAgendaSessions } from "../src/features/home/data/home-event-agenda";
 import { createForumSessionSchema } from "../src/features/forum/schemas/forum-session.schema";
 import { mapAwardsPropsToPageData } from "../src/features/awards/data/awards-mapper";
@@ -150,11 +151,40 @@ test("Trang chủ lấy đúng bốn phiên đầu đã sắp xếp, cùng kỳ 
   assert.deepEqual(home.map(({ id }) => id), ["5", "1", "2", "0"]);
   assert.equal(home[0].time, sessions[0].timeRange);
   assert.deepEqual(homeAgendaSessions([]), []);
+  assert.deepEqual(homeAgendaSessions(sessions, []).map(({ id }) => id), []);
+  assert.deepEqual(homeAgendaSessions(sessions, ["4", "1", "missing", "5", "2", "0"]).map(({ id }) => id), ["5", "1", "2", "0", "4"]);
   assert.equal(sessions[0].title, "Tên 5");
   assert.equal(sessions[0].speakers[0].name, "An");
   assert.deepEqual(buildForumProgram(section, [], [], records, null, 2027).sessions.map(({ id }) => id), ["6"]);
   assert.equal(buildForumProgram({ cards: [], visibleIds: [] }, [], [], records).sessions.length, 0);
   assert.deepEqual(buildForumProgram({ cards: [], visibleIds: ["4", "2"] }, [], [], records).sessions.map(({ id }) => id), ["4", "2"]);
+});
+
+test("lịch trình chọn đúng phiên, nhóm theo ngày và sắp theo giờ thực", () => {
+  const sessions = [
+    { id: "afternoon", date: "Ngày 09/11/2026", timeRange: "14:00 – 16:00" },
+    { id: "later", date: "2026-12-01", timeRange: "08:00" },
+    { id: "morning", date: "9/11/2026", timeRange: "8h30 - 10h" },
+    { id: "unscheduled", date: "", timeRange: "" },
+  ];
+  assert.equal(timelineDate("31/11/2026"), "");
+  assert.deepEqual(timelineClock("8h30 - 10h"), { start: "08:30", end: "10:00" });
+  assert.deepEqual(groupTimelineSessions(sessions).map(({ date, sessions }) => [date, sessions.map(({ id }) => id)]), [
+    ["2026-11-09", ["morning", "afternoon"]], ["2026-12-01", ["later"]], ["", ["unscheduled"]],
+  ]);
+  assert.deepEqual(groupTimelineSessions(sessions, ["afternoon", "morning", "absent"])[0].sessions.map(({ id }) => id), ["morning", "afternoon"]);
+  assert.deepEqual(groupTimelineSessions(sessions, []), []);
+});
+
+test("đổi giờ trong lịch trình cập nhật đúng phiên cũ và giữ nội dung khác", () => {
+  const section = { cards: [{ title: "Phiên thử", subBadge: "Phòng A", note: "Chủ tọa", ids: ["99"] }] };
+  const patch = updateLegacyForumSchedule(section, "session-1", "21/11/2026", "15:15 – 16:20");
+  assert.deepEqual(patch?.cards?.[0], { ...section.cards[0], subtitle: "15:15 – 16:20 | Ngày 21/11/2026" });
+  const { sessions } = buildForumProgram({ ...section, ...patch }, [], []);
+  assert.equal(sessions[0].date, "21/11/2026");
+  assert.equal(sessions[0].timeRange, "15:15 – 16:20");
+  assert.equal(sessions[0].room, "Phòng A");
+  assert.equal(updateLegacyForumSchedule(section, "absent", "21/11/2026", "15:15"), null);
 });
 
 test("phiên diễn đàn lưu được khi chưa gắn kỳ hoặc diễn giả", () => {

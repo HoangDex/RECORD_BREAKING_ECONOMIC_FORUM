@@ -67,6 +67,10 @@ test("ảnh và video giới thiệu đồng bộ với bản xem trước và T
   const originalImage = await posterInput.inputValue();
   const imageUrl = "/images/brand/ref-mark.png";
   const videoUrl = "https://res.cloudinary.com/hef-cms-e2e/video/upload/intro-test.mp4";
+  await context.route(videoUrl, (route) => route.fulfill({
+    path: "public/videos/ninh-binh-intro.mp4",
+    contentType: "video/mp4",
+  }));
   await page.route("https://api.cloudinary.com/v1_1/hef-cms-e2e/video/upload", (route) => route.fulfill({
     headers: { "Access-Control-Allow-Origin": "*" },
     json: { resource_type: "video", secure_url: videoUrl },
@@ -134,6 +138,51 @@ test("Trang chủ và bản xem trước mở đúng phiên của Diễn đàn",
   if (ids.length > 1) {
     await ordered.getByRole("button", { name: /^Đưa xuống/ }).first().click();
     await expect(preview.locator("#cac-phien article").first()).toHaveAttribute("id", ids[1]);
+  }
+});
+
+test("giữ tiêu đề phiên đã nhập và gắn phiên còn thiếu từ Danh mục", async ({ page, context }) => {
+  const sectionPath = "/api/forum/sessions";
+  const previous = await page.request.get(sectionPath);
+  expect(previous.ok()).toBeTruthy();
+  const { title: savedTitle, subtitle: savedSubtitle } = (await previous.json()).data.props;
+  const title = "08 Phiên nghị sự kiểm thử";
+  const subtitle = "Lịch phiên hiển thị theo CMS";
+  const session = "Phiên chưa gắn kỳ kiểm thử";
+  const site = await context.newPage();
+
+  const dialog = await addRecord(page, "forum-sessions", "phiên diễn đàn");
+  await field(dialog, "title").fill(session);
+  await saveRecord(dialog);
+  try {
+    await site.goto("/forum");
+    const articles = site.locator("#cac-phien article");
+    await expect(articles.filter({ hasText: session })).toHaveCount(0);
+
+    await page.goto("/admin/pages/forum?section=sessions");
+    const unassigned = page.getByRole("list", { name: "Phiên chưa gắn kỳ" }).getByRole("listitem").filter({ hasText: session });
+    const ordered = page.getByRole("list", { name: "Thứ tự phiên" });
+    const preview = page.frameLocator("#cms-section-preview iframe").locator("#cac-phien");
+    await expect(unassigned).toBeVisible();
+    await expect(ordered.getByText(session, { exact: true })).toHaveCount(0);
+    await page.getByLabel("Tiêu đề hiển thị", { exact: false }).fill(title);
+    await page.getByLabel("Dòng chữ dưới tiêu đề").fill(subtitle);
+    await expect(preview.getByRole("heading", { name: title, exact: true })).toBeVisible();
+    await saveSection(page);
+
+    await unassigned.getByRole("button", { name: /Gắn vào kỳ/ }).click();
+    await expect(unassigned).toHaveCount(0);
+    await expect(ordered.getByText(session, { exact: true })).toBeVisible();
+    await expect(preview.locator("article").filter({ hasText: session })).toBeVisible();
+    await site.reload();
+    await expect(site.locator("#cac-phien").getByRole("heading", { name: title, exact: true })).toBeVisible();
+    await expect(site.locator("#cac-phien").getByText(subtitle, { exact: true })).toBeVisible();
+    await expect(articles.filter({ hasText: session })).toBeVisible();
+  } finally {
+    await patchSection(page, sectionPath, { title: savedTitle ?? "", subtitle: savedSubtitle ?? "" });
+    await page.goto("/admin/data?tab=forum-sessions");
+    await deleteRecord(page, session);
+    await site.close();
   }
 });
 
@@ -502,55 +551,174 @@ test("cân hàng thẻ nhân sự theo chiều rộng bản xem trước và web
   }
 });
 
-for (const { slug, path } of pages.filter(({ slug }) => ["contact", "forum"].includes(slug))) {
-  test(`${slug} thêm, sửa và xóa câu hỏi trong CMS`, async ({ page, context }) => {
-    const preview = await openSection(page, slug, "faq");
-    const publicPage = await context.newPage();
-    const title = `Câu hỏi kiểm thử ${slug}`;
-    const answer = "Nội dung trả lời đã chỉnh sửa";
-    const added = page.locator("details").filter({ hasText: "Tiêu đề thẻ mới" });
-    const cards = page.getByRole("button", { name: "Thêm ô nội dung", exact: true });
-    await cards.click();
-    await added.locator("summary").click();
-    await added.locator("textarea").fill(answer);
-    await added.getByLabel("Tiêu đề", { exact: true }).fill(title);
-    const question = { name: title, exact: false };
-    const role = slug === "forum" ? "button" : "heading";
-    await expect(preview.getByRole(role, question)).toBeVisible();
-    await saveSection(page);
-    await publicPage.goto(path);
-    if (slug === "forum") await publicPage.getByRole(role, question).click();
-    await expect(publicPage.getByText(answer, { exact: true })).toBeVisible();
+test("FAQ Liên hệ cập nhật tự động trên Diễn đàn đang mở", async ({ page, context }) => {
+  const forum = await context.newPage();
+  await forum.goto("/forum");
+  const preview = await openSection(page, "contact", "faq");
+  const title = "Câu hỏi kiểm thử dùng chung";
+  const answer = "Nội dung câu trả lời dùng chung";
+  const added = page.locator("details").filter({ hasText: "Tiêu đề thẻ mới" });
+  await page.getByRole("button", { name: "Thêm ô nội dung", exact: true }).click();
+  await added.locator("summary").click();
+  await added.locator("textarea").fill(answer);
+  await added.getByLabel("Tiêu đề", { exact: true }).fill(title);
+  await expect(preview.getByRole("heading", { name: title })).toBeVisible();
+  await saveSection(page);
 
+  await forum.bringToFront();
+  const question = forum.locator("#faq").getByRole("button", { name: title });
+  try {
+    await expect(question).toBeVisible({ timeout: 40_000 });
+    await question.click();
+    await expect(forum.locator("#faq").getByText(answer, { exact: true })).toBeVisible();
+    await expect(forum.getByText("Nội dung đã cập nhật", { exact: true })).toBeVisible();
+  } finally {
     const saved = page.locator("details").filter({ hasText: title });
     const remove = saved.getByRole("button", { name: "Xóa ô nội dung", exact: true });
     if (!(await remove.isVisible())) await saved.locator("summary").click();
     await remove.click();
     await saveSection(page);
-    await publicPage.reload();
-    await expect(publicPage.getByRole(role, question)).toHaveCount(0);
-    await publicPage.close();
-  });
-}
+  }
+  await expect(question).toHaveCount(0, { timeout: 40_000 });
+  await forum.close();
+});
 
-test("thêm và xóa mốc lịch trình Diễn đàn trong bản xem trước và trên web", async ({ page, context }) => {
-  const preview = await openSection(page, "forum", "timeline");
-  const title = "Hoạt động lịch trình kiểm thử";
-  const add = page.getByRole("button", { name: "Thêm hoạt động", exact: true }).first();
-  const group = add.locator("..");
-  await add.click();
-  await group.getByRole("textbox", { name: "Hoạt động", exact: true }).last().fill(title);
-  await group.getByRole("textbox", { name: "Giờ diễn ra", exact: true }).last().fill("16:00 - 16:30");
-  await expect(preview.getByRole("heading", { name: title, exact: true })).toBeVisible();
-  await saveSection(page);
+test("nội dung toast cập nhật website có thể sửa trong CMS", async ({ page, context }) => {
   const site = await context.newPage();
-  await site.goto("/forum/2026");
-  await expect(site.getByRole("heading", { name: title, exact: true })).toBeVisible();
-  await group.getByRole("button", { name: "Xóa hoạt động", exact: true }).last().click();
-  await saveSection(page);
-  await site.reload();
-  await expect(site.getByRole("heading", { name: title, exact: true })).toHaveCount(0);
-  await site.close();
+  await site.goto("/");
+  await site.waitForResponse((response) => response.url().endsWith("/api/content-revision") && response.ok(), { timeout: 35_000 });
+  await page.goto("/admin/settings");
+  await page.getByRole("tab", { name: "Thông báo cập nhật" }).click();
+  const enabled = page.getByRole("checkbox", { name: "Hiện thông báo trên website" });
+  const title = page.getByRole("textbox", { name: "Tiêu đề thông báo" });
+  const message = page.getByRole("textbox", { name: "Nội dung thông báo" });
+  const previous = { enabled: await enabled.isChecked(), title: await title.inputValue(), message: await message.inputValue() };
+
+  async function save() {
+    await page.getByRole("button", { name: "Lưu cấu hình", exact: true }).click();
+    await expect(page.getByText("Đã lưu thay đổi", { exact: true })).toBeVisible();
+  }
+
+  try {
+    await enabled.check();
+    await title.fill("Thông báo kiểm thử REF");
+    await message.fill("Nội dung toast chỉnh từ CMS");
+    await save();
+    await site.bringToFront();
+    await expect(site.getByText("Thông báo kiểm thử REF", { exact: true })).toBeVisible({ timeout: 40_000 });
+    await expect(site.getByText("Nội dung toast chỉnh từ CMS", { exact: true })).toBeVisible();
+
+    await enabled.uncheck();
+    await save();
+    const settings = (await (await page.request.get("/api/site-settings")).json()).data;
+    expect(settings.updateToast.enabled).toBe(false);
+  } finally {
+    await enabled.setChecked(previous.enabled);
+    await title.fill(previous.title);
+    await message.fill(previous.message);
+    await save();
+    await site.close();
+  }
+});
+
+test("chọn thứ tự diễn giả và các phiên hiển thị của Trang chủ", async ({ page, context }) => {
+  const site = await context.newPage();
+  const speakersPath = "/api/forum/speakers";
+  const eventPath = "/api/home/event";
+  const oldSpeakers = (await (await page.request.get(speakersPath)).json()).data.props;
+  const oldEvent = (await (await page.request.get(eventPath)).json()).data.props;
+
+  try {
+    const speakers = await openSection(page, "forum", "speakers");
+    const order = page.getByRole("list", { name: "Thứ tự diễn giả" });
+    await expect(order.getByRole("combobox").first()).toBeVisible();
+    const secondSpeaker = order.getByRole("listitem").nth(1);
+    const label = await secondSpeaker.locator("span").last().innerText();
+    await secondSpeaker.getByRole("combobox").selectOption("1");
+    await expect(speakers.locator("#dien-gia li").first()).toContainText(label);
+    await saveSection(page);
+    await site.goto("/forum");
+    await expect(site.locator("#dien-gia li").first()).toContainText(label);
+    const collapsed = site.locator("#cac-phien article").filter({ has: site.locator('h3 button[aria-expanded="false"]') }).first();
+    await expect(collapsed.getByRole("heading", { name: /Diễn Giả Tham Luận/ })).toBeVisible();
+
+    const event = await openSection(page, "home", "event");
+    const program = page.getByRole("heading", { name: "Chương trình các phiên nghị sự", exact: true }).locator("../..");
+    await program.getByRole("checkbox", { name: "Tự chọn mục hiển thị" }).check();
+    const picks = program.getByRole("group", { name: "Nội dung hiển thị" }).getByRole("checkbox");
+    const count = await picks.count();
+    expect(count).toBeGreaterThan(0);
+    for (const option of await picks.all()) await option.check();
+    await expect(event.locator("#phien-noi-bat article")).toHaveCount(count);
+    await saveSection(page);
+    await site.goto("/");
+    await expect(site.locator("#phien-noi-bat article")).toHaveCount(count);
+  } finally {
+    await patchSection(page, speakersPath, { speakerOrder: oldSpeakers.speakerOrder ?? [] });
+    await patchSection(page, eventPath, { homeSessionIdsByYear: oldEvent.homeSessionIdsByYear ?? {} });
+    await site.close();
+  }
+});
+
+test("lịch trình chọn theo ngày, đổi giờ phiên và mở đúng phiên trên web", async ({ page, context }) => {
+  const path = "/api/forum/timeline";
+  const response = await page.request.get(path);
+  expect(response.ok()).toBeTruthy();
+  const { timelineSessionIdsByYear } = (await response.json()).data.props;
+  const title = "Phiên lịch trình kiểm thử";
+  const site = await context.newPage();
+
+  const dialog = await addRecord(page, "forum-sessions", "phiên diễn đàn");
+  await field(dialog, "title").fill(title);
+  await field(dialog, "editionYear").selectOption("2026");
+  await field(dialog, "date").fill("2026-11-18");
+  await field(dialog, "timeRange").fill("13:00 – 14:00");
+  await saveRecord(dialog);
+  try {
+    const preview = await openSection(page, "forum", "timeline");
+    const previewTimeline = preview.locator("#timeline");
+    const row = page.getByRole("listitem").filter({ has: page.getByRole("checkbox", { name: new RegExp(title) }) });
+    await expect(row).toBeVisible();
+
+    const clear = page.getByRole("button", { name: "Bỏ chọn hết", exact: true });
+    await clear.click();
+    await page.getByRole("checkbox", { name: "Chọn cả ngày 18/11/2026", exact: true }).check();
+    await expect(previewTimeline.locator("[data-timeline-day]")).toHaveCount(1);
+    await expect(previewTimeline.locator('[data-timeline-day="2026-11-18"]').getByRole("link", { name: title })).toBeVisible();
+    await clear.click();
+    await row.getByRole("checkbox").check();
+
+    await row.getByRole("button", { name: "Chỉnh ngày giờ", exact: true }).click();
+    await row.getByLabel("Ngày diễn ra", { exact: true }).fill("2026-11-21");
+    await row.getByLabel("Giờ bắt đầu", { exact: true }).fill("15:15");
+    await row.getByLabel("Giờ kết thúc", { exact: true }).fill("16:20");
+    await row.getByRole("button", { name: "Lưu ngày giờ", exact: true }).click();
+    const movedPreview = previewTimeline.locator('[data-timeline-day="2026-11-21"]');
+    await expect(movedPreview.getByRole("link", { name: title })).toBeVisible();
+    await expect(movedPreview.getByText("15:15 – 16:20", { exact: true })).toBeVisible();
+    await saveSection(page);
+
+    await site.goto("/forum/2026");
+    await expect(site.locator("#timeline [data-timeline-session]")).toHaveCount(1);
+    const link = site.locator('#timeline [data-timeline-day="2026-11-21"]').getByRole("link", { name: title });
+    await expect(link).toBeVisible();
+    await link.click();
+    const target = site.locator("#cac-phien article").filter({ has: site.getByRole("button", { name: new RegExp(title) }) });
+    await expect(target.getByRole("button", { name: new RegExp(title) })).toHaveAttribute("aria-expanded", "true");
+    await expect(target.getByText("21/11/2026", { exact: true })).toBeVisible();
+    await expect(target.getByText("15:15 – 16:20", { exact: true })).toBeVisible();
+
+    await page.goto("/admin/data?tab=forum-sessions");
+    const saved = await editRecord(page, title);
+    await expect(field(saved, "date")).toHaveValue("2026-11-21");
+    await expect(field(saved, "timeRange")).toHaveValue("15:15 – 16:20");
+    await saved.getByRole("button", { name: "Hủy", exact: true }).click();
+  } finally {
+    await patchSection(page, path, { timelineSessionIdsByYear: timelineSessionIdsByYear ?? {} });
+    await page.goto("/admin/data?tab=forum-sessions");
+    await deleteRecord(page, title);
+    await site.close();
+  }
 });
 
 test("lưu ý và nhãn giá trị đồng bộ trong bản xem trước và trang công khai", async ({ page, context }) => {
@@ -730,6 +898,7 @@ test("đổi tên phân loại dự án, cập nhật dự án và xóa trang ch
   let dialog = await addRecord(page, "project-categories", "phân loại dự án");
   await field(dialog, "name").fill(categoryName);
   await saveRecord(dialog);
+  await expect(page.getByText("Đã tạo mục mới", { exact: true })).toBeVisible();
 
   dialog = await addRecord(page, "projects", "dự án");
   await field(dialog, "name").fill(name);
@@ -758,6 +927,7 @@ test("đổi tên phân loại dự án, cập nhật dự án và xóa trang ch
   expect((await site.reload())?.status()).toBe(404);
   await page.goto("/admin/data?tab=project-categories");
   await deleteRecord(page, renamedCategory);
+  await expect(page.getByText("Đã xóa mục", { exact: true })).toBeVisible();
   await site.close();
 });
 
@@ -992,7 +1162,8 @@ test("phiên chưa gắn kỳ, phiên chưa có diễn giả, sửa hồ sơ và
   await saveRecord(dialog);
   await site.reload();
   const sessionButton = site.getByRole("button", { name: new RegExp(updatedSession) });
-  await expect(sessionButton).toContainText("Chưa có diễn giả");
+  const sessionCard = site.locator("#cac-phien article").filter({ has: sessionButton });
+  await expect(sessionCard.getByText(/Phiên này chưa có diễn giả/)).toBeVisible();
 
   dialog = await editRecord(page, updatedSession);
   await dialog.getByRole("checkbox", { name: speaker }).check();
@@ -1003,13 +1174,13 @@ test("phiên chưa gắn kỳ, phiên chưa có diễn giả, sửa hồ sơ và
   await saveRecord(dialog);
 
   await site.goto("/forum/2026");
-  await site.locator("#dien-gia").getByRole("link", { name: new RegExp(updatedSession) }).click();
+  await site.locator("#dien-gia").getByRole("button", { name: new RegExp(updatedSpeaker) }).click();
+  await site.getByRole("dialog").getByRole("link", { name: new RegExp(updatedSession) }).click();
   await expect(sessionButton).toHaveAttribute("aria-expanded", "true");
-  const sessionDetails = site.locator(`[id="${await sessionButton.getAttribute("aria-controls")}"]`);
-  await expect(sessionDetails.getByText(updatedSpeaker, { exact: true })).toBeVisible();
+  await expect(sessionCard.getByText(updatedSpeaker, { exact: true })).toBeVisible();
   await deleteRecord(page, updatedSpeaker);
   await site.reload();
-  await expect(sessionDetails.getByText(/Phiên này chưa có diễn giả/)).toBeVisible();
+  await expect(sessionCard.getByText(/Phiên này chưa có diễn giả/)).toBeVisible();
 
   await page.goto("/admin/data?tab=forum-sessions");
   await deleteRecord(page, updatedSession);
