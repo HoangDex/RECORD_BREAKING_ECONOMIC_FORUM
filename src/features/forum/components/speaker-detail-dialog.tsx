@@ -58,6 +58,20 @@ export function SpeakerDetailDialog({ speaker, sessions, onFollowSession }: Spea
             </header>
 
             <div className="space-y-5 p-4 sm:p-6">
+              {speaker.bio && (
+                <div className="space-y-1.5">
+                  <h3 className="text-sm font-semibold text-brand-primary-text"><UiText>Tiểu sử & Kinh nghiệm</UiText></h3>
+                  <p className="text-sm leading-relaxed whitespace-pre-line text-brand-subtle-text"><TranslatedText>{speaker.bio}</TranslatedText></p>
+                </div>
+              )}
+
+              {speaker.topicSummary && (
+                <div className="space-y-1.5">
+                  <h3 className="text-sm font-semibold text-brand-primary-text"><UiText>Chủ đề tham luận</UiText></h3>
+                  <p className="text-sm leading-relaxed text-brand-subtle-text"><TranslatedText>{speaker.topicSummary}</TranslatedText></p>
+                </div>
+              )}
+
               <div className="space-y-2">
                 <h3 className="flex items-center gap-2 text-sm font-semibold text-brand-primary-text">
                   <HefIcon name="Calendar" size="xs" variant="gold" aria-hidden="true" />
@@ -86,20 +100,6 @@ export function SpeakerDetailDialog({ speaker, sessions, onFollowSession }: Spea
                   <p className="text-sm text-brand-subtle-text"><UiText>Chưa được phân công phiên</UiText></p>
                 )}
               </div>
-
-              {speaker.topicSummary && (
-                <div className="space-y-1.5">
-                  <h3 className="text-sm font-semibold text-brand-primary-text"><UiText>Chủ đề tham luận</UiText></h3>
-                  <p className="text-sm leading-relaxed text-brand-subtle-text"><TranslatedText>{speaker.topicSummary}</TranslatedText></p>
-                </div>
-              )}
-
-              {speaker.bio && (
-                <div className="space-y-1.5">
-                  <h3 className="text-sm font-semibold text-brand-primary-text"><UiText>Tiểu sử & Kinh nghiệm</UiText></h3>
-                  <p className="text-sm leading-relaxed whitespace-pre-line text-brand-subtle-text"><TranslatedText>{speaker.bio}</TranslatedText></p>
-                </div>
-              )}
             </div>
           </div>
         </Dialog.Popup>
